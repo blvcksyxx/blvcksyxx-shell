@@ -4,14 +4,19 @@
 --   CTRL + mouse wheel          zoom out / in around the pointer (the windows get smaller and come together)
 --   SUPER + mouse wheel         move the canvas up / down      SUPER + SHIFT + wheel: left / right
 --   SUPER + ALT + arrows        move the canvas
---   hold SUPER + ALT            move the mouse: the canvas moves with it, live (rice-canvasd reads the mouse)
---   SUPER + drag a window       against the edge of the screen it pushes the others away, so it goes on
+--   hold SUPER + ALT            move the mouse: the canvas moves with it, live (no input group: a timer follows the
+--                               pointer; before Hyprland 0.56 rice-canvasd reads the mouse, which needs the group)
+--   SUPER + drag a window       against the edge of the screen it pushes the others away (rice-canvasd reads the
+--                               mouse directly for that, which needs the input group; the rest needs nothing)
 --   (these two also work while it is off, on the floating windows of the workspace you are on)
 --   SUPER + ALT + 0             back to 100 %
 --   SUPER + CTRL + arrows       go to the next window that way: the canvas glides until it is in the middle
 -- A new window does not land on top of the others: it gets its own place next to the one you were in, and the
 -- canvas glides to it (the pointer follows), so there is always room.
 -- Turning it off puts every window back where it was and tiles again the ones that were tiled.
+-- Every screen is a part of the same canvas (Settings > Desktop > Infinite Desktop > Screens): the windows of every
+-- screen float side by side as the screens are, and a new window gets its room on its own screen. "This workspace"
+-- (screens = 1) keeps the canvas on the workspace you turned it on.
 -- Everything is guarded: if something is missing in this Hyprland, the rest of the config still loads.
 
 local RI = {}
@@ -21,16 +26,28 @@ local HOME = os.getenv("HOME") or ""
 local STATE = HOME .. "/.config/rice/infinite.state"
 local CONF = HOME .. "/.config/rice/infinite.conf"
 local LAYOUT = HOME .. "/.config/rice/infinite-layout"
+local RUN = os.getenv("XDG_RUNTIME_DIR") or "/tmp"
+local LIVE = RUN .. "/rice-infinite.live"      -- what moves while you hold the keys (Infinite.qml reads it)
+local MARK = RUN .. "/rice-infinite.poll"      -- "this config follows the pointer itself": rice-infinite state
+-- Hyprland 0.56 tells a config which keys are held (hl.is_key_down) and where the pointer is: then the mouse needs no
+-- permission at all. Before it, rice-canvasd reads /dev/input, which needs the input group.
+local CAN_POLL = type(hl.is_key_down) == "function" and type(hl.timer) == "function"
+local CAN_WARP = CAN_POLL and type(hl.dsp) == "table" and type(hl.dsp.cursor) == "table" and type(hl.dsp.cursor.move) == "function"
 
 RI.on = false
 RI.ws = nil
 RI.z, RI.ox, RI.oy = 1.0, 0, 0
 RI.world = {}      -- address -> { x, y, w, h } on the canvas (screen = offset + canvas * zoom)
 RI.tiled = {}      -- address -> true: it was tiled before, tile it again when turned off
-RI.cfg = { step = 0.12, min = 0.2, max = 1.0, pan = 180 }
+RI.cfg = { step = 0.12, min = 0.2, max = 1.0, pan = 180, screens = 1, speed = 1.0, dir = 1 }   -- V5.02: this workspace by default
 
 local function run(d)
     if d then pcall(hl.dispatch, d) end
+end
+
+-- every screen is one canvas (screens = 0), or only the workspace it was turned on (screens = 1, the default)
+local function shared()
+    return tonumber(RI.cfg.screens) ~= 1
 end
 
 local function sel(w)
@@ -57,13 +74,20 @@ function RI.load_cfg()
     f:close()
 end
 
-local function save()
-    local f = io.open(STATE, "w")
+-- a kill or a full disk mid-write must not leave a truncated state file
+local function write_atomic(path, text)
+    local f = io.open(path .. ".tmp", "w")
     if not f then return end
-    f:write(string.format("on=%d\nws=%s\nz=%.5f\nox=%.2f\noy=%.2f\nsig=%s\n", RI.on and 1 or 0, tostring(RI.ws or ""), RI.z, RI.ox, RI.oy,
-        os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or ""))
-    for a in pairs(RI.tiled) do f:write("tiled=" .. a .. "\n") end
+    f:write(text)
     f:close()
+    os.rename(path .. ".tmp", path)
+end
+
+local function save()
+    local s = string.format("on=%d\nws=%s\nz=%.5f\nox=%.2f\noy=%.2f\nsig=%s\n", RI.on and 1 or 0, shared() and "all" or tostring(RI.ws or ""), RI.z, RI.ox, RI.oy,
+        os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or "")
+    for a in pairs(RI.tiled) do s = s .. "tiled=" .. a .. "\n" end
+    write_atomic(STATE, s)
 end
 
 local function active_ws()
@@ -83,13 +107,28 @@ local function overlay(w)
     return false
 end
 
+local function each_window(fn)
+    local ok, list = pcall(hl.get_windows)
+    if ok and type(list) == "table" then for _, w in ipairs(list) do fn(w) end end
+end
+
+-- every screen: only the workspace each screen shows (V5.02: the windows of every other workspace were taken too)
+local function shown(w, wsid)
+    local m = w.monitor
+    local aw = type(m) == "table" and (m.active_workspace or m.activeWorkspace) or nil
+    local id = type(aw) == "table" and aw.id or aw
+    if id == nil then return true end
+    return tonumber(id) == tonumber(wsid)
+end
+
 local function wins()
     local out = {}
     local ok, list = pcall(hl.get_windows)
     if not ok or type(list) ~= "table" then return out end
+    local all = shared()
     for _, w in pairs(list) do
         local wsid = w.workspace and w.workspace.id
-        if wsid ~= nil and wsid == RI.ws and w.mapped ~= false and not w.hidden and (tonumber(w.fullscreen) or 0) == 0
+        if wsid ~= nil and ((all and shown(w, wsid)) or wsid == RI.ws) and w.mapped ~= false and not w.hidden and (tonumber(w.fullscreen) or 0) == 0
             and not w.pinned and not overlay(w) and w.at and w.size then
             out[#out + 1] = w
         end
@@ -121,7 +160,7 @@ local function place(w, s, resize)
 end
 
 local function here()
-    return RI.on and active_ws() == RI.ws
+    return RI.on and (shared() or active_ws() == RI.ws)
 end
 
 function RI.zoom_to(nz, cx, cy)
@@ -184,14 +223,178 @@ local function nudge(list, dx, dy, skip)
     end
 end
 
--- SUPER + ALT + mouse (rice-canvasd): the canvas, or with Infinite Desktop off the floating windows here
+-- SUPER + ALT + mouse (the timer below, or rice-canvasd before 0.56): the canvas, or with Infinite Desktop off the
+-- floating windows here
 function RI.slide(dx, dy)
     if here() then RI.pan(dx, dy, true) else nudge(floats_here(), dx, dy) end
 end
 
+-- ---------- the mouse without the input group (Hyprland 0.56+) ----------
+-- Hyprland cannot hand a config the mouse movement, but it can tell it which keys are held and where the pointer is.
+-- A timer reads both: the canvas moves by how far the pointer went, and the wallpaper and the bar follow through
+-- a small file in the runtime folder (Infinite.qml reads it; the same state rice-canvasd sends over its socket).
+local MODS = {
+    SUPER = "SUPER", WIN = "SUPER", LOGO = "SUPER", META = "SUPER", MOD4 = "SUPER",
+    ALT = "ALT", MOD1 = "ALT", CTRL = "CTRL", CONTROL = "CTRL", SHIFT = "SHIFT",
+}
+local SYMS = {
+    SUPER = { "Super_L", "Super_R" }, ALT = { "Alt_L", "Alt_R" },
+    CTRL = { "Control_L", "Control_R" }, SHIFT = { "Shift_L", "Shift_R" },
+}
+local HOLD, HOLD_SET = nil, {}   -- the keysyms to check, and the modifiers they are (SHIFT may always come along)
+
+-- "SUPER + ALT" -> { { "Super_L", "Super_R" }, { "Alt_L", "Alt_R" } }; a key this does not know: no pointer
+local function hold_parse()
+    HOLD, HOLD_SET = nil, {}
+    if not CAN_POLL then return end
+    local out, seen = {}, {}
+    for part in (RI.keys.mod_hold or ""):gmatch("[^+]+") do
+        local name = MODS[part:gsub("%s", ""):upper()]
+        if not name then return end
+        HOLD_SET[name] = true
+        if not seen[name] then seen[name] = true; out[#out + 1] = SYMS[name] end
+    end
+    if #out > 0 then HOLD = out end
+end
+
+local function key_down(name)
+    for _, s in ipairs(SYMS[name]) do
+        local ok, down = pcall(hl.is_key_down, s)
+        if ok and down then return true end
+    end
+    return false
+end
+
+-- exactly the hold keys (SHIFT may come along, like rice-canvasd): SUPER, ALT or CTRL stop it when not asked for
+local function hold_down()
+    if not HOLD then return false end
+    for _, list in ipairs(HOLD) do
+        local any = false
+        for _, s in ipairs(list) do
+            local ok, down = pcall(hl.is_key_down, s)
+            if ok and down then any = true; break end
+        end
+        if not any then return false end
+    end
+    for _, name in ipairs({ "SUPER", "ALT", "CTRL" }) do
+        if not HOLD_SET[name] and key_down(name) then return false end
+    end
+    return true
+end
+
+-- the pointer stops at the edge of the screen. 24 px inside it is put back, so the canvas goes on: you keep pushing,
+-- the pointer stays near the edge (the movement past the edge is lost, nothing else)
+local BAND = 24
+local function warp_target(p, dx, dy)
+    if not CAN_WARP then return nil end
+    local ok, m = pcall(hl.get_monitor_at, p.x, p.y)
+    if not ok or type(m) ~= "table" then return nil end
+    local sc = tonumber(m.scale) or 1
+    if sc <= 0 then sc = 1 end
+    local l, t = tonumber(m.x) or 0, tonumber(m.y) or 0
+    local w, h = tonumber(m.width) or 1920, tonumber(m.height) or 1080
+    if (tonumber(m.transform) or 0) % 2 == 1 then w, h = h, w end     -- turned by 90°: the sides swap
+    local r, b = l + w / sc, t + h / sc
+    local x, y = p.x, p.y
+    if dx > 0 and x > r - BAND and r - BAND > l then x = r - BAND
+    elseif dx < 0 and x < l + BAND and l + BAND < r then x = l + BAND end
+    if dy > 0 and y > b - BAND and b - BAND > t then y = b - BAND
+    elseif dy < 0 and y < t + BAND and t + BAND < b then y = t + BAND end
+    if x ~= p.x or y ~= p.y then return x, y end
+    return nil
+end
+
+-- hold 1 + where the canvas is (absolute: a write the shell misses loses nothing), or hold 0
+local function live_write(held)
+    if held and not RI.on then return end
+    local f = io.open(LIVE, "w")
+    if not f then return end
+    if held then
+        f:write(string.format("hold 1\nox=%.2f\noy=%.2f\n", RI.ox, RI.oy))
+    else
+        f:write("hold 0\n")
+    end
+    f:close()
+end
+
+local function live_off()
+    live_write(false)
+end
+
+local poll = { last = nil, held = false, ax = 0, ay = 0, wait = 0 }
+
+-- The pointer is put back inside the edge on every tick, so it drifts away from it for one tick only: at 16 ms that
+-- was 5-16 px of shake at the edge, easy to see; at 1 ms it is under a pixel at any speed you pan at. The canvas still
+-- moves every 16 ms (moving every window a thousand times a second would be a lot of work for nothing).
+local TICK_IDLE, TICK_FAST = 16, 1
+local TIMER, TICK_MS = nil, TICK_IDLE
+
+local function tick_rate(ms)
+    TICK_MS = ms
+    if TIMER then pcall(TIMER.set_timeout, TIMER, ms) end
+end
+
+local function cursor_pos()
+    local ok, p = pcall(hl.get_cursor_pos)
+    if ok and type(p) == "table" and p.x and p.y then return { x = p.x, y = p.y } end
+    return nil
+end
+
+local function tick()
+    poll.wait = poll.wait + TICK_MS
+    local step = poll.wait >= TICK_IDLE     -- the keys, and the canvas: every 16 ms
+    if step then poll.wait = 0 end
+
+    if step then
+        local down = hold_down()
+        if down ~= poll.held then
+            poll.held = down
+            poll.last, poll.ax, poll.ay = nil, 0, 0
+            if down then poll.last = cursor_pos() end
+            tick_rate(down and TICK_FAST or TICK_IDLE)
+            live_write(down)
+            if not down then pcall(RI.save) end     -- the place is written down once, at the end
+            return
+        end
+        if not down then return end
+    end
+    if not poll.held then return end
+
+    local p = cursor_pos()
+    if not p then return end
+    if not poll.last then poll.last = p; return end
+    local dx, dy = p.x - poll.last.x, p.y - poll.last.y
+    poll.last = p
+    local sp = math.max(0.1, math.min(5.0, tonumber(RI.cfg.speed) or 1.0))
+    poll.ax, poll.ay = poll.ax + dx * sp, poll.ay + dy * sp
+    local wx, wy = warp_target(p, dx, dy)
+    if wx then
+        run(hl.dsp.cursor.move({ x = wx, y = wy }))
+        -- the pointer is there now: the jump itself is not movement (else the canvas would jump back by it)
+        poll.last = { x = wx, y = wy }
+    end
+    if not step then return end
+
+    local sign = tonumber(RI.cfg.dir) == 2 and -1 or 1
+    -- whole pixels now, the rest kept: a slow move is not lost (the same as rice-canvasd)
+    local ix = poll.ax >= 0 and math.floor(poll.ax) or math.ceil(poll.ax)
+    local iy = poll.ay >= 0 and math.floor(poll.ay) or math.ceil(poll.ay)
+    poll.ax, poll.ay = poll.ax - ix, poll.ay - iy
+    -- never more than a big step at once: a hiccup is caught up smoothly, not in one jump
+    local cx = math.max(-160, math.min(160, ix))
+    local cy = math.max(-160, math.min(160, iy))
+    poll.ax, poll.ay = poll.ax + (ix - cx), poll.ay + (iy - cy)
+    if cx ~= 0 or cy ~= 0 then
+        RI.slide(cx * sign, cy * sign)
+        pcall(live_write, true)
+    end
+end
+
 -- the middle of the usable part of the screen (logical pixels, without the bar)
 local function middle()
-    local m = hl.get_active_monitor()
+    -- the screen the pointer is on (a window opens where the mouse is), or else the one you are working on
+    local c = hl.get_cursor_pos()
+    local m = c and hl.get_monitor_at(c.x, c.y) or hl.get_active_monitor()
     if not m then return 960, 540, 1920, 1080 end
     local sc = (tonumber(m.scale) or 1)
     if sc <= 0 then sc = 1 end
@@ -199,6 +402,24 @@ local function middle()
     local r = m.reserved or {}
     local l, t, rr, b = tonumber(r.left) or 0, tonumber(r.top) or 0, tonumber(r.right) or 0, tonumber(r.bottom) or 0
     return (m.x or 0) + l + (W - l - rr) / 2, (m.y or 0) + t + (H - t - b) / 2, W - l - rr, H - t - b
+end
+
+-- on every screen: move the canvas only as far as the new window needs to be in sight of its own screen
+local function reveal(s, m)
+    if not (s and m) then return end
+    local sc = tonumber(m.scale) or 1
+    if sc <= 0 then sc = 1 end
+    local W, H = (m.width or 1920) / sc, (m.height or 1080) / sc
+    local r = m.reserved or {}
+    local l, t = (m.x or 0) + (tonumber(r.left) or 0), (m.y or 0) + (tonumber(r.top) or 0)
+    local rr, b = (m.x or 0) + W - (tonumber(r.right) or 0), (m.y or 0) + H - (tonumber(r.bottom) or 0)
+    local x, y = RI.ox + s.x * RI.z, RI.oy + s.y * RI.z
+    local x2, y2 = x + s.w * RI.z, y + s.h * RI.z
+    local dx = 0
+    if x < l then dx = l - x elseif x2 > rr then dx = rr - x2 end
+    local dy = 0
+    if y < t then dy = t - y elseif y2 > b then dy = b - y2 end
+    if dx ~= 0 or dy ~= 0 then RI.pan(math.floor(dx + 0.5), math.floor(dy + 0.5)) end
 end
 
 -- glide the canvas so that this canvas point is in the middle of the screen (Hyprland animates the moves)
@@ -252,7 +473,7 @@ function RI.go(dir)
     local list = wins()
     local a = hl.get_active_window()
     local cx, cy
-    if a and a.at and a.size and a.workspace and a.workspace.id == RI.ws then
+    if a and a.at and a.size and a.workspace and (shared() or a.workspace.id == RI.ws) then
         cx, cy = a.at.x + a.size.x / 2, a.at.y + a.size.y / 2
     else
         cx, cy = middle()
@@ -281,7 +502,8 @@ end
 
 -- a window that opened on the canvas: float it, give it its own room next to the last one, glide there
 function RI.opened(w)
-    if not (RI.on and w and w.workspace and w.workspace.id == RI.ws) then return end
+    if not RI.on then return end
+    if not (w and w.workspace and (shared() or w.workspace.id == RI.ws)) then return end
     if overlay(w) then return end
     if not w.floating then
         -- it would have been tiled: it tiles again when Infinite Desktop is turned off
@@ -295,6 +517,13 @@ function RI.opened(w)
         if o.address ~= w.address then canvas(o) end
     end
     if lastAddr and not RI.world[lastAddr] then from = nil end
+    -- on every screen: the last window only when it is on the same screen, else the middle of this one
+    if shared() and from and w.monitor then
+        local lw
+        for _, o in ipairs(list) do if o.address == lastAddr then lw = o end end
+        local lm = lw and lw.monitor
+        if not (lm and lm.name and lm.name == w.monitor.name) then from = nil end
+    end
     local _, _, W, H = middle()
     local nw = from and from.w or (W * 0.6) / RI.z
     local nh = from and from.h or (H * 0.7) / RI.z
@@ -305,7 +534,11 @@ function RI.opened(w)
     for _, o in ipairs(fresh) do
         if o.address == w.address then place(o, RI.world[o.address], true) end
     end
-    center_on(x + nw / 2, y + nh / 2, fresh)
+    if shared() and w.monitor then
+        reveal(RI.world[w.address], w.monitor)
+    else
+        center_on(x + nw / 2, y + nh / 2, fresh)
+    end
     focus(w)
     if RI.last ~= w.address then RI.prev = RI.last end
     RI.last = w.address
@@ -344,9 +577,10 @@ function RI.edge_push(dx, dy)
     if s then s.x, s.y = (a.at.x - RI.ox) / RI.z, (a.at.y - RI.oy) / RI.z; s.tx = nil end
 end
 
--- rice-canvasd: SUPER + ALT + mouse and the push at the edge (it reads the mouse, Hyprland cannot tell it)
-local function daemon(on)
-    run(hl.dsp.exec_cmd(HOME .. "/.local/bin/rice-infinite " .. (on and "daemon" or "daemon-stop")))
+-- rice-canvasd: the push at the edge while SUPER + drag (and, before 0.56, SUPER + ALT + mouse): it reads the mouse,
+-- Hyprland cannot tell a config how far the pointer went past the edge of the screen
+local function daemon()
+    run(hl.dsp.exec_cmd(HOME .. "/.local/bin/rice-infinite daemon" .. (CAN_POLL and " push" or "")))
 end
 
 local function notify(text)
@@ -403,9 +637,26 @@ end
 -- after Settings changed something
 function RI.reload()
     if RI.on then for _, key in ipairs(KEYS) do pcall(hl.unbind, key) end end
+    local was = shared()
     pcall(RI.load_cfg)
+    pcall(hold_parse)
+    -- the keys may be other ones now: a hold from before is not one
+    poll.last, poll.ax, poll.ay, poll.held, poll.wait = nil, 0, 0, false, 0
+    tick_rate(TICK_IDLE)
     pcall(bind_toggle)
     if RI.on then bind_keys() end
+    -- every screen <-> this workspace: the windows of a screen that joins float too (the ones that leave are still
+    -- tiled again when it is turned off)
+    if RI.on and shared() ~= was and RI.ws ~= nil then
+        for _, w in ipairs(wins()) do
+            canvas(w)
+            if not w.floating then
+                RI.tiled[w.address] = true
+                run(hl.dsp.window.float({ action = "set", window = sel(w) }))
+            end
+        end
+        save()
+    end
 end
 
 -- ---------- the canvas of each workspace is remembered (turn it off and on: everything is where you left it) ----------
@@ -416,15 +667,14 @@ local function clean(t)
 end
 
 local function write_layouts()
-    local f = io.open(LAYOUT, "w")
-    if not f then return end
+    local out = {}
     for ws, l in pairs(RI.layouts) do
-        f:write(string.format("ws|%s|%.5f|%.2f|%.2f\n", tostring(ws), l.z, l.ox, l.oy))
+        out[#out + 1] = string.format("ws|%s|%.5f|%.2f|%.2f\n", tostring(ws), l.z, l.ox, l.oy)
         for _, e in ipairs(l.wins) do
-            f:write(string.format("win|%s|%s|%s|%.2f|%.2f|%.2f|%.2f\n", tostring(ws), clean(e.a), clean(e.c), e.x, e.y, e.w, e.h))
+            out[#out + 1] = string.format("win|%s|%s|%s|%.2f|%.2f|%.2f|%.2f\n", tostring(ws), clean(e.a), clean(e.c), e.x, e.y, e.w, e.h)
         end
     end
-    f:close()
+    write_atomic(LAYOUT, table.concat(out))
 end
 
 local function read_layouts()
@@ -451,23 +701,26 @@ local function class_of(w)
     return clean(w.class or w.initialClass or w.initial_class or "")
 end
 
--- before turning off: where every window of this workspace is on the canvas
+-- before turning off: where every window of the canvas is on it
+local function key()
+    return shared() and "all" or RI.ws
+end
+
 local function remember()
-    if RI.ws == nil then return end
+    local k = key()
+    if k == nil then return end
     local l = { z = RI.z, ox = RI.ox, oy = RI.oy, wins = {} }
     for _, w in ipairs(wins()) do
         local s = canvas(w)
         l.wins[#l.wins + 1] = { a = w.address, c = class_of(w), x = s.x, y = s.y, w = s.w, h = s.h }
     end
-    if #l.wins > 0 then
-        RI.layouts[RI.ws] = l
-        write_layouts()
-    end
+    RI.layouts[k] = l
+    write_layouts()
 end
 
 -- after turning on: the windows go back to their places (the same window, or else one of the same app)
 local function bring_back()
-    local l = RI.layouts[RI.ws]
+    local l = RI.layouts[key()]
     if not l then return false end
     RI.z, RI.ox, RI.oy = l.z, l.ox, l.oy
     local used = {}
@@ -522,7 +775,7 @@ function RI.set(on)
             end
         end
         RI.on = true
-        -- this workspace had a canvas before: everything back where you left it
+        -- it had a canvas before (every screen, or this workspace): everything back where you left it
         if not bring_back() then
             -- floating gives a window another size: put each one back where it was
             for _, w in ipairs(wins()) do
@@ -533,23 +786,24 @@ function RI.set(on)
         local a = hl.get_active_window()
         RI.last = a and a.address or nil
         bind_keys()
-        daemon(true)
+        daemon()
         notify("On: hold " .. RI.keys.mod_hold .. " and move the mouse, " .. RI.keys.mod_zoom .. " + wheel to zoom")
-        -- SUPER + ALT + mouse cannot read the mouse yet: say what the one step is (nothing happening is the worst)
-        run(hl.dsp.exec_cmd(HOME .. "/.local/bin/rice-canvasd --tell"))
+        -- before 0.56 SUPER + ALT + mouse reads the mouse itself and cannot yet: say what the one step is
+        if not CAN_POLL then run(hl.dsp.exec_cmd(HOME .. "/.local/bin/rice-canvasd --tell")) end
     else
         if RI.ws ~= nil then
             pcall(remember)
             -- back to 100 % where everything started
             RI.z, RI.ox, RI.oy = 1.0, 0, 0
-            for _, w in ipairs(wins()) do
+            each_window(function(w)
                 local s = RI.world[w.address]
-                if s then place(w, s, true) end
+                if s and (shared() or (w.workspace and w.workspace.id == RI.ws)) then place(w, s, true) end
                 if RI.tiled[w.address] then run(hl.dsp.window.float({ action = "unset", window = sel(w) })) end
-            end
+            end)
         end
         RI.on = false
         unbind_keys()
+        pcall(live_off)
         notify("Off: windows are back")
     end
     save()
@@ -576,30 +830,52 @@ local function restore()
         return
     end
     RI.on = true
-    RI.ws = tonumber(st.ws) or st.ws
+    RI.ws = st.ws ~= "all" and (tonumber(st.ws) or st.ws) or active_ws()
     RI.z, RI.ox, RI.oy = tonumber(st.z) or 1.0, tonumber(st.ox) or 0, tonumber(st.oy) or 0
     RI.tiled = st.tiled
     RI.world = {}
     bind_keys()
-    daemon(true)
+    daemon()
 end
 
 pcall(RI.load_cfg)
+pcall(hold_parse)
 pcall(restore)
 
 pcall(bind_toggle)
 
--- rice-canvasd runs with Hyprland (only one at a time; it stops when Hyprland stops)
-local CANVASD = HOME .. "/.local/bin/rice-infinite daemon"
+-- Settings reads this to know the mouse needs no input group here (the file names this Hyprland, so a leftover of
+-- another session does not count)
+pcall(function()
+    if not CAN_POLL then os.remove(MARK); return end
+    local f = io.open(MARK, "w")
+    if f then f:write(os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or ""); f:close() end
+end)
+pcall(live_off)     -- a stale hold of a session that ended is not a hold now
+-- the pointer itself (Hyprland 0.56+): a timer, not a process, and no permission
+if CAN_POLL then
+    local ok, t = pcall(hl.timer, function() pcall(tick) end, { timeout = TICK_IDLE, type = "repeat" })
+    if ok then TIMER = t end
+end
+
+-- rice-canvasd runs with Hyprland (only one at a time; it stops when Hyprland stops); 0.56+ only for the push at the
+-- edge, the mouse itself is the timer above
+local CANVASD = HOME .. "/.local/bin/rice-infinite daemon" .. (CAN_POLL and " push" or "")
 pcall(hl.on, "hyprland.start", function() pcall(hl.exec_cmd, CANVASD) end)
 if (os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or "") ~= "" then pcall(hl.exec_cmd, CANVASD) end
 
 -- a window that opens on the canvas floats too
 pcall(hl.on, "window.open", function(w) pcall(RI.opened, w) end)
-pcall(hl.on, "window.close", function(w) if w and RI.world[w.address] then RI.world[w.address] = nil end end)
+pcall(hl.on, "window.close", function(w)
+    if w and (RI.world[w.address] or RI.tiled[w.address]) then
+        RI.world[w.address] = nil
+        RI.tiled[w.address] = nil
+        save()
+    end
+end)
 -- the window you are in: new windows get their place next to it
 pcall(hl.on, "window.active", function(w)
-    if RI.on and w and w.address and w.workspace and w.workspace.id == RI.ws and w.address ~= RI.last then
+    if RI.on and w and w.address and w.workspace and (shared() or w.workspace.id == RI.ws) and w.address ~= RI.last then
         RI.prev = RI.last
         RI.last = w.address
     end

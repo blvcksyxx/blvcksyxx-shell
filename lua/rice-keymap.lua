@@ -13,7 +13,7 @@ local function exec(cmd) return function() return hl.dsp.exec_cmd(cmd) end end
 
 -- id -> default keys, what it does (a function that gives the dispatcher, so nothing is made before it is needed)
 RK.actions = {
-    terminal  = { "SUPER + Return",    exec(BIN .. "rice-term") },
+    terminal  = { "SUPER + Q",         exec(BIN .. "rice-term") },
     launcher  = { "SUPER + R",         exec(BIN .. "rice-launch") },
     launcher2 = { "ALT + Space",       exec(BIN .. "rice-launch") },
     settings  = { "SUPER + U",         exec(BIN .. "rice-settings") },
@@ -23,7 +23,7 @@ RK.actions = {
     gamebar   = { "SUPER + G",         exec(BIN .. "rice-gamebar") },
     dashboard = { "SUPER + ALT + D",   exec(BIN .. "rice-dashboard open") },
     lock      = { "SUPER + L",         exec(BIN .. "rice-lock now") },
-    close     = { "SUPER + Q",         function() return hl.dsp.window.close() end },
+    close     = { "SUPER + C",         function() return hl.dsp.window.close() end },
     float     = { "SUPER + SHIFT + V", function() return hl.dsp.window.float({ action = "toggle" }) end },
     clipboard = { "SUPER + V",         exec(BIN .. "rice-clip toggle") },
     shot      = { "Print",             exec(BIN .. "rice-hotcorner shot region") },
@@ -33,7 +33,6 @@ RK.actions = {
     taskview  = { "SUPER + TAB",       exec(BIN .. "rice-taskview overview") },
     switcher  = { "ALT + TAB",         exec(BIN .. "rice-taskview switch") },
     keys      = { "SUPER + slash",     exec(BIN .. "rice-keymap show") },
-    tools     = { "SUPER + X",         exec(BIN .. "rice-tools toggle") },
     -- minimizing and stacking windows (rice-win)
     minimize  = { "SUPER + H", exec(BIN .. "rice-win minimize"), true },
     restore   = { "SUPER + SHIFT + H", exec(BIN .. "rice-win restore"), true },

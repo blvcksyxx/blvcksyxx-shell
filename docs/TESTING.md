@@ -153,10 +153,18 @@ Do this only after the repository is committed, so the old state can be recovere
 - No sound-hardware helper is installed and no PulseAudio configuration is copied.
 - A fresh install gets the **Edge** bar (Settings > Bar) and the **Wallpaper** launcher
   look; a machine that already chose another style or theme keeps it.
-- `SUPER + X` opens the Toolbox; tasks, note, timer, converter, system and chat work, the
-  last tab is remembered, and `Ctrl + 1 ... 6` / `Ctrl + Tab` / `Esc` behave.
-- The Toolbox chat is local only: with Ollama stopped it says so, and there is no cloud
-  provider, URL other than loopback, or API-key field.
+- `SUPER + R` opens the Material 3 launcher; Drawer, Spotlight and Side sheet switch in
+  Settings > Desktop > Launcher, `:` finds emoji, a file name after three letters shows
+  files, and `10 km in mi` converts. The launcher closes and reopens at once (the 300 ms
+  guard), and the old Toolbox and its top-right corner are gone.
+- Files, Photos, Music and Videos open from the menu and from `SUPER + E`; the toolbar,
+  quick look, drag and drop, bookmarks and trash work, and each app takes the wallpaper's
+  colors.
+- Settings > Appearance > Explore loads the four community themes, **Get** keeps one and
+  **Use** applies it; Presets apply a whole desktop in one click and Profiles keep more
+  than one setup.
+- Vibe, Care, Screen time, Focus and the Equalizer open and report their state; the
+  Equalizer writes its presets only when `easyeffects` is installed.
 - Screenshot tool: `T` reads text with `tesseract` (Russian text too; Polish needs `tesseract-data-pol`), `L`
   translates it (with `translate-shell` installed; Google only after pressing Translate),
   `G` searches with the picture, and the Color mode copies a pixel's colour.
@@ -171,8 +179,9 @@ Do this only after the repository is committed, so the old state can be recovere
   `node_modules`, and `/` in front shows only files.
 - On a machine with a live wallpaper, the SDDM login screen plays the video when
   QtMultimedia is available and shows a still frame otherwise.
-- Settings in Russian: the new Toolbox, Themes, Edge bar and key-sheet lines are Russian;
-  an untranslated line falls back to English instead of an empty label.
+- Settings in Russian: the new launcher, Files, Themes, Edge bar and key-sheet lines are
+  Russian where translated; an untranslated line falls back to English instead of an
+  empty label.
 
 Commands:
 

@@ -29,7 +29,7 @@ Item {
     readonly property bool dynamic: cfg.island_dynamic !== false
     function on(k) { return dynamic && cfg[k] !== false }
 
-    Instantiator { model: isl.visible ? 1 : 0; delegate: QtObject { Component.onCompleted: Player.hold(); Component.onDestruction: Player.release() } }
+    Instantiator { model: isl.visible && isl.big ? 1 : 0; delegate: QtObject { Component.onCompleted: Player.hold(); Component.onDestruction: Player.release() } }
     readonly property var source: Pipewire.defaultAudioSource
     PwObjectTracker { objects: [isl.source] }
     readonly property bool micMuted: source && source.audio ? source.audio.muted : false
@@ -216,6 +216,10 @@ Item {
     property color fill: pal ? pal.surface : "#141414"
     property bool flatRest: false
     property real areaW: 1920                    // how wide the bar is (the card stays inside it)
+    // V6.01: the middle of the bar part the island sits in (in the bar's coordinates; -1 = the island's own
+    // middle). With more modules beside the island the card is centred on that part, so it lines up with the
+    // bar instead of hanging off to one side; it always still covers the island
+    property real partMid: -1
     // its width in the bar
     readonly property real restW: ghost ? 0 : tw
     width: Math.round(restW); height: bh
@@ -250,13 +254,36 @@ Item {
     readonly property bool playing: Player.playing
 
     // ---------- the shape ----------
-    Shadow { anchors.fill: bg; radius: bg.radius; on: Look.shadows && Look.shadowBar && !isl.flatRest && !isl.ghost; size: Look.shadowSize * 0.5; strength: Look.shadowStrength }
+    // V6.10 Vibe: while music plays the island's edge breathes with the beat (a soft light around the pill, in
+    // the music's colors), only at rest
+    readonly property bool breathe: Vibe.island && Player.playing && !isl.ghost && !Look.lite && !isl.big && isl.pillMode === "idle"
+    VibeUser { active: isl.breathe }
+    Rectangle {
+        anchors.fill: bg; anchors.margins: -2 - 3 * Vibe.level
+        radius: Look.sq ? 0 : height / 2
+        color: "transparent"
+        border.width: 1.5 + 1.5 * Vibe.level
+        border.color: isl.pal ? isl.pal.primary : Look.accentHi
+        opacity: isl.breathe ? 0.15 + 0.75 * Vibe.level : 0
+        Behavior on opacity { NumberAnimation { duration: 120 } }
+        visible: opacity > 0.01
+    }
+    Rectangle {
+        anchors.fill: bg; anchors.margins: -6 - 6 * Vibe.level
+        radius: Look.sq ? 0 : height / 2
+        color: "transparent"
+        border.width: 4
+        border.color: isl.pal ? isl.pal.primary : Look.accentHi
+        opacity: isl.breathe ? 0.18 * Vibe.level + 0.2 * Vibe.kick : 0
+        visible: opacity > 0.01
+    }
+    Shadow { anchors.fill: bg; radius: Look.sq ? 0 : (bg.radius); on: Look.shadows && Look.shadowBar && !isl.flatRest && !isl.ghost; size: Look.shadowSize * 0.5; strength: Look.shadowStrength }
     Rectangle {
         id: bg
         anchors.fill: parent
         visible: !isl.ghost
         transform: Scale { origin.x: bg.width / 2; origin.y: bg.height / 2; xScale: 1 + 0.035 * isl.squeeze; yScale: 1 - 0.09 * isl.squeeze }
-        radius: height / 2
+        radius: Look.sq ? 0 : (height / 2)
         // inside the notch or a pill with modules it has no color of its own (no darker band)
         color: isl.flatRest ? Qt.rgba(isl.fill.r, isl.fill.g, isl.fill.b, 0) : isl.fill
         clip: true
@@ -284,7 +311,7 @@ Item {
                     text: isl.bar ? Qt.locale().dayName(isl.bar.now.getDay(), Locale.ShortFormat) + ", " + isl.bar.two(isl.bar.now.getDate()) + "/" + isl.bar.two(isl.bar.now.getMonth() + 1) : ""
                     color: isl.pal ? isl.pal.fg : "white"; font.family: Fonts.main; font.pixelSize: 13; font.weight: Font.Medium }
                 Rectangle { visible: isl.showDate; anchors.verticalCenter: parent.verticalCenter
-                    width: tp.implicitWidth + 18; height: isl.bh - 14; radius: height / 2; color: isl.pal ? isl.pal.primary : "#8f8"
+                    width: tp.implicitWidth + 18; height: isl.bh - 14; radius: Look.sq ? 0 : (height / 2); color: isl.pal ? isl.pal.primary : "#8f8"
                     Text { id: tp; anchors.centerIn: parent; text: isl.bar ? isl.bar.timeText : ""; color: isl.pal ? isl.pal.inkPrimary : "black"
                         font.family: Fonts.numbers; font.pixelSize: 13; font.weight: Font.DemiBold } }
                 Text { visible: !isl.showDate; anchors.verticalCenter: parent.verticalCenter; text: isl.bar ? isl.bar.timeText : ""
@@ -309,7 +336,7 @@ Item {
                 id: recRow
                 anchors.centerIn: parent
                 spacing: 12
-                Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; color: "#ff5a5a"
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: Look.sq ? 0 : (6); color: "#ff5a5a"
                     SequentialAnimation on opacity { running: isl.pillMode === "rec"; loops: Animation.Infinite
                         NumberAnimation { to: 0.35; duration: 700 } NumberAnimation { to: 1; duration: 700 } } }
                 Text { anchors.verticalCenter: parent.verticalCenter; text: isl.bar ? isl.bar.recTime : ""
@@ -320,9 +347,11 @@ Item {
                     MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor
                         onClicked: isl.bar.run("\"$HOME/.local/bin/rice-volume\" mic") } }
                 Item { width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter
-                    Rectangle { anchors.centerIn: parent; width: 13; height: 13; radius: 4; color: "transparent"; border.width: 2; border.color: "#ff8a8a" }
+                    Rectangle { anchors.centerIn: parent; width: 13; height: 13; radius: Look.sq ? 0 : (4); color: "transparent"; border.width: 2; border.color: "#ff8a8a" }
                     MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor
-                        onClicked: { isl.bar.recOn = false; isl.bar.run("\"$HOME/.local/bin/rice-hotcorner\" record stop") } } }
+                        // V6.80: the stop button stopped nothing since V6.56: recOn became the shared state (BarSvc), read-only
+                        // on the bar, so setting it threw before the stop ran. The command goes first now
+                        onClicked: { isl.bar.run("\"$HOME/.local/bin/rice-hotcorner\" record stop"); BarSvc.recOn = false } } }
             }
         }
 
@@ -427,7 +456,7 @@ Item {
                             readonly property real r: Math.max(0, Math.min(1, chgFace.ring * 1.25 - index * 0.25))
                             visible: chgFace.on && r > 0 && r < 1
                             anchors.centerIn: parent
-                            width: parent.width * (1 + 0.32 * r); height: width; radius: width / 2
+                            width: parent.width * (1 + 0.32 * r); height: width; radius: Look.sq ? 0 : (width / 2)
                             color: "transparent"; border.width: 2; border.color: chgFace.green
                             opacity: (1 - r) * 0.9
                         }
@@ -446,16 +475,16 @@ Item {
                     Text { text: chgFace.on ? (chgFace.pct >= 99 ? Tr.t("Fully charged") : Tr.t("Charging")) : Tr.t("On battery")
                         color: isl.pal ? isl.pal.fg : "white"; font.family: Fonts.main; font.pixelSize: 12; font.weight: Font.Medium }
                     Rectangle {
-                        width: parent.width; height: 5; radius: 2.5
+                        width: parent.width; height: 5; radius: Look.sq ? 0 : (2.5)
                         color: isl.pal ? isl.pal.track : "#444"
                         Rectangle {
-                            width: Math.max(height, parent.width * chgFace.fillV); height: parent.height; radius: 2.5; clip: true
+                            width: Math.max(height, parent.width * chgFace.fillV); height: parent.height; radius: Look.sq ? 0 : (2.5); clip: true
                             color: chgFace.tone
                             Behavior on color { ColorAnimation { duration: 300 } }
                             // a light that runs along the bar while it charges
                             Rectangle {
                                 visible: chgFace.on && chgFace.act
-                                width: 16; height: parent.height; radius: height / 2
+                                width: 16; height: parent.height; radius: Look.sq ? 0 : (height / 2)
                                 property real k: 0
                                 x: (parent.width - width) * k
                                 color: "white"
@@ -479,68 +508,12 @@ Item {
                 anchors.centerIn: parent
                 spacing: 7
                 Text { anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Workspace"); color: isl.pal ? isl.pal.dim : "#aaa"; font.family: Fonts.main; font.pixelSize: 12; font.weight: Font.Medium; rightPadding: 4 }
-                Repeater {
-                    model: isl.bar ? Math.min(10, isl.bar.maxWs()) : 5
-                    // follows Settings > blvcksyxx bar > Workspace style: dots, Pac-Man, letters or numbers
-                    delegate: Item {
-                        id: wc
-                        readonly property int wid: index + 1
-                        readonly property bool act: isl.wsId === wid
-                        readonly property string st: isl.bar ? isl.bar.wsStyle : "dots"
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: st === "dots" ? (act ? 30 : 8) : (st === "pacman" ? 16 : 22)
-                        height: 22
-                        Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
-                        // dots: the active one a pill with its number
-                        Rectangle {
-                            visible: wc.st === "dots"
-                            anchors.centerIn: parent
-                            width: parent.width; height: wc.act ? 20 : 8; radius: height / 2
-                            Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
-                            color: wc.act ? (isl.bar ? isl.bar.wsTint(wc.wid) : "white") : (isl.pal ? isl.pal.track : "#555")
-                            Behavior on color { ColorAnimation { duration: 300 } }
-                            Text { anchors.centerIn: parent; visible: wc.act; text: wc.wid; color: isl.pal ? isl.pal.inkPrimary : "black"; font.family: Fonts.main; font.pixelSize: 11; font.weight: Font.Bold }
-                        }
-                        // letters / numbers: the active one in a round pill of your key color
-                        Rectangle {
-                            visible: wc.st === "letters" || wc.st === "numbers"
-                            anchors.centerIn: parent; width: 22; height: 22; radius: 11
-                            color: isl.bar ? isl.bar.wsTint(wc.wid) : "white"
-                            opacity: wc.act ? 1 : 0; scale: wc.act ? 1 : 0.4
-                            Behavior on opacity { NumberAnimation { duration: 180 } }
-                            Behavior on scale { NumberAnimation { duration: 300; easing.type: Easing.OutBack } }
-                        }
-                        Text {
-                            visible: wc.st === "letters" || wc.st === "numbers"
-                            anchors.centerIn: parent
-                            text: wc.st === "numbers" ? String(wc.wid) : String.fromCharCode(64 + wc.wid)
-                            color: wc.act ? (isl.pal ? isl.pal.inkPrimary : "black") : (isl.pal ? isl.pal.dim : "#aaa")
-                            font.family: Fonts.main; font.pixelSize: 12; font.weight: wc.act ? Font.Bold : Font.Medium
-                        }
-                        // Pac-Man: dots he has eaten fade, he sits on the one you are on
-                        Rectangle {
-                            visible: wc.st === "pacman" && !wc.act
-                            anchors.centerIn: parent; width: 6; height: 6; radius: 3
-                            color: isl.pal ? isl.pal.fg : "white"
-                            opacity: wc.wid < isl.wsId ? 0.25 : 0.8
-                        }
-                        Canvas {
-                            visible: wc.st === "pacman" && wc.act
-                            anchors.centerIn: parent; width: 16; height: 16
-                            property real mouth: 0.22
-                            SequentialAnimation on mouth {
-                                running: wc.act && wc.st === "pacman" && isl.mode === "ws"; loops: Animation.Infinite
-                                NumberAnimation { to: 0.02; duration: 120 } NumberAnimation { to: 0.26; duration: 120 }
-                            }
-                            onMouthChanged: requestPaint()
-                            onVisibleChanged: if (visible) requestPaint()
-                            onPaint: {
-                                const c = getContext("2d"); c.reset()
-                                c.fillStyle = isl.pal ? isl.pal.primary : "#ffd84a"
-                                c.beginPath(); c.moveTo(8, 8); c.arc(8, 8, 8, mouth * Math.PI, (2 - mouth) * Math.PI); c.closePath(); c.fill()
-                            }
-                        }
-                    }
+                // V6.80: the bar's own workspaces (WsStrip.qml): every style and the Animation of Settings > Bar styles
+                // (it showed only dots or numbers for the newer styles, and its own fixed movement)
+                Loader {
+                    anchors.verticalCenter: parent.verticalCenter
+                    active: isl.bar !== null && isl.bar !== undefined
+                    sourceComponent: WsStrip { host: isl.bar; h: 24; interactive: false }
                 }
             }
         }
@@ -548,9 +521,10 @@ Item {
     }
 
     // ---------- the card: the player or a notification, just beside the bar ----------
-    Shadow { anchors.fill: card; radius: card.radius; on: Look.shadows && Look.shadowBar; opacity: card.opacity; size: Look.shadowSize; strength: Look.shadowStrength }
+    Shadow { anchors.fill: card; radius: Look.sq ? 0 : (card.radius); on: Look.shadows && Look.shadowBar; opacity: card.opacity; size: Look.shadowSize; strength: Look.shadowStrength }
     Rectangle {
         id: card
+        Frame { }      // V4.98 Minimal mode
         // it is the island growing: at 0 it sits exactly on the island, at 1 it is the card beside the bar
         // (a container transform: size, place and corners morph together, with a little overshoot)
         property real t: isl.big ? 1 : 0
@@ -566,9 +540,11 @@ Item {
         width: Math.max(isl.bh, isl.width + (cwA - isl.width) * tc)
         height: Math.max(isl.bh * 0.6, isl.bh + (chA - isl.bh) * tc)
         // centred on the island, but always on the screen
-        x: Math.max(-isl.x, Math.min(isl.areaW - isl.x - width, (isl.width - width) / 2))
+        readonly property real want: isl.partMid < 0 || width <= isl.width ? (isl.width - width) / 2
+            : Math.max(isl.width - width, Math.min(0, isl.partMid - isl.x - width / 2))
+        x: Math.max(-isl.x, Math.min(isl.areaW - isl.x - width, (isl.width - width) / 2 + (want - (isl.width - width) / 2) * Math.min(1, tc)))
         y: isl.down ? (isl.bh + 8) * Math.min(1, tc) : isl.bh - height - (isl.bh + 8) * Math.min(1, tc)
-        radius: Math.min(height / 2, isl.bh / 2 + (30 - isl.bh / 2) * Math.min(1, tc))
+        radius: Look.sq ? 0 : (Math.min(height / 2, isl.bh / 2 + (30 - isl.bh / 2) * Math.min(1, tc)))
         color: isl.fill
         visible: opacity > 0.01
         opacity: t < 0.02 ? 0 : Math.min(1, t * 4)
@@ -576,7 +552,7 @@ Item {
         HoverHandler { id: hovC }
         // the player tints the card with your key color
         Rectangle {
-            anchors.fill: parent; radius: parent.radius
+            anchors.fill: parent; radius: Look.sq ? 0 : (parent.radius)
             opacity: isl.cardMode === "media" ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 300 } }
             gradient: Gradient {
@@ -597,11 +573,11 @@ Item {
                 id: tabs
                 anchors.horizontalCenter: parent.horizontalCenter; y: isl.down ? 14 : 14
                 width: tabRow.width + 8; height: 38
-                Rectangle { anchors.fill: parent; radius: height / 2; color: fInfo.pp ? fInfo.pp.card : "#222" }
+                Rectangle { anchors.fill: parent; radius: Look.sq ? 0 : (height / 2); color: fInfo.pp ? fInfo.pp.card : "#222" }
                 Rectangle {
                     id: tabPill
                     readonly property var cur: isl.infoTab === "system" ? tSys : (isl.infoTab === "about" ? tAbout : tToday)
-                    x: 4 + cur.x; y: 4; width: cur.width; height: parent.height - 8; radius: height / 2
+                    x: 4 + cur.x; y: 4; width: cur.width; height: parent.height - 8; radius: Look.sq ? 0 : (height / 2)
                     color: fInfo.pp ? fInfo.pp.primary : "white"
                     Behavior on x { SpringAnimation { spring: 4; damping: 0.4; epsilon: 0.3 } }
                     Behavior on width { SpringAnimation { spring: 4; damping: 0.4; epsilon: 0.3 } }
@@ -726,12 +702,16 @@ Item {
                 }
                 // updates
                 Rectangle {
-                    x: 24; y: 124; width: parent.width - 48; height: 104; radius: 24
+                    x: 24; y: 124; width: parent.width - 48; height: 104; radius: Look.sq ? 0 : (24)
                     color: isl.up.update ? (fInfo.pp ? fInfo.pp.container : "#333") : (fInfo.pp ? fInfo.pp.card : "#222")
                     Behavior on color { ColorAnimation { duration: 260 } }
                     Item { id: upIc; x: 18; anchors.verticalCenter: parent.verticalCenter; width: 48; height: 48
-                        Blob { anchors.fill: parent; kind: isl.up.update ? Look.shape : "circle"; color: fInfo.pp ? (isl.up.update ? fInfo.pp.primary : fInfo.pp.cardHi) : "#444"
-                            RotationAnimator on rotation { from: 0; to: 360; duration: 2400; loops: Animation.Infinite; running: isl.checking && ab.visible } }
+                        Blob { id: upBlob; anchors.fill: parent; kind: isl.up.update ? Look.shape : "circle"; color: fInfo.pp ? (isl.up.update ? fInfo.pp.primary : fInfo.pp.cardHi) : "#444"
+                            RotationAnimator on rotation { from: 0; to: 360; duration: 2400; loops: Animation.Infinite; running: isl.checking && ab.visible
+                                onRunningChanged: if (running) upBlobSettle.stop(); else Qt.callLater(upBlobSettle.go) }
+                            NumberAnimation { id: upBlobSettle; target: upBlob; property: "rotation"; to: 360; duration: 600; easing.type: Easing.OutCubic
+                                function go() { const r = ((upBlob.rotation % 360) + 360) % 360; upBlob.rotation = r; from = r; restart() }
+                                onFinished: upBlob.rotation = 0 } }
                         MIcon { anchors.centerIn: parent; size: 22; filled: true; glyph: ""
                             name: isl.checking ? "sync" : (isl.up.update ? "system_update_alt" : "check_circle")
                             color: fInfo.pp ? (isl.up.update ? fInfo.pp.inkPrimary : fInfo.pp.fg) : "white" } }
@@ -752,7 +732,7 @@ Item {
                     Rectangle {
                         id: upBtn
                         anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
-                        width: ubt.implicitWidth + 36; height: 42; radius: ubm.pressed ? 14 : 21
+                        width: ubt.implicitWidth + 36; height: 42; radius: Look.sq ? 0 : (ubm.pressed ? 14 : 21)
                         Behavior on radius { NumberAnimation { duration: 200 } }
                         color: isl.up.update ? (fInfo.pp ? fInfo.pp.primary : "white") : (fInfo.pp ? fInfo.pp.cardHi : "#444")
                         Text { id: ubt; anchors.centerIn: parent; text: isl.up.update ? Tr.t("Update now") : Tr.t("Check")
@@ -827,7 +807,7 @@ Item {
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                 onClicked: { isl.note = null; isl.bar.run("\"$HOME/.local/bin/rice-cc\" open") } }
             Rectangle {
-                anchors.right: parent.right; anchors.rightMargin: 10; y: 10; width: 28; height: 28; radius: 14
+                anchors.right: parent.right; anchors.rightMargin: 10; y: 10; width: 28; height: 28; radius: Look.sq ? 0 : (14)
                 color: xm.containsMouse ? (isl.pal ? isl.pal.cardHi : "#444") : "transparent"
                 MIcon { anchors.centerIn: parent; size: 15; name: "close"; glyph: ""; color: isl.pal ? isl.pal.dim : "#aaa" }
                 MouseArea { id: xm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -915,7 +895,7 @@ Item {
             model: eq.bars
             delegate: Rectangle {
                 id: bb
-                width: 3.5; radius: 2; anchors.verticalCenter: parent.verticalCenter
+                width: 3.5; radius: Look.sq ? 0 : (2); anchors.verticalCenter: parent.verticalCenter
                 color: isl.pal ? isl.pal.primary : "white"
                 property real lv: 0.4
                 height: Math.max(4, eq.h * lv)
@@ -973,7 +953,7 @@ Item {
         property string icon: ""
         signal hit()
         width: 34; height: 34
-        Rectangle { anchors.fill: parent; radius: width / 2; color: isl.pal ? isl.pal.fg : "white"; opacity: bm.containsMouse ? 0.1 : 0
+        Rectangle { anchors.fill: parent; radius: Look.sq ? 0 : (width / 2); color: isl.pal ? isl.pal.fg : "white"; opacity: bm.containsMouse ? 0.1 : 0
             Behavior on opacity { NumberAnimation { duration: 140 } } }
         MIcon { anchors.centerIn: parent; size: 20; filled: true; name: bt.icon; glyph: ""; color: isl.pal ? isl.pal.fg : "white" }
         MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: bt.hit() }

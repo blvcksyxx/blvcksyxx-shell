@@ -3,21 +3,22 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 const siteUrl = 'https://shell.blvcksyxx.xyz';
-const updated = new Date('2026-11-21T00:00:00Z');
+const updated = new Date('2026-11-29T00:00:00Z');
 
 const screenshots = [
-  ['settings-home.webp', 'blvcksyxx shell Settings home', 'Settings home with the welcome card and quick switches'],
-  ['settings-bar.webp', 'blvcksyxx shell bar settings', 'Six bar styles, auto-hide, shadows and the Dynamic island'],
-  ['settings-theme.webp', 'blvcksyxx shell themes', 'Six whole-look themes and your own saved themes'],
-  ['settings-colors.webp', 'blvcksyxx shell colours', 'Every colour role and a custom #RRGGBB key colour'],
-  ['settings-widgets.webp', 'blvcksyxx shell desktop widgets', 'Weather, media, resources, calendar and visualizer widgets'],
+  ['desktop-1080.webp', 'blvcksyxx shell desktop', 'The Edge bar, widgets and dock on a 1920 × 1080 desktop'],
+  ['settings-home.webp', 'blvcksyxx shell Settings home', 'Material 3 Settings home with the welcome card, account and quick switches'],
+  ['files.webp', 'blvcksyxx shell Files', 'Bookmarks, drives, trash, Quick look and a photo grid in the wallpaper colours'],
+  ['photos.webp', 'blvcksyxx shell Photos', 'Pictures by day or month, albums, favourites and a zooming viewer'],
+  ['music.webp', 'blvcksyxx shell Music', 'A Home page with covers, playlists, a queue and MPRIS'],
+  ['settings-presets.webp', 'blvcksyxx shell Presets', 'Whole desktops in one click, each shown on its wallpaper'],
+  ['settings-bar-styles.webp', 'blvcksyxx shell bar styles', 'Edge, Frame, Floating, Dynamic, Flat, Island, Islands, Pills and Notch'],
+  ['settings-themes.webp', 'blvcksyxx shell styles', 'Catppuccin, Rosé Pine, Tokyo Night, Gruvbox, Nord and the shell’s own'],
+  ['settings-launcher.webp', 'blvcksyxx shell launcher', 'Drawer, Spotlight and Side sheet, files, emoji and conversions'],
+  ['settings-care.webp', 'blvcksyxx shell Care', 'Live memory use, updates and clean-up sizes in one place'],
+  ['settings-screen-time.webp', 'blvcksyxx shell Screen time', 'Today against the average, the hours, the apps and the last seven days'],
   ['settings-keybinds.webp', 'blvcksyxx shell keybinds', 'Shell shortcuts and the window manager keys you free for your own actions'],
-  ['settings-toolbox-page.webp', 'blvcksyxx shell Toolbox', 'Games, local text work, Markdown notes and a chat that reads your files'],
-  ['settings-login.webp', 'blvcksyxx shell login screen clocks', 'Classic, stacked, center, pill and shapes for the SDDM login screen'],
-  ['settings-launcher.webp', 'blvcksyxx shell launcher', 'Six looks, files, conversions and favourites'],
-  ['settings-security.webp', 'blvcksyxx shell security and privacy', 'Devices in use, autolock, clipboard, private DNS, firewall and Flatpak permissions'],
-  ['settings-notifications.webp', 'blvcksyxx shell notifications', 'Google-style notification pop-ups with a live preview'],
-  ['settings-update.webp', 'blvcksyxx shell Update Center', 'Update to v2.1.0 without losing local changes'],
+  ['settings-update.webp', 'blvcksyxx shell Update Center', 'Signed updates, now on v3.0.0, without losing local changes'],
 ];
 
 const wallpapers = [

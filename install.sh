@@ -5,6 +5,7 @@
 set -Euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+OLDPFX="dark""shadow"   # the fork's name before V3.0.0, split so it is not in the source
 RICE_VERSION="$(tr -d ' \r\n' <"$ROOT/VERSION" 2>/dev/null || true)"; RICE_VERSION="${RICE_VERSION#[vV]}"; RICE_VERSION="${RICE_VERSION:-1.1}"
 HAVE_VERSION="$(tr -d ' \r\n' 2>/dev/null <"$HOME/.config/rice/version" || true)"; HAVE_VERSION="${HAVE_VERSION#[vV]}"
 # shellcheck source=install/lib/ui.sh
@@ -35,8 +36,9 @@ Usage: ./install.sh [options]
       --doctor       check cursor theme, AUR helper and session, print a report to paste and repair the cursor
       --aur          Arch: get yay and every AUR package (without it: only when the shell needs one)
       --no-aur       Arch: never build yay; AUR packages are skipped (the cursor and fonts come from GitHub)
-      --input-group  join the input group (Infinite Desktop: SUPER + ALT + mouse). That lets every program you run
-                     read every keyboard on this computer; off unless you ask for it
+      --input-group  join the input group (Infinite Desktop: the push at the edge, and before Hyprland 0.56 its
+                     whole mouse). That lets every program you run read every keyboard on this computer; off
+                     unless you ask for it
       --no-input-group  keep it off (the default; same thing)
       --restore      put back the files from the newest backup
   -h, --help         this help
@@ -99,14 +101,20 @@ done
 
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BK="$HOME/.config/blvcksyxx-shell-backup-$STAMP"
-LOG="${TMPDIR:-/tmp}/blvcksyxx-shell-install-$STAMP.log"
-: >"$LOG"
+LOG="$(mktemp "${TMPDIR:-/tmp}/blvcksyxx-shell-install-XXXXXX.log")"
 IN_HYPR=0; [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1 && IN_HYPR=1
 IN_NIRI=0; [ -n "${NIRI_SOCKET:-}" ] && command -v niri >/dev/null 2>&1 && IN_NIRI=1
 BIN="$HOME/.local/bin"
 SUDO_PID=""
 cleanup() { [ -n "$SUDO_PID" ] && kill "$SUDO_PID" 2>/dev/null; rm -f "${PKG_SPLIT:-}"; show_cursor; }
 trap cleanup EXIT
+# one installer at a time: two of them write the same staging files, checksums and backups.
+# A GUI update holds rice-update's lock and passes RICE_UPDATE_LOCK=1, so its child is not stopped by this one.
+if [ "$DRY_RUN" != 1 ] && [ "${RICE_UPDATE_LOCK:-0}" != 1 ]; then
+  mkdir -p "$HOME/.cache/rice"
+  exec 9>"$HOME/.cache/rice/update.lock"
+  flock -n 9 || { fail "Another update is already running. Wait for it to finish."; exit 1; }
+fi
 
 # ------------------------------------------------------------------ helpers
 # ver_newer A B: true when version A is newer than B ("1.1" == "1.10" > "1.02")
@@ -177,6 +185,19 @@ put() {
   fi
   [ -x "$src" ] && chmod +x "$dst"
   return 0
+}
+# V6.80: a file the installer changes in place (not replaced with a new one: the GTK settings, btop's config, lines
+# added to hyprland.lua, the fixes of fixup.py) gets a copy in this run's backup first, like every replaced file.
+# Before, only replaced files were saved, so "every file it changes is backed up" was not true for these
+bk_one() { # bk_one FILE
+  local f="$1" rel
+  [ "$DRY_RUN" = 1 ] && return 0
+  [ -f "$f" ] || return 0
+  case "$f" in "$HOME"/*) ;; *) return 0 ;; esac
+  rel="${f#"$HOME"/}"
+  [ -e "$BK/$rel" ] && return 0
+  mkdir -p "$BK/$(dirname "$rel")"
+  cp -aL "$f" "$BK/$rel" 2>/dev/null || warn "could not back up ~/$rel"
 }
 copy_tree() { # copy_tree SRC_DIR DST_DIR
   local src="$1" dst="$2" f rel
@@ -265,6 +286,20 @@ verify_update() {
 }
 # start something in the background, detached from the installer
 detach() { setsid -f "$@" >/dev/null 2>&1 </dev/null || true; }
+# V5.06: the reboot at the end, one way after another: systemd (and with sudo when something blocks it, a program
+# holding a "do not reboot" lock or a second user logged in), elogind, then plain sudo. The terminal is there, so
+# sudo may ask for the password
+reboot_now() {
+  sync
+  if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+    systemctl reboot 2>>"$LOG" && return 0
+    sudo systemctl reboot -i 2>>"$LOG" && return 0
+  fi
+  if command -v loginctl >/dev/null 2>&1; then loginctl reboot 2>>"$LOG" && return 0; fi
+  bash "$ROOT/bin/rice-sys" reboot 2>>"$LOG" && return 0
+  sudo reboot 2>>"$LOG" && return 0
+  return 1
+}
 config_dirs() { local d; for d in "$ROOT"/config/*/; do [ -d "$d" ] && basename "$d"; done; }
 pretty_dir() {
   case "$1" in
@@ -391,6 +426,8 @@ flavor_notes() {
     garuda)      note "Garuda: Arch based, paru is used for the AUR packages." ;;
     manjaro)     warn "Manjaro holds packages back for weeks. Hyprland may be older than 0.55 (the Lua config needs 0.55): CachyOS or EndeavourOS work better." ;;
     nobara)      note "Nobara: Fedora based, the Fedora steps below are used." ;;
+    gentoo|funtoo|calculate|redcore)
+                 note "Gentoo: the GURU and hyproverlay repositories are turned on and everything is emerged (install/gentoo.sh). The first time compiles for an hour or more." ;;
     artix)       note "Artix ($INIT_SYS, no systemd): Arch's repositories are turned on when Hyprland is not in Artix's own, services are turned on with $INIT_SYS, and a login session with its own D-Bus is added." ;;
   esac
 }
@@ -642,6 +679,12 @@ step_packages() {
       fi
       rpm -q bluez >/dev/null 2>&1 && task "Turning on the Bluetooth service" sudo systemctl enable --now bluetooth.service
       ;;
+    gentoo)
+      # V6.70: Portage, in its own file (it also runs alone: bash install/gentoo.sh)
+      # shellcheck source=install/gentoo.sh
+      GENTOO_SOURCED=1 . "$ROOT/install/gentoo.sh"
+      gentoo_packages
+      ;;
     nixos)
       info "NixOS installs packages from your system configuration, not from this script."
       note "Add this line to /etc/nixos/configuration.nix:"
@@ -665,9 +708,11 @@ set_look() {
   local theme="$BIBATA_THEME" icons=Papirus-Dark gtk=adw-gtk3-dark f
   [ -d /usr/share/themes/adw-gtk3-dark ] || gtk=Adwaita-dark
   mkdir -p "$HOME/.icons/default" "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
+  bk_one "$HOME/.icons/default/index.theme"
   printf '[Icon Theme]\nName=Default\nInherits=%s\n' "$theme" >"$HOME/.icons/default/index.theme"
   for f in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
     [ -f "$f" ] && cp -n "$f" "$f.bak-blvcksyxx" 2>/dev/null
+    bk_one "$f"
     printf '[Settings]\ngtk-application-prefer-dark-theme=1\ngtk-theme-name=%s\ngtk-icon-theme-name=%s\ngtk-cursor-theme-name=%s\ngtk-cursor-theme-size=24\ngtk-font-name=Inter 11\n' \
       "$gtk" "$icons" "$theme" >"$f"
   done
@@ -714,14 +759,17 @@ put_wallpapers() {
     [ -f "$f" ] || continue
     [ -e "$dir/$(basename "$f")" ] || { cp "$f" "$dir/"; n=$((n + 1)); }
   done
-  # first start (or the wallpaper you had is gone): what is on screen, else one of ours
+  # first start (or the wallpaper you had is gone): what is on screen, else one of ours at random (V5.06)
   local cur="$HOME/.cache/rice/wallpaper-current"
   mkdir -p "$HOME/.cache/rice"
+  [ -f "$cur" ] || [ ! -f "$HOME/.cache/hyprquickpaper-current" ] || cp "$HOME/.cache/hyprquickpaper-current" "$cur"
   f="$(awww query 2>/dev/null | sed -n 's/^image: //p' | head -n1 || true)"
   [ -n "$f" ] && [ -f "$f" ] || f="$(cat "$cur" 2>/dev/null || true)"
   if [ -z "$f" ] || [ ! -f "$f" ]; then
-    f="$dir/space-black-hole.jpg"
-    [ -f "$f" ] || f="$(find "$dir" -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.png' \) | sort | head -n1)"
+    local ours=() w
+    for w in "$ROOT"/wallpapers/*; do [ -f "$dir/$(basename "$w")" ] && ours+=("$dir/$(basename "$w")"); done
+    if [ "${#ours[@]}" -gt 0 ]; then f="${ours[RANDOM % ${#ours[@]}]}"
+    else f="$(find "$dir" -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.png' \) | sort | head -n1)"; fi
   fi
   [ -n "$f" ] && echo "$f" >"$cur"
   # in a running desktop with no wallpaper yet: put it on now, with its colors (at the next login rice-walls
@@ -774,6 +822,7 @@ set_btop() {
   cur="$(sed -n 's/^color_theme *= *"\(.*\)".*/\1/p' "$f" | head -1)"
   case "$cur" in
     ""|Default|TTY|blvcksyxx|matugen)
+      bk_one "$f"
       grep -q '^color_theme' "$f" && sed -i "s|^color_theme *=.*|color_theme = \"$th\"|" "$f" || echo "color_theme = \"$th\"" >>"$f"
       grep -q '^theme_background' "$f" && sed -i 's|^theme_background *=.*|theme_background = False|' "$f" || echo "theme_background = False" >>"$f" ;;
   esac
@@ -883,7 +932,7 @@ step_apps() {
     d="$(basename "$d")"
     case "$d" in
       rice-settings) n="Settings app" ;; rice-desktop) n="Desktop widgets and dock" ;;
-      rice-welcome) n="Welcome screen" ;; *) n="$d" ;;
+      rice-welcome) n="Welcome screen" ;; rice-apps) n="Files, Photos, Music and Videos (our apps)" ;; *) n="$d" ;;
     esac
     task "$n  ->  ~/.config/quickshell/$d" copy_tree "$ROOT/quickshell/$d" "$HOME/.config/quickshell/$d"
   done
@@ -898,6 +947,10 @@ step_apps() {
     rm -f "$HOME/.config/quickshell/rice-desktop/$old.qml"
   done
   rm -f "$HOME/.config/quickshell/rice-settings/DashboardPage.qml" "$HOME/.config/quickshell/rice-settings/DashMini.qml"
+  # V4.85: our own apps in the app menu (Files, Photos, Music, Videos), their icons in the wallpaper's colors
+  [ "$DRY_RUN" = 1 ] || { [ -x "$BIN/rice-app" ] && task "Files, Photos, Music and Videos in the app menu" "$BIN/rice-app" install
+    # our Files is the file manager (picked, or nothing picked yet): the old one leaves the app menu
+    case "$(cat "$HOME/.config/rice/files" 2>/dev/null)" in ""|"$OLDPFX"|blvcksyxx) "$BIN/rice-app" hide-old on >/dev/null 2>&1 ;; esac; }
   if ! printf '%s' ":$PATH:" | grep -q ":$HOME/.local/bin:"; then
     warn "\$HOME/.local/bin is not in your PATH. Add it in your shell config (fish: fish_add_path \$HOME/.local/bin)"
   fi
@@ -948,14 +1001,15 @@ LUA
 # power modes (Performance / Balanced / Power saver in the island, the control center and Home): power-profiles-daemon.
 # Packages only come with a full install; this also runs on updates, so it is there for everyone. Not when TLP,
 # auto-cpufreq or tuned (Fedora's tuned-ppd gives the same thing) already manage power.
-# Infinite Desktop: SUPER + ALT + mouse reads the mouse and the keyboard directly (rice-canvasd), which needs the
-# input group. NixOS keeps groups in its configuration: it gets the line to add instead.
+# Infinite Desktop: the push at the edge reads the mouse and the keyboard directly (rice-canvasd), which needs the
+# input group (before Hyprland 0.56 its whole mouse does). NixOS keeps groups in its configuration: it gets the line
+# to add instead.
 ensure_input_group() {
   [ "$DRY_RUN" = 1 ] && return 0
   if id -nG "$USER" 2>/dev/null | tr ' ' '\n' | grep -qx input; then echo "input group: yes"; return 0; fi
   if [ "${NO_INPUT:-1}" = 1 ]; then
     echo "input group: not joined (off by default: it lets any program you run read every keyboard)"
-    echo "  Infinite Desktop (SUPER + ALT + mouse) needs it: ./install.sh --input-group, or Settings > Desktop > Infinite Desktop > Allow"
+    echo "  Infinite Desktop's push at the edge needs it (its mouse on 0.55): ./install.sh --input-group, or Settings > Desktop > Infinite Desktop > Allow"
     return 0
   fi
   if [ "$FAMILY" = nixos ]; then
@@ -965,7 +1019,7 @@ ensure_input_group() {
   getent group input >/dev/null 2>&1 || { echo "no input group on this system"; return 0; }
   # the installer asked for your password already; when that ran out, sudo asks once more
   if sudo ${RICE_GUI:+-n} usermod -aG input "$USER"; then
-    echo "input group: joined (log out and back in once, then SUPER + ALT + mouse works)"
+    echo "input group: joined (log out and back in once, then the push at the edge works)"
   else
     echo "input group: not joined (Settings > Desktop > Infinite Desktop > Allow)"
   fi
@@ -982,6 +1036,8 @@ ensure_power_modes() {
               sudo -n pacman -S --needed --noconfirm power-profiles-daemon || return 0 ;;
       fedora) sudo -n true 2>/dev/null || { echo "power-profiles-daemon: needs sudo, skipped"; return 0; }
               rpm -q tuned-ppd >/dev/null 2>&1 || sudo -n dnf install -y power-profiles-daemon || return 0 ;;
+      gentoo) sudo -n true 2>/dev/null || { echo "power-profiles-daemon: needs sudo, skipped"; return 0; }
+              sudo -n emerge --noreplace --quiet-build=y sys-power/power-profiles-daemon || return 0 ;;
       *) echo "power-profiles-daemon: install it with your package manager"; return 0 ;;
     esac
   fi
@@ -1001,6 +1057,7 @@ ensure_power_modes() {
 wire_hypr() {
   local lua="$HOME/.config/hypr/hyprland.lua" m
   [ -f "$lua" ] || return 0
+  bk_one "$lua"
   # settings this Hyprland does not know are skipped instead of stopping the whole config
   if [ -f "$HOME/.config/hypr/rice-guard.lua" ] && ! grep -q 'rice-guard' "$lua"; then
     printf '%s\n%s\n\n' "-- blvcksyxx shell: settings this Hyprland does not know are skipped instead of stopping the config" 'pcall(require, "rice-guard")' | cat - "$lua" >"$lua.rice-new" && mv -f "$lua.rice-new" "$lua"
@@ -1017,7 +1074,7 @@ wire_hypr() {
   done
   return 0
 }
-fixup() { python3 "$ROOT/install/lib/fixup.py" >"$1"; }
+fixup() { [ "$DRY_RUN" = 1 ] && return 0; RICE_BK="$BK" python3 "$ROOT/install/lib/fixup.py" >"$1"; }
 # extra cursor themes from GitHub into ~/.local/share/icons (skips the ones you have; offline is fine)
 cursor_packs() { t "$BIN/rice-cursor" get all --missing >"$1" 2>&1; }
 remember_repo() { mkdir -p "$HOME/.config/rice"; echo "$ROOT" >"$HOME/.config/rice/repo"; }
@@ -1029,7 +1086,7 @@ prune_backups() {
   [ "$DRY_RUN" = 1 ] && return 0
   local first old d
   first="$(cat "$HOME/.config/rice/.first-backup" 2>/dev/null)"
-  old="$(find "$HOME/.config" -maxdepth 1 -type d \( -name 'blvcksyxx-shell-backup-*' -o -name 'blvcksyxx-shell-backup-*' \) 2>/dev/null | sort | head -n -2)"
+  old="$(find "$HOME/.config" -maxdepth 1 -type d -name 'blvcksyxx-shell-backup-*' 2>/dev/null | sort | head -n -2)"
   [ -n "$old" ] || return 0
   while IFS= read -r d; do
     [ "$d" = "$first" ] && continue
@@ -1040,6 +1097,18 @@ prune_backups() {
 # parts that are gone (the old hot corner panel, SoftShadow): take their files out
 remove_old_parts() {
   [ "$DRY_RUN" = 1 ] && return 0
+  # V4.92: the toolbox (SUPER + X) is gone: its program, its panels, its Settings page and its settings (the chat's
+  # address and key in ai.json too). The launcher's file search and currency rates moved to rice-find
+  rm -f "$HOME/.local/bin/rice-tools" "$HOME/.config/rice/tools.json" "$HOME/.config/rice/ai.json" "$HOME/.cache/rice/tools-open" \
+    "$HOME/.config/quickshell/rice-settings/ToolboxPage.qml"
+  local tq
+  for tq in Tools ToolBtn ToolChat ToolConvert ToolField ToolNote ToolSystem ToolTasks ToolTimer ToolAuto ToolGames ToolsEdgeTrigger; do
+    rm -f "$HOME/.config/quickshell/rice-desktop/$tq.qml"
+  done
+  rm -f "$HOME/.local/bin/rice-games" "$HOME/.cache/rice/games.json"
+  # the fork's old app entries, icons and language file (V2.x); rice-app installs the new names
+  rm -f "$HOME"/.local/share/applications/"$OLDPFX"-*.desktop "$HOME"/.local/share/icons/hicolor/scalable/apps/"$OLDPFX"-*.svg
+  rm -f "$HOME/.config/environment.d/50-${OLDPFX}s-lang.conf"
   rm -f "$HOME/.config/hypr/rice-hotcorner.lua" "$HOME/.config/quickshell/rice-desktop/HotCorner.qml" "$HOME/.config/quickshell/rice-desktop/HotCornerPanel.qml" \
     "$HOME/.config/quickshell/rice-settings/HotCornersPage.qml" "$HOME/.config/quickshell/rice-settings/HotCornerPanel.qml" \
     "$HOME/.config/quickshell/rice-desktop/SoftShadow.qml" "$HOME/.config/quickshell/rice-lockscreen/SoftShadow.qml"
@@ -1066,11 +1135,11 @@ step_finish() {
   task "Removing old backups (keeps the first and the newest two)" prune_backups
   task "Remembering where this copy lives (for updates)" remember_repo
   task "Version V$RICE_VERSION" remember_version
-  { [ "$FAMILY" = arch ] || [ "$FAMILY" = fedora ]; } && task "Power modes (power-profiles-daemon)" ensure_power_modes
+  { [ "$FAMILY" = arch ] || [ "$FAMILY" = fedora ] || [ "$FAMILY" = gentoo ]; } && task "Power modes (power-profiles-daemon)" ensure_power_modes
   task "Window manager: $(wm_name)" remember_wm
   task "Graphics card (NVIDIA cursor)" write_gpu
   task "Loading the shell's modules in Hyprland" wire_hypr
-  task "Infinite Desktop: SUPER + ALT + mouse (input group)" ensure_input_group
+  task "Infinite Desktop: the push at the edge (input group)" ensure_input_group
   local fx; fx="$(mktemp)"
   task "Fitting the config to this computer" fixup "$fx"
   grep -v '^nothing to fix$' "$fx" 2>/dev/null | while IFS= read -r line; do note "$line"; done
@@ -1094,6 +1163,7 @@ step_finish() {
   fi
   # last: it must stay the last module Hyprland loads
   [ -x "$BIN/rice-effects" ] && task "Blur, transparency and gaming mode" t "$BIN/rice-effects" apply --no-reload
+  [ -x "$BIN/rice-minimal" ] && task "Minimal mode" t "$BIN/rice-minimal" apply --no-reload
   [ -x "$BIN/rice-fonts" ] && T=400 task "Fonts: Google Sans Flex & Code, Material Symbols, Nerd Font icons (skips what you have)" t "$BIN/rice-fonts"
   [ -x "$BIN/font-set" ] && task "Google Sans Flex as the interface font" t "$BIN/font-set" migrate
   [ -x "$BIN/rice-look" ] && task "Look & Feel: your shell, terminal and fastfetch" t "$BIN/rice-look" apply
@@ -1131,7 +1201,7 @@ step_finish() {
   else
     note "$(wm_name) is not running here, so nothing was reloaded. Everything starts on your next login."
   fi
-  if [ "$INIT_SYS" != systemd ] && [ "$FAMILY" = arch ]; then
+  if [ "$INIT_SYS" != systemd ] && { [ "$FAMILY" = arch ] || [ "$FAMILY" = gentoo ]; }; then
     note "No systemd ($INIT_SYS): on the login screen pick \"Hyprland (blvcksyxx)\" or \"niri (blvcksyxx)\" (they bring D-Bus)."
     note "From a text console:  rice-session Hyprland   (or: rice-session niri --session)"
   fi
@@ -1149,12 +1219,23 @@ restart_shell() {
 
 do_restore() {
   local last
-  last="$(find "$HOME/.config" -maxdepth 1 -type d \( -name 'blvcksyxx-shell-backup-*' -o -name 'blvcksyxx-shell-backup-*' \) 2>/dev/null | sort | tail -n1 || true)"
+  last="$(find "$HOME/.config" -maxdepth 1 -type d -name 'blvcksyxx-shell-backup-*' 2>/dev/null | sort | tail -n1 || true)"
   [ -n "$last" ] || { fail "No backup found."; exit 1; }
   title "Restore"
   kv "Backup" "$last"
   confirm "Put these files back over your current ones?" || { warn "Cancelled."; exit 0; }
-  [ "$DRY_RUN" = 1 ] || cp -a "$last"/. "$HOME"/
+  if [ "$DRY_RUN" != 1 ]; then
+    # a restore overwrites what is here now: keep it, or the changes made since the backup are gone for good
+    local f rel
+    while IFS= read -r -d '' f; do
+      rel="${f#"$last"/}"
+      [ -e "$HOME/$rel" ] || [ -L "$HOME/$rel" ] || continue
+      mkdir -p "$BK/$(dirname "$rel")"
+      cp -aL "$HOME/$rel" "$BK/$rel" 2>/dev/null || warn "could not back up ~/$rel"
+    done < <(find "$last" \( -type f -o -type l \) -print0)
+    cp -a "$last"/. "$HOME"/
+    info "Your current files are saved in ${BK/#$HOME/~}"
+  fi
   ok "Restored. Files that did not exist before the install were left in place."
   exit 0
 }
@@ -1168,6 +1249,7 @@ flavor_notes
 if [ "$IN_HYPR" = 1 ]; then kv "Session" "Hyprland is running (changes apply right away)"
 elif [ "$IN_NIRI" = 1 ]; then kv "Session" "niri is running (changes apply right away)"
 else kv "Session" "no Hyprland or niri running here (changes apply at next login)"; fi
+if [ "$FAMILY" = gentoo ]; then kv "Portage" "$(eselect profile show 2>/dev/null | tail -1 | tr -d ' ' || echo '?')"; fi
 if [ "$FAMILY" = arch ]; then h="$(aur_helper)"; kv "AUR" "${h:-no yay or paru yet (one can be installed for you: --helper=yay or --helper=paru)}"; fi
 [ "$DRY_RUN" = 1 ] && warn "Dry run: nothing will be changed."
 if [ "$DOCTOR" = 1 ]; then
@@ -1269,7 +1351,8 @@ fi
 if [ "$MODE" = update ]; then
   WANT=(1 0 0 1 1)
   [ "$SKIP_PKGS" = 1 ] && WANT[0]=0
-  [ "$FAMILY" = arch ] || [ "$FAMILY" = fedora ] || WANT[0]=0
+  # Gentoo: an update emerges only what is missing (nothing to compile when all is installed)
+  [ "$FAMILY" = arch ] || [ "$FAMILY" = fedora ] || [ "$FAMILY" = gentoo ] || WANT[0]=0
   # an update asks nothing: your configs and settings stay as they are (--use-saved-settings takes the saved ones)
   MENU_CHOICE=99
 else
@@ -1318,7 +1401,7 @@ fi
 STEP_TOTAL=$(( WANT[0] + WANT[1] + WANT[2] + WANT[3] + 1 ))
 n=0
 if [ "${WANT[0]}" = 1 ]; then n=$((n + 1)); step "$n" "Packages" "Everything the desktop needs, from your package manager"; step_packages; fi
-if [ "${WANT[1]}" = 1 ]; then n=$((n + 1)); step "$n" "Fonts" "So text and icons look right"; step_fonts; fi
+if [ "${WANT[1]}" = 1 ]; then n=$((n + 1)); step "$n" "Fonts" "So text and icons look right"; step_fonts || warn "fonts skipped (run rice-fonts later)"; fi
 if [ "${WANT[2]}" = 1 ]; then n=$((n + 1)); step "$n" "Config files" "Your old files are backed up first"; step_configs; fi
 if [ "${WANT[3]}" = 1 ]; then n=$((n + 1)); step "$n" "Apps and scripts" "Settings app, desktop widgets and the commands behind them"; step_apps
   [ "${WANT[2]}" = 1 ] || task "Hyprland add-ons (keybinds)" copy_lua
@@ -1356,6 +1439,7 @@ if has_hypr && [ -n "$old_hypr" ] && [ "$DRY_RUN" != 1 ]; then
   case "$FAMILY" in
     arch)   note "Update it: sudo pacman -Syu hyprland (Manjaro: the new version can take a while to arrive)" ;;
     fedora) note "Update it: sudo dnf upgrade --refresh hyprland (the nett00n/hyprland COPR carries the newest)" ;;
+    gentoo) note "Update it: sudo emaint sync -r hyproverlay && sudo emerge -1u gui-wm/hyprland (hyproverlay carries the newest)" ;;
   esac
 fi
 if [ "$IN_HYPR" = 1 ] && [ "$DRY_RUN" != 1 ]; then
@@ -1378,7 +1462,12 @@ else
   info "Then press SUPER + U to open Settings"
 fi
 has_niri && info "niri: SUPER + Tab or the top-left corner shows the overview, SUPER + Shift + / lists the keys"
-[ -d "$BK" ] && info "Undo everything:  ./install.sh --restore"
+if [ -d "$BK" ]; then
+  info "Your old files are in ${BK/#$HOME/~} (every file this run replaced or changed)"
+  info "Undo everything:  ./install.sh --restore"
+else
+  info "No file of yours was replaced or changed, so there was nothing to back up"
+fi
 fi
 note "Full log: $LOG"
 printf '\n'
@@ -1395,7 +1484,7 @@ if [ "$DRY_RUN" != 1 ]; then
     if [ "$ASSUME_YES" != 1 ] && [ "$IS_TTY" = 1 ] && confirm_no "Reboot now?"; then
       info "Rebooting..."
       sleep 1
-      "$ROOT/bin/rice-sys" reboot || warn "Could not reboot. Reboot yourself to finish."
+      reboot_now || warn "Could not reboot. Reboot yourself to finish (sudo reboot)."
     else
       note "Reboot (or log out and back in) when you are ready."
     fi

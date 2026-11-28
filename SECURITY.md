@@ -71,15 +71,18 @@ GitHub Actions secret used by `.github/workflows/release.yml`. A key rotation up
   or `install/lib` shows the diffstat and asks in a terminal before anything is pulled; an
   update started from Settings opens a terminal with `rice-update` for that question instead
   of going on. `RICE_TRUST_UPDATE=1` is the explicit opt-out.
-- **Downloads are verified before use.** The installer and the `rice-*` helpers use
-  `bin/rice-download` for third-party files. It accepts HTTPS only, requires an exact
-  SHA-256, writes to a temporary file and replaces the destination only after the checksum
-  matches. The downloads are pinned to an exact release or commit; mutable URLs such as
-  `releases/latest` are not used.
-- **Archives cannot write outside their folder.** `install/lib/secure.sh` refuses absolute
-  paths, `../` and links pointing out of the destination when it unpacks an archive.
-- **The input group is opt-in.** Infinite Desktop reads `/dev/input`, so it needs it, but
-  that permission lets every program you run read every keyboard on the machine.
+- **Downloads are verified before use.** Every archive and file the installer downloads
+  itself is pinned to a release tag and its SHA-256 is in `install/checksums.txt`
+  (`install/lib/secure.sh`); a file with an unpinned name is not downloaded at all, and a
+  hash mismatch is deleted and reported. The `rice-*` helpers use `bin/rice-download`, which
+  accepts HTTPS only, requires an exact SHA-256, writes to a temporary file and replaces the
+  destination only after the checksum matches. Mutable URLs such as `releases/latest` are not
+  used.
+- **Archives cannot write outside their folder.** `extract_verified` refuses absolute paths,
+  `../` and links pointing out of the destination.
+- **The input group is opt-in.** The push at the edge of Infinite Desktop (and its whole
+  mouse on Hyprland 0.55) reads `/dev/input`, so it needs it, but that permission lets every
+  program you run read every keyboard on the machine. On 0.56+ the mouse needs nothing.
   `./install.sh --input-group` (or Settings > Desktop > Infinite Desktop > Allow) enables it
   after saying so.
 
@@ -115,6 +118,13 @@ not downloaded by `rice-download`.
 - **`rice-security` integrity baseline is tamper-evident, not tamper-proof.** It is a hash
   list in your own `~/.config`, so it notices accidental or casual changes; a process
   running as you can rewrite it.
+- **The AUR helper is built, not pinned.** When Arch has neither paru nor yay, the installer
+  clones the helper's package from the AUR at its current HEAD and builds it. The hashes
+  above cover the downloads the installer makes itself, not AUR packages.
+- **Other downloads are data, not code.** `rice-cursor` pins its cursor packs and Bibata to
+  exact releases or commits and checks their SHA-256; `rice-fonts` pins every font URL the
+  same way. Both download through `rice-download`, and every archive they open is
+  path-checked.
 - **Local code is trusted.** The shell runs what is in `~/.config/quickshell` and
   `~/.config/hypr` at login. The checks above cover the path *into* your machine, not
   someone who can already write there.

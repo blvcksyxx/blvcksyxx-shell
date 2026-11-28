@@ -12,12 +12,12 @@ export const site = {
   installDocs:
     'https://github.com/blvcksyxx/blvcksyxx-shell/blob/main/docs/INSTALL.md',
   releases:
-    'https://github.com/blvcksyxx/blvcksyxx-shell/releases/tag/v2.1.1',
+    'https://github.com/blvcksyxx/blvcksyxx-shell/releases/tag/v3.0.0',
   releaseNotes:
-    'https://github.com/blvcksyxx/blvcksyxx-shell/blob/main/docs/releases/v2.1.1.md',
-  version: 'v2.1.1',
+    'https://github.com/blvcksyxx/blvcksyxx-shell/blob/main/docs/releases/v3.0.0.md',
+  version: 'v3.0.0',
   description:
-    'blvcksyxx shell is a Linux desktop shell for Hyprland and niri: Task view, bar cards, widgets, dynamic island, control center, a game library, privacy controls, local AI tools and a Material 3 settings app.',
+    'blvcksyxx shell is a Linux desktop shell for Hyprland and niri: Files, Photos, Music and Videos, a Material 3 launcher and Settings app, Presets, Profiles, 17 styles, 9 bar styles, Vibe, Care, screen time, focus mode, a screenshot editor and signed updates.',
 } as const;
 
 export const nav = [
@@ -32,61 +32,117 @@ export const nav = [
 export const whatsNew = [
   {
     num: '00',
-    title: 'Toolbox from the top-right corner',
-    body: 'Move the pointer into the top-right screen corner for a moment and the Toolbox slides in, the same as SUPER + X. Move away and it stays; close it with Esc or a click outside. The tab, width, transparency and blur you set in Settings > Desktop > Toolbox still apply.',
-    tags: ['top-right', 'hover', 'SUPER + X'],
+    title: 'One release, V4.85 to V6.82',
+    body: 'v3.0.0 folds the whole upstream V4.85–V6.82 line into blvcksyxx shell: new apps, a new launcher, a rebuilt Settings app, Presets and Profiles, 17 styles, 9 bar styles, Vibe, Care, screen time, focus mode and a new lock screen. The fork keeps its Edge bar, Onyx widget style, clipboard widget and bottom-right control-centre corner.',
+    tags: ['26 upstream releases', 'one upgrade', 'fork kept'],
   },
   {
     num: '01',
-    title: 'Windows, stacks and your own keys',
-    body: 'Minimize with SUPER + H and bring the last one back with SUPER + SHIFT + H. SUPER + T starts a stack (tabs), SUPER + CTRL + Left / Right walks it, and SUPER + CTRL + SHIFT + Left / Right puts a window into it. Do not like a key? Settings > Keybinds turns any window manager key off so you can give it something of your own.',
-    tags: ['SUPER + H', 'SUPER + T', 'custom keys'],
+    title: 'Files, Photos, Music and Videos',
+    body: 'The shell has its own apps now, in Material 3 and the wallpaper’s colors. Files has bookmarks, drives, trash, Quick look, drag and drop, archives and a terminal here. Photos groups pictures by day or month. Music and Videos share one player with a queue, MPRIS and resume. SUPER + E opens Files.',
+    tags: ['SUPER + E', 'Quick look', 'MPRIS'],
   },
   {
     num: '02',
-    title: 'Login screen clocks',
-    body: 'The SDDM login screen now has five clock styles: classic, stacked, center, pill and shapes. Classic is the default here. Pick one in Settings > Desktop > Idle & Lockscreen > Login screen, or with rice-sddm clock STYLE.',
-    tags: ['5 clocks', 'classic default', 'rice-sddm'],
+    title: 'A launcher that thinks with you',
+    body: 'The new Material 3 launcher comes in Drawer, Spotlight and Side sheet. It finds files after three letters, emoji after a colon, sums and conversions as you type, and puts favourites and filters first. The fork’s 300 ms toggle guard stays, so releasing Super does not close it again.',
+    tags: ['Drawer', 'Spotlight', 'Side sheet', '300 ms'],
   },
   {
     num: '03',
-    title: 'Launcher favourites',
-    body: 'Right-click an app in the launcher, or press Ctrl + D, and it comes first with a star. Your most-used apps stay at the top without editing a config file.',
-    tags: ['right click', 'Ctrl + D', 'star'],
+    title: 'Settings, rebuilt around you',
+    body: 'A Material 3 Settings app with search, breadcrumbs, Account, Presets, Profiles, Care, Screen time, Focus and the Equalizer. Presets put a whole desktop on in one click, Profiles keep several, Care cleans and updates, and a dot marks every setting you changed with a one-click reset.',
+    tags: ['Presets', 'Profiles', 'Care', 'Screen time'],
   },
   {
     num: '04',
-    title: 'Toolbox: games, notes and local text',
-    body: 'SUPER + X opens a Toolbox with two new tabs. Games lists Steam, Lutris and menu games, with search and one click to launch. Auto summarizes, translates English and Russian, extracts facts and makes tasks with local Ollama. The Note tab now writes Markdown with Edit and Preview, and Chat can index your notes and answer with the files it used.',
-    tags: ['games', 'Markdown', 'Ollama', 'RAG'],
+    title: '17 styles, 9 bars, and Vibe',
+    body: 'Catppuccin, Rosé Pine, Tokyo Night, Gruvbox, Nord, Everforest, Kanagawa, Luxe, OLED, Brutal, Sakura and more. Nine bar styles from Edge and Frame to Floating, Islands and Notch, with nine workspace styles from dots and lines to number pills and Pac-Man. Vibe takes the colors of your cover, glows with the beat and puts lyrics on the desktop.',
+    tags: ['17 styles', '9 bars', 'Vibe', 'Pac-Man'],
   },
   {
     num: '05',
-    title: 'Themes and your own key colour',
-    body: 'Save the whole look you have now under a name, export it as JSON, import it on another computer. Or take any #RRGGBB colour in Settings > Appearance > Colors and the bar, notifications, widgets and apps are made from it. Themes live in ~/.config/rice/themes.',
-    tags: ['theme editor', '#RRGGBB', 'export / import'],
+    title: 'Screenshots, recordings, Glance',
+    body: 'Every shot gets a card: edit it in the shell’s own editor, pin it over your windows, read a QR code or copy the text. Recordings get playback, trimming and GIF. The Glance lock screen brings a very large clock, your shape turning behind it and fingerprint unlock when fprintd is enrolled.',
+    tags: ['editor', 'pin', 'trim', 'Glance'],
   },
   {
     num: '06',
-    title: 'Privacy, clipboard and a lighter shell',
-    body: 'Settings > Security shows the microphone, camera and screen in use, locks the screen now, clears the clipboard, sets private DNS, switches the firewall and lists what Flatpak apps may reach. A new clipboard widget keeps the newest copies on the desktop. Under it all, V4.84 makes the shell much lighter: the task view lets its pictures go, waves draw 30 times a second, and Settings quits a minute after you close it unless you keep it ready.',
-    tags: ['privacy', 'clipboard', 'lighter'],
+    title: 'Lighter, safer, and the Toolbox is gone',
+    body: 'As upstream removed the Toolbox in V4.92, SUPER + X, the top-right corner, the games library and the local chat leave; rice-find takes over file search and currency rates. The shell restarts after a crash, rice-doctor explains what is wrong, Gentoo is supported, and updates still come only from github.com and a signed commit.',
+    tags: ['rice-find', 'rice-doctor', 'Gentoo', 'signed'],
   },
 ] as const;
 
 export const previews = [
   {
     src: '/screenshots/settings-home.webp',
-    alt: 'blvcksyxx shell Settings home with the welcome card, profiles and quick links',
+    alt: 'blvcksyxx shell Material 3 Settings home with the welcome card, account, profiles and quick links',
     title: 'Settings · Home',
     caption: 'The whole desktop at a glance: theme, uptime, distro and the switches you reach for.',
     wide: true,
   },
   {
-    src: '/screenshots/settings-toolbox-page.webp',
-    alt: 'blvcksyxx shell Toolbox settings page with side, width, transparency and blur controls',
-    title: 'Toolbox',
-    caption: 'Games, local text work, Markdown notes and a chat that reads your files.',
+    src: '/screenshots/files.webp',
+    alt: 'blvcksyxx shell Files app with bookmarks, drives, a photo grid and Quick look',
+    title: 'Files',
+    caption: 'Bookmarks, drives, trash, Quick look, drag and drop, archives and a terminal here.',
+    wide: true,
+  },
+  {
+    src: '/screenshots/photos.webp',
+    alt: 'blvcksyxx shell Photos app with pictures grouped by day, albums and favourites',
+    title: 'Photos',
+    caption: 'Your pictures by day or month, albums from folders, favourites and a zooming viewer.',
+    wide: false,
+  },
+  {
+    src: '/screenshots/music.webp',
+    alt: 'blvcksyxx shell Music app with a Home page, covers, playlists and a queue',
+    title: 'Music',
+    caption: 'Tags, albums, artists, a queue, shuffle and MPRIS; the bar and island follow along.',
+    wide: false,
+  },
+  {
+    src: '/screenshots/settings-presets.webp',
+    alt: 'blvcksyxx shell Presets page with whole desktops shown as pictures of their wallpaper and bar',
+    title: 'Presets',
+    caption: 'A whole desktop in one click, and My setup to put yours back.',
+    wide: false,
+  },
+  {
+    src: '/screenshots/settings-bar-styles.webp',
+    alt: 'blvcksyxx shell Bar styles page with every bar look drawn on the current wallpaper',
+    title: 'Bar styles',
+    caption: 'Edge, Frame, Floating, Dynamic, Flat, Island, Islands, Pills and Notch.',
+    wide: false,
+  },
+  {
+    src: '/screenshots/settings-themes.webp',
+    alt: 'blvcksyxx shell Themes page with Catppuccin, Rosé Pine, Tokyo Night, Gruvbox, Nord and more',
+    title: '17 styles',
+    caption: 'Catppuccin, Rosé Pine, Tokyo Night, Gruvbox, Nord, Everforest, Kanagawa and the shell’s own.',
+    wide: false,
+  },
+  {
+    src: '/screenshots/settings-launcher.webp',
+    alt: 'blvcksyxx shell Launcher page with Drawer, Spotlight and Side sheet layouts',
+    title: 'Launcher',
+    caption: 'Three Material 3 layouts, files, emoji, conversions and favourites.',
+    wide: false,
+  },
+  {
+    src: '/screenshots/settings-care.webp',
+    alt: 'blvcksyxx shell Care page with live memory use, updates and clean-up sizes',
+    title: 'Care',
+    caption: 'What the shell uses, what can be freed, updates and clean-up in one place.',
+    wide: false,
+  },
+  {
+    src: '/screenshots/settings-screen-time.webp',
+    alt: 'blvcksyxx shell Screen time page with today against the average, hours and apps',
+    title: 'Screen time',
+    caption: 'Today against your average, the hours, the apps and the last seven days.',
     wide: false,
   },
   {
@@ -97,67 +153,11 @@ export const previews = [
     wide: false,
   },
   {
-    src: '/screenshots/settings-login.webp',
-    alt: 'blvcksyxx shell Idle and Lockscreen page with a login screen clock preview',
-    title: 'Login screen',
-    caption: 'Classic, stacked, center, pill and shapes — Classic is the default.',
-    wide: false,
-  },
-  {
-    src: '/screenshots/settings-launcher.webp',
-    alt: 'blvcksyxx shell Launcher page with Wallpaper, Onyx, Graphite, Midnight, Rose and Paper themes',
-    title: 'Launcher',
-    caption: 'Six looks, files and conversions; right-click an app to keep it first.',
-    wide: false,
-  },
-  {
-    src: '/screenshots/settings-theme.webp',
-    alt: 'blvcksyxx shell Themes page with six whole looks and your own saved themes',
-    title: 'Themes',
-    caption: 'Six whole looks, your own saved themes, export and import as JSON.',
-    wide: false,
-  },
-  {
-    src: '/screenshots/settings-colors.webp',
-    alt: 'blvcksyxx shell Colors page with every color role and a custom key color field',
-    title: 'Colors',
-    caption: 'Every role, plus any #RRGGBB as the shell’s key colour.',
-    wide: false,
-  },
-  {
-    src: '/screenshots/settings-security.webp',
-    alt: 'blvcksyxx shell Security page with devices in use, autolock, clipboard, private DNS, firewall and app permissions',
-    title: 'Security & privacy',
-    caption: 'Devices in use, autolock, clipboard, DNS, firewall and Flatpak permissions.',
-    wide: false,
-  },
-  {
     src: '/screenshots/settings-update.webp',
-    alt: 'blvcksyxx shell Update Center showing V2.1.1 is up to date',
-    title: 'Update Center · v2.1.0',
+    alt: 'blvcksyxx shell Update Center showing V3.0.0 is up to date',
+    title: 'Update Center · v3.0.0',
     caption: 'You are up to date. Signed updates, local changes kept aside.',
     wide: true,
-  },
-  {
-    src: '/screenshots/settings-bar.webp',
-    alt: 'blvcksyxx shell Settings bar page with Dynamic island, auto-hide, shadow and position controls',
-    title: 'Bar & island',
-    caption: 'Six bar styles, auto-hide, shadows, side bars and the Dynamic island.',
-    wide: false,
-  },
-  {
-    src: '/screenshots/settings-widgets.webp',
-    alt: 'blvcksyxx shell Widgets page with Weather, Media, Resources, User card, Calendar and Visualizer toggles',
-    title: 'Desktop widgets',
-    caption: 'Frosted glass widgets, blur, transparency and a frame rate for the moving parts.',
-    wide: false,
-  },
-  {
-    src: '/screenshots/settings-notifications.webp',
-    alt: 'blvcksyxx shell Notifications page with a live example notification and pop-up placement controls',
-    title: 'Notifications',
-    caption: 'Google-style pop-ups, a live preview, action buttons and a notification center.',
-    wide: false,
   },
 ] as const;
 
@@ -225,7 +225,7 @@ export const faqs = [
   },
   {
     q: 'Which distributions are supported?',
-    a: 'Arch Linux, CachyOS, EndeavourOS and Garuda follow the Arch route. Fedora and Nobara are supported through the project’s COPR packages. NixOS uses the included module. Bazzite and Silverblue get the rpm-ostree steps printed by the installer. Manjaro may not work because its Hyprland can be older than 0.55.',
+    a: 'Arch Linux, CachyOS, EndeavourOS, Garuda and Artix follow the Arch route. Fedora and Nobara are supported through the project’s COPR packages. NixOS uses the included module, and Gentoo (with Calculate, Redcore and Funtoo) has its own installer. Bazzite and Silverblue get the rpm-ostree steps printed by the installer. Manjaro may not work because its Hyprland can be older than 0.55.',
   },
   {
     q: 'Will it overwrite my existing configuration?',
@@ -245,7 +245,7 @@ export const faqs = [
   },
   {
     q: 'Can I carry my settings to another computer?',
-    a: 'Yes. settings/ in the repository holds saved Settings choices. ./install.sh applies them on another machine and keeps the files you changed there.',
+    a: 'Yes. Settings > System > Care > Backup writes your whole setup to one file in ~/blvcksyxx-backups: settings, themes, keybinds, window rules, your avatar and the wallpaper. Restore keeps your current setup first, and a fresh install offers the backup in Make it yours.',
   },
   {
     q: 'Is it free?',

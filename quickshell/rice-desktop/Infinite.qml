@@ -4,9 +4,10 @@ import Quickshell.Io
 import QtQuick
 
 // Infinite Desktop, as the shell sees it: where the canvas is (Hyprland writes ~/.config/rice/infinite.state when
-// it settles) and, live, how it moves while you hold SUPER + ALT (rice-canvasd tells it over a small socket, one
-// line per step: "hold 1", "pan DX DY", "hold 0"). The moving wallpaper (WallCanvas) and the bar and dock that get
-// out of the way while you move (Settings > Desktop > Infinite Desktop) follow it.
+// it settles) and, live, how it moves while you hold SUPER + ALT. rice-infinite.lua says it in a small file in the
+// runtime folder ("hold 1", ox=, oy=; absolute, so a write the shell misses loses nothing); before Hyprland 0.56
+// rice-canvasd tells it over a socket instead ("hold 1", "pan DX DY", "hold 0"). The moving wallpaper (WallCanvas)
+// and the bar and dock that get out of the way while you move (Settings > Desktop > Infinite Desktop) follow it.
 Singleton {
     id: cv
     // infinite.state
@@ -15,16 +16,18 @@ Singleton {
     property real ox: 0
     property real oy: 0
     property real zoom: 1
-    // infinite.conf: the wallpaper moves with the canvas (wall=1), the bar and the dock hide while it moves (hidebar=1)
+    // infinite.conf: the wallpaper moves with the canvas (wall=1), the bar and the dock hide while it moves (hidebar=1),
+    // every screen is one canvas (screens=0) or only the workspace it was turned on (screens=1)
     property bool wallOn: true
     property bool hideBarOn: true
+    property int screens: 1
     // how much bigger than the screen the moving wallpaper is (wallzoom=1.05 ... 1.5): room to move, but also zoom
     property real wallZoom: 1.15
     // live
     property bool held: false
     property bool moved: false           // this hold moved the canvas
     property bool live: false            // the last change came from a hold (short smoothing), not from a glide
-    readonly property bool here: Wm.hypr && on && Wm.focusedId === ws
+    readonly property bool here: Wm.hypr && on && (screens === 0 || Wm.focusedId === ws)
     readonly property bool moving: here && held && moved
     // the bar and the dock go while you move it, and come back a moment after you let go
     property bool hideUi: false
@@ -43,6 +46,22 @@ Singleton {
             ox += dx; oy += dy
             if (held) moved = true
         }
+    }
+
+    // the pointer itself (Hyprland 0.56+): while you hold the keys, where the canvas is now
+    function parseLive(t) {
+        // a write still in progress (the file is made again each step): nothing to read
+        if (!t || !/^hold [01]$/m.test(t)) return
+        const g = k => { const m = t.match(new RegExp("^" + k + "=(.*)$", "m")); return m ? m[1].trim() : "" }
+        const h = g("hold") === "1"
+        if (h !== held) { held = h; if (h) moved = false }
+        if (!h) { live = false; return }
+        const nx = parseFloat(g("ox")), ny = parseFloat(g("oy"))
+        if (!isFinite(nx) || !isFinite(ny) || !here) return
+        // a write on the hold itself does not mean the canvas moved
+        if (Math.abs(nx - ox) > 0.01 || Math.abs(ny - oy) > 0.01) moved = true
+        live = true
+        ox = nx; oy = ny
     }
 
     function parseState(t) {
@@ -71,10 +90,21 @@ Singleton {
             const g = (k, d) => { const m = t.match(new RegExp("^\\s*" + k + "\\s*=\\s*(\\S+)", "m")); return m ? m[1] : d }
             cv.wallOn = g("wall", "1") !== "0"
             cv.hideBarOn = g("hidebar", "1") !== "0"
+            cv.screens = g("screens", "1") === "0" ? 0 : 1
             const wz = parseFloat(g("wallzoom", "1.15"))
             cv.wallZoom = isNaN(wz) ? 1.15 : Math.max(1.05, Math.min(1.5, wz))
         }
-        onLoadFailed: { cv.wallOn = true; cv.hideBarOn = true; cv.wallZoom = 1.15 }
+        onLoadFailed: { cv.wallOn = true; cv.hideBarOn = true; cv.wallZoom = 1.15; cv.screens = 1 }
+    }
+
+    // the pointer, while it moves (0.56+; rice-infinite.lua writes it every step): the wallpaper, the bar and the
+    // dock follow, exactly as rice-canvasd's socket did
+    FileView {
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/rice-infinite.live"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: cv.parseLive(text())
+        // no file: 0.55 (rice-canvasd's socket below), or never held yet
     }
 
     // rice-canvasd's messages: a small listener (python3) on a datagram socket, one line per message on its output.
@@ -83,7 +113,8 @@ Singleton {
     readonly property string sock: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/rice-canvas.sock"
     Process {
         id: listen
-        running: Wm.hypr
+        // V4.96: only while Infinite Desktop is on (a Python process waited all the time before)
+        running: Wm.hypr && cv.on
         command: ["python3", "-u", "-c", "import os, select, socket, sys\n"
             + "p = sys.argv[1]\n"
             + "try: os.unlink(p)\nexcept OSError: pass\n"
@@ -106,5 +137,5 @@ Singleton {
         // it stopped (python3 missing, a crash): try again in a while
         onExited: restartT.restart()
     }
-    Timer { id: restartT; interval: 5000; onTriggered: if (Wm.hypr) listen.running = true }
+    Timer { id: restartT; interval: 5000; onTriggered: if (Wm.hypr && cv.on) { listen.running = false; listen.running = Qt.binding(function() { return Wm.hypr && cv.on }) } }
 }

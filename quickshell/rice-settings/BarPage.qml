@@ -31,7 +31,7 @@ Item {
         "launcher": "󰀻", "workspaces": "󰇘", "title": "󰖲", "media": "󰝚",
         "clock": "12:34", "tray": "󰕰", "volume": "󰕾", "network": "󰖩",
         "bluetooth": "󰂯", "battery": "󰁹 82%", "notifications": "󰂚", "power": "󰐥", "island": "12:34 \u25ac",
-        "weather": "󰖙 7°", "sysmon": "󰄨 󰍛 󰋊", "music": "󰝚 ▂▅▃"
+        "weather": "󰖙 7°", "sysmon": "󰄨 󰍛 󰋊", "music": "󰝚 ▂▅▃", "focus": "󱎫 24:13"
     })
     readonly property string wsText: page.v("ws_style", "dots") === "pacman" ? "\u25d6 \u2022 \u2022 \u2022" : (page.v("ws_style", "dots") === "letters" ? "A  B  C  D" : page.v("ws_style", "dots") === "numbers" ? "1  2  3  4" : "\u25cf  \u2022  \u2022  \u2022")
     readonly property var logos: [
@@ -76,7 +76,7 @@ Item {
                 visible: Prefs.previews
                 width: parent.width
                 height: 128
-                radius: M3.rL
+                radius: M3.sq ? 0 : (M3.rL)
                 clip: true
                 border.width: 0
                 border.color: M3.outlineVariant
@@ -84,13 +84,13 @@ Item {
                     GradientStop { position: 0; color: M3.stageTop }
                     GradientStop { position: 1; color: M3.stageBottom }
                 }
-                readonly property string sty: page.v("style", "edge")
+                readonly property string sty: { const x = page.v("style", "edge"); return x === "google" || x === "frame" || x === "floating" ? "dynamic" : x }
                 readonly property bool atTop: page.v("position", "top") === "top"
                 readonly property real alpha: page.v("opacity", 0.72)
                 readonly property real h: 30 + (page.v("height", 38) - 38) * 0.5
                 readonly property color pill: Qt.rgba(0.05, 0.05, 0.05, Math.min(1, alpha + 0.12))
 
-                Rectangle { x: 60; y: prev.atTop ? 60 : 18; width: prev.width - 120; height: 50; radius: 10; color: Qt.rgba(1, 1, 1, 0.05) }
+                Rectangle { x: 60; y: prev.atTop ? 60 : 18; width: prev.width - 120; height: 50; radius: M3.sq ? 0 : (10); color: Qt.rgba(1, 1, 1, 0.05) }
 
                 // a zone: chips in a row, with or without a pill behind
                 component PZone: Rectangle {
@@ -101,7 +101,7 @@ Item {
                     height: prev.h
                     implicitWidth: pr.width + (soft ? 18 : 0)
                     width: implicitWidth
-                    radius: height / 2
+                    radius: M3.sq ? 0 : (height / 2)
                     color: soft ? prev.pill : "transparent"
                     border.width: soft ? 1 : 0
                     border.color: Qt.rgba(1, 1, 1, 0.1)
@@ -113,7 +113,7 @@ Item {
                             model: pz.mods
                             delegate: Rectangle {
                                 readonly property bool pl: prev.sty === "pills"
-                                height: prev.h; width: pg.implicitWidth + (pl ? 18 : 0); radius: height / 2
+                                height: prev.h; width: pg.implicitWidth + (pl ? 18 : 0); radius: M3.sq ? 0 : (height / 2)
                                 color: pl ? prev.pill : "transparent"
                                 border.width: pl ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.1)
                                 T { id: pg; anchors.centerIn: parent; kind: modelData === "clock" || modelData === "battery" || modelData === "workspaces" ? "" : "icon"
@@ -134,7 +134,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         visible: prev.sty === "flat" || prev.sty === "island"
-                        radius: prev.sty === "island" ? height / 2 : 0
+                        radius: M3.sq ? 0 : (prev.sty === "island" ? height / 2 : 0)
                         color: prev.pill
                         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.1)
                     }
@@ -149,7 +149,7 @@ Item {
                             x: index === 0 ? -12 : modelData.x - 8
                             width: index === 0 ? modelData.x + modelData.width + 20 : (index === 2 ? pbar.width - modelData.x + 20 : modelData.width + 16)
                             y: prev.atTop ? -10 : -4; height: prev.h + 14
-                            radius: 12
+                            radius: M3.sq ? 0 : (12)
                             color: Qt.darker(prev.pill, 1.4)
                         }
                     }
@@ -160,7 +160,7 @@ Item {
                         y: notch ? (prev.atTop ? -10 : 0) : 0
                         height: notch ? prev.h + 10 : prev.h
                         width: implicitWidth + (notch ? 30 : 0)
-                        radius: notch ? 14 : height / 2 }
+                        radius: M3.sq ? 0 : (notch ? 14 : height / 2) }
                     PZone { id: pr0; x: pbar.width - width - pbar.edge; mods: page.lay.right || []; soft: prev.sty === "islands" || prev.sty === "notch" || prev.sty === "dynamic" || prev.sty === "edge" }
                 }
                 T { text: I18n.t("Preview"); font.pixelSize: 10; color: M3.inkDim; anchors.right: parent.right; anchors.rightMargin: 12; anchors.bottom: parent.bottom; anchors.bottomMargin: 8 }
@@ -168,7 +168,7 @@ Item {
 
             // ---------- bar layout shortcut ----------
             Rectangle {
-                width: parent.width; height: 62; radius: 14
+                width: parent.width; height: 62; radius: M3.sq ? 0 : (14)
                 color: blMouse.containsMouse ? M3.surfaceHigh : M3.surfaceHigh
                 border.width: 1; border.color: M3.outlineVariant
                 Behavior on color { ColorAnimation { duration: 120 } }
@@ -181,17 +181,23 @@ Item {
                 MouseArea { id: blMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: page.ctl.page = 3 }
             }
 
-            T { kind: "title"; text: I18n.t("Style"); font.pixelSize: 16; font.bold: true; topPadding: 10 }
-            SegRow {
-                label: I18n.t("Bar style")
-                desc: prev.sty === "edge" ? I18n.t("Edge: like Dynamic, but every part of the bar is one piece with the screen edge") : I18n.t("Dynamic: tonal pills in your theme color and an island in the middle that grows")
-                options: [ { label: I18n.t("Flat"), value: "flat" }, { label: I18n.t("Island"), value: "island" }, { label: I18n.t("Islands"), value: "islands" }, { label: I18n.t("Pills"), value: "pills" }, { label: I18n.t("Notch"), value: "notch" }, { label: I18n.t("Dynamic"), value: "dynamic" } , { label: I18n.t("Edge"), value: "edge" }]
-                current: page.v("style", "edge") === "google" ? "dynamic" : page.v("style", "edge")
-                onChosen: function(x) { page.setv("style", x) }
+            SectionTitle { text: I18n.t("Style") }
+            // V6.80: the style is picked on Bar styles (with pictures): the old row of buttons here is gone
+            Rectangle {
+                width: parent.width; height: 62; radius: M3.sq ? 0 : (14)
+                color: bsm.containsMouse ? M3.surfaceHigh : M3.surfaceC
+                Behavior on color { ColorAnimation { duration: 120 } }
+                Column {
+                    anchors.left: parent.left; anchors.leftMargin: 18; anchors.verticalCenter: parent.verticalCenter; spacing: 3
+                    T { text: I18n.t("Bar styles"); font.pixelSize: 14; font.bold: true }
+                    T { kind: "reading"; text: I18n.t("The look of the bar and the workspaces, how they move, and what is on the bar"); color: M3.inkDim; font.pixelSize: 12 }
+                }
+                T { kind: "icon"; anchors.right: parent.right; anchors.rightMargin: 18; anchors.verticalCenter: parent.verticalCenter; text: ""; color: M3.inkDim }
+                MouseArea { id: bsm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: page.ctl.page = 45 }
             }
             // the island has a page of its own now
             Rectangle {
-                width: parent.width; height: 62; radius: 14
+                width: parent.width; height: 62; radius: M3.sq ? 0 : (14)
                 color: ilm.containsMouse ? M3.surfaceHigh : M3.surfaceC
                 Behavior on color { ColorAnimation { duration: 120 } }
                 Column {
@@ -206,40 +212,40 @@ Item {
                 visible: ["blackhole", "moon"].indexOf(page.v("logo", "auto")) >= 0
                 label: I18n.t("The logo moves all the time")
                 desc: I18n.t("Off: the black hole and the moon move while the pointer is on them. On, the bar is drawn again every frame of the screen")
-                checked: page.v("logo_move", false) === true
+                dflt: false; checked: page.v("logo_move", false) === true
                 onToggled: function(x) { page.setv("logo_move", x ? "on" : "off") }
             }
             ToggleRow {
                 visible: page.v("style", "edge") === "edge"
                 label: I18n.t("Frame along the edge")
                 desc: I18n.t("Edge style: the dark parts that join the bar to the screen edge. Off: only the pills stay")
-                checked: page.v("edge_frame", true) !== false
+                dflt: true; checked: page.v("edge_frame", true) !== false
                 onToggled: function(x) { page.setv("edge_frame", x ? "on" : "off") }
             }
             ToggleRow {
                 label: I18n.t("Auto-hide")
                 desc: I18n.t("The bar slides away and windows get the space; point at the screen edge to bring it back")
-                checked: page.v("autohide", false) === true
+                dflt: false; checked: page.v("autohide", false) === true
                 onToggled: function(x) { page.setv("autohide", x ? "on" : "off") }
             }
             ToggleRow {
                 label: I18n.t("Shadow")
                 desc: I18n.t("A soft shadow under the bar so it floats above the wallpaper")
-                checked: page.v("shadow", true) !== false
+                dflt: true; checked: page.v("shadow", true) !== false
                 onToggled: function(x) { page.setv("shadow", x ? "on" : "off") }
             }
             SegRow {
                 label: I18n.t("App icon by the title")
                 desc: I18n.t("The icon of the window's app, next to its title (the Window title module)")
                 options: [ { label: I18n.t("Left"), value: "left" }, { label: I18n.t("Right"), value: "right" }, { label: I18n.t("Off"), value: "off" } ]
-                current: page.v("title_icon", "right")
+                dflt: "right"; current: page.v("title_icon", "right")
                 onChosen: function(x) { page.setv("title_icon", x) }
             }
             SegRow {
                 label: I18n.t("Position")
                 desc: I18n.t("Which edge of the screen. Left and right: a standing bar (the window title and the island's cards stay with the top bar)")
                 options: [ { label: I18n.t("Top"), value: "top" }, { label: I18n.t("Bottom"), value: "bottom" }, { label: I18n.t("Left"), value: "left" }, { label: I18n.t("Right"), value: "right" } ]
-                current: page.v("position", "top")
+                dflt: "top"; current: page.v("position", "top")
                 onChosen: function(x) { page.setv("position", x) }
             }
             SegRow {
@@ -253,19 +259,19 @@ Item {
                 label: I18n.t("Tray icon size")
                 desc: I18n.t("How big the app icons in the tray are")
                 from: 12; to: 28; step: 1; decimals: 0
-                value: page.v("tray_size", 18)
+                dflt: 18; value: page.v("tray_size", 18)
                 onCommitted: function(x) { page.setv("tray_size", Math.round(x)) }
             }
             SliderRow {
                 label: I18n.t("Transparency")
                 desc: I18n.t("Lower is more see-through. Blur sits behind it when blur is on")
                 from: 0.3; to: 1; step: 0.02; decimals: 2
-                value: page.v("opacity", 0.72)
+                dflt: 0.72; value: page.v("opacity", 0.72)
                 onCommitted: function(x) { page.setv("opacity", x.toFixed(2)) }
             }
 
             // ---------- launcher icon ----------
-            T { kind: "title"; text: I18n.t("Launcher icon"); font.pixelSize: 16; font.bold: true; topPadding: 10 }
+            SectionTitle { text: I18n.t("Launcher icon") }
             T { kind: "reading"; text: I18n.t("The button that opens the launcher. Auto picks the logo of the system you run."); color: M3.inkDim; font.pixelSize: 12 }
             Flow {
                 width: parent.width
@@ -274,7 +280,7 @@ Item {
                     model: page.logos
                     delegate: Rectangle {
                         readonly property bool sel: page.v("logo", "auto") === modelData[0]
-                        width: 78; height: 72; radius: 14
+                        width: 78; height: 72; radius: M3.sq ? 0 : (14)
                         color: sel ? M3.primary : (lgm.containsMouse ? M3.surfaceHigh : M3.surfaceC)
                         border.width: 1; border.color: sel ? M3.primary : M3.outlineVariant
                         scale: lgm.pressed ? 0.94 : 1
@@ -311,10 +317,10 @@ Item {
                                 ["theme", "Theme", M3.primary, M3.primaryContainer]]
                         delegate: Rectangle {
                             readonly property bool sel: page.v("logo_color", "default") === modelData[0]
-                            width: lc.implicitWidth + 48; height: 36; radius: 18
+                            width: lc.implicitWidth + 48; height: 36; radius: M3.sq ? 0 : (18)
                             color: sel ? M3.primary : (lcm.containsMouse ? M3.surfaceHigh : M3.surfaceC)
                             border.width: 1; border.color: sel ? M3.primary : M3.outlineVariant
-                            Rectangle { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; radius: 9
+                            Rectangle { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; radius: M3.sq ? 0 : (9)
                                 gradient: Gradient { GradientStop { position: 0; color: modelData[2] } GradientStop { position: 1; color: modelData[3] } } }
                             T { id: lc; x: 36; anchors.verticalCenter: parent.verticalCenter; text: I18n.t(modelData[1]); font.pixelSize: 12
                                 color: parent.sel ? M3.inkPrimary : M3.ink }
@@ -324,29 +330,7 @@ Item {
                 }
             }
 
-            T { kind: "title"; text: I18n.t("Content"); font.pixelSize: 16; font.bold: true; topPadding: 10 }
-            SegRow {
-                label: I18n.t("Workspaces")
-                desc: I18n.t("How many dots are always shown (more appear when you use them)")
-                options: [ { label: "4", value: "4" }, { label: "5", value: "5" }, { label: "6", value: "6" }, { label: "8", value: "8" } ]
-                current: String(page.v("workspaces", 5))
-                onChosen: function(x) { page.setv("workspaces", x) }
-            }
-            SegRow {
-                label: I18n.t("Workspace style")
-                desc: I18n.t("Dots, Pac-Man running to the workspace you open, letters or numbers")
-                options: [ { label: I18n.t("Dots"), value: "dots" }, { label: I18n.t("Pac-Man"), value: "pacman" }, { label: I18n.t("Letters"), value: "letters" }, { label: I18n.t("Numbers"), value: "numbers" } ]
-                current: page.v("ws_style", "dots")
-                onChosen: function(x) { page.setv("ws_style", x) }
-            }
-            ToggleRow {
-                label: I18n.t("Seconds")
-                desc: I18n.t("Show seconds in the clock")
-                checked: page.v("seconds", false) === true
-                onToggled: function(x) { page.setv("seconds", x ? "on" : "off") }
-            }
-
-            T { kind: "title"; text: I18n.t("Old bar"); font.pixelSize: 16; font.bold: true; topPadding: 10 }
+            SectionTitle { text: I18n.t("Old bar") }
             ToggleRow {
                 label: I18n.t("Use Waybar instead")
                 desc: I18n.t("Go back to the old Waybar if the blvcksyxx bar gives you trouble. Waybar needs to be installed")

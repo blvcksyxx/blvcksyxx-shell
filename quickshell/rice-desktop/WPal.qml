@@ -77,5 +77,5 @@ QtObject {
                        : light ? Qt.rgba(0, 0, 0, 0.09 * k) : Qt.rgba(1, 1, 1, (glass ? 0.10 : 0.06) * k)
     Behavior on edge { ColorAnimation { duration: 400 } }
     // a soft light along the top of dark glass (the blvcksyxx look only)
-    readonly property bool shine: theme === "onyx" && glass && !light
+    readonly property bool shine: theme === "shadow" && glass && !light
 }

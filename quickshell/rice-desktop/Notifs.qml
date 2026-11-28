@@ -12,8 +12,24 @@ Scope {
     property bool dnd: false
     readonly property var list: srvLoader.item ? srvLoader.item.trackedNotifications.values : []
     readonly property int count: list.length
-    // the lock screen shows how many wait (rice-lock notif-count)
-    onCountChanged: Quickshell.execDetached(["bash", "-c", "mkdir -p \"$HOME/.cache/rice\"; echo " + count + " > \"$HOME/.cache/rice/notif-count\""])
+    // the lock screen shows how many wait and from which apps (rice-lock notif-count / notif-apps.json)
+    onCountChanged: appsT.restart()
+    // V5.03: which apps they are from (the Glance lock screen shows their icons): names and counts only, never text
+    Timer {
+        id: appsT
+        interval: 400
+        onTriggered: {
+            const by = {}, order = []
+            for (const n of nfy.list) {
+                const a = String(n.appName || "")
+                if (a === "") continue
+                if (!by[a]) { by[a] = { app: a, icon: String(n.appIcon || n.desktopEntry || ""), n: 0 }; order.push(a) }
+                by[a].n++
+            }
+            Quickshell.execDetached(["bash", "-c", "d=\"$HOME/.cache/rice\"; mkdir -p \"$d\"; printf '%s' \"$1\" > \"$d/notif-count.tmp\" && printf '%s' \"$2\" > \"$d/notif-apps.json.tmp\" && mv -f \"$d/notif-count.tmp\" \"$d/notif-count\" && mv -f \"$d/notif-apps.json.tmp\" \"$d/notif-apps.json\"", "_",
+                                     String(nfy.count), JSON.stringify(order.map(function(k) { return by[k] }))])
+        }
+    }
     property var pops: []              // notifications on screen right now
     property var leaving: []           // pop-ups that are on their way out
 
@@ -72,7 +88,8 @@ Scope {
             }
         }
     }
-    Timer { interval: 15000; repeat: true; running: nfy.srvOn; onTriggered: if (!ownerProc.running) ownerProc.running = true }
+    // V4.96: once a minute (it was every 15 s, three programs each time, for as long as the shell ran)
+    Timer { interval: 60000; repeat: true; running: nfy.srvOn; onTriggered: if (!ownerProc.running) ownerProc.running = true }
     Loader {
         id: srvLoader
         active: nfy.srvOn
@@ -91,7 +108,30 @@ Scope {
     property var drops: []             // keys to dismiss for good once they are gone
     signal showed(var n)               // the Dynamic bar's island shows it
     property bool islandTakes: false   // the island shows notifications, so only urgent ones pop up
+    // V6.80: a volume or brightness pop-up (rice-media, swayosd-like: one that replaces itself) takes the place of
+    // the last one instead of piling up, and is not kept in the list: holding a key made dozens of them
+    function osdLike(n) { const a = String(n.appName || ""); return a === "rice-media" || a === "swayosd" }
     function arrive(n) {
+        if (osdLike(n)) {
+            for (let i = 0; i < pops.length; i++) {
+                if (osdLike(pops[i].n) && leaving.indexOf(pops[i].key) < 0) {
+                    const old = pops[i].n, p = pops.slice()
+                    p[i] = { key: pops[i].key, n: n }
+                    pops = p
+                    try { n.closed.connect(function() { nfy.leave(p[i].key) }) } catch (x) { }
+                    try { old.dismiss() } catch (x) { }
+                    return
+                }
+            }
+            if (nfy.dnd) { try { n.dismiss() } catch (x) { } return }
+            const e = { key: ++nfy.seq, n: n }
+            const p = pops.slice(); p.unshift(e)
+            pops = p
+            if (p.length > 4) leave(p[p.length - 1].key)
+            drops = drops.concat([e.key])      // gone for good when it times out
+            try { n.closed.connect(function() { nfy.leave(e.key) }) } catch (x) { }
+            return
+        }
         if (nfy.dnd && !urgent(n)) return
         nfy.showed(n)
         if (islandTakes && !urgent(n)) {
@@ -155,7 +195,7 @@ Scope {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "rice-notify-popup"
         // niri: blur behind each pop-up (Hyprland blurs this layer with its own rule)
-        NiriBlur { win: popWin; radius: nfy.radius; on: popWin.visible
+        NiriBlur { win: popWin; radius: Look.sq ? 0 : (nfy.radius); on: popWin.visible
             items: Array.prototype.filter.call(popCol.children, function(c) { return c.popup === true && !c.out }) }
         Column {
             id: popCol

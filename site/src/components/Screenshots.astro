@@ -17,9 +17,9 @@ import { previews, site, wallpaperPreviews } from '../data/site';
       </div>
       <div class="head-side">
         <p class="lede" data-reveal>
-          Screenshots of the running shell. Settings, the bar, the widgets, keybinds,
-          notifications and the Update Center — every surface uses the same type, geometry and
-          motion.
+          Screenshots of the running shell. Files, Photos, Music, the Material 3 Settings app,
+          Presets, bar styles, Care and the Update Center — every surface uses the same type,
+          geometry and motion.
         </p>
         <p class="showcase-hint" data-reveal>
           <span class="pill"><Camera size={12} stroke-width={1.8} /> captured on Hyprland</span>
@@ -41,8 +41,8 @@ import { previews, site, wallpaperPreviews } from '../data/site';
             <img
               src={preview.src}
               alt={preview.alt}
-              width="1152"
-              height="799"
+              width="1920"
+              height="1080"
               loading="lazy"
               decoding="async"
             />
@@ -65,7 +65,7 @@ import { previews, site, wallpaperPreviews } from '../data/site';
             <span class="slash" aria-hidden="true">/</span>
             included
           </p>
-          <h3>seven space wallpapers, in the box.</h3>
+          <h3>26 wallpapers, in the box.</h3>
         </div>
         <a href={`${site.github}/tree/main/wallpapers`} target="_blank" rel="noopener noreferrer">
           see all wallpapers
@@ -149,7 +149,7 @@ import { previews, site, wallpaperPreviews } from '../data/site';
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 1152 / 799;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
     transition: transform 0.7s var(--ease-out);
   }
