@@ -19,8 +19,21 @@ FocusScope {
     // the first screen shows the music and reads the numbers (the others only the clock and the password)
     readonly property bool first: !scr || Quickshell.screens.length === 0 || scr === Quickshell.screens[0]
     readonly property bool atLeft: v("layout", "center") === "left"
-    // Style: Cards (the month, the time and the music on tall cards, a bar at the bottom) or Classic (one column)
-    readonly property bool cards: v("style", "cards") !== "classic"
+    // Style: Cards (the month, the time and the music on tall cards, a bar at the bottom), Glance (V5.03: a big
+    // Material 3 clock on the left, the music and the week on the right) or Classic (one column)
+    readonly property bool cards: v("style", "cards") === "cards"
+    readonly property bool glance: v("style", "cards") === "glance"
+    readonly property bool classic: !cards && !glance
+    // the finger (shell.qml checks it): shown in the preview too when it is on
+    readonly property bool fpShown: !!root && (root.fpOn === true || (isPreview && v("fingerprint", false) === true))
+    readonly property string fpState: !root ? "off" : (isPreview && fpShown ? "waiting" : (root.fp || "off"))
+    function hint() {
+        if (root && root.phase === "checking") return Tr.t("Checking ...")
+        if (isPreview) return Tr.t("Password (preview, Esc closes)")
+        if (fpShown && fpState === "wrong") return Tr.t("Not recognized, try again")
+        if (fpShown && fpState === "waiting") return Tr.t("Password or fingerprint")
+        return Tr.t("Enter your password")
+    }
     NPal { id: pal; theme: "shell"; alpha: 0.62 }
     readonly property var npal: pal
     readonly property var player: pl
@@ -57,11 +70,16 @@ FocusScope {
     property string weather: ""
     property string notifs: ""
     property string greet: ""
+    property var napps: []
     Process { running: lv.v("weather", false) === true; command: ["bash", "-c", "\"$HOME/.local/bin/rice-lock\" weather"]
         stdout: StdioCollector { onStreamFinished: lv.weather = text.trim() } }
     Process { id: nProc; running: lv.v("notifications", true) !== false; command: ["bash", "-c", "\"$HOME/.local/bin/rice-lock\" notif-count"]
         stdout: StdioCollector { onStreamFinished: lv.notifs = text.trim() } }
-    Timer { interval: 15000; running: lv.v("notifications", true) !== false; repeat: true; onTriggered: if (!nProc.running) nProc.running = true }
+    Timer { interval: 15000; running: lv.v("notifications", true) !== false; repeat: true
+        onTriggered: { if (!nProc.running) nProc.running = true; if (lv.glance && !aProc.running) aProc.running = true } }
+    Process { id: aProc; running: lv.glance && lv.first && lv.v("notifications", true) !== false
+        command: ["bash", "-c", "\"$HOME/.local/bin/rice-lock\" notif-apps"]
+        stdout: StdioCollector { onStreamFinished: { try { lv.napps = JSON.parse(text) } catch (e) { lv.napps = [] } } } }
     Process { running: lv.v("greeting", true) !== false; command: ["bash", "-c", "\"$HOME/.local/bin/rice-lock\" greet"]
         stdout: StdioCollector { onStreamFinished: lv.greet = text.trim() } }
     readonly property var batt: UPower.displayDevice
@@ -185,6 +203,7 @@ FocusScope {
                         + ", read-only " + keys.readOnly + ", typed so far " + keys.text.length)
         }
         if (!r) { e.accepted = true; return }
+        if (r.fpAgain) r.fpAgain()
         if (k === Qt.Key_Escape) { if (lv.isPreview) Qt.quit(); else keys.text = "" }
         else if (k === Qt.Key_Return || k === Qt.Key_Enter) r.submit()
         else if (k === Qt.Key_Backspace) { if (!keys.readOnly) keys.text = (e.modifiers & Qt.ControlModifier) ? "" : keys.text.slice(0, -1) }
@@ -202,7 +221,7 @@ FocusScope {
         anchors.fill: parent
         onPressed: function(m) {
             if (!lv.clicked) { lv.clicked = true; console.log("[lock] mouse click; screen active:", lv.winActive, "field focused:", keys.activeFocus) }
-            lv.activate(); m.accepted = false
+            lv.activate(); if (lv.root && lv.root.fpAgain) lv.root.fpAgain(); m.accepted = false
         }
     }
     // after a while without a single key: offer hyprlock (the session stays locked while it takes over)
@@ -221,7 +240,7 @@ FocusScope {
 
         Column {
             id: main
-            visible: !lv.cards
+            visible: lv.classic
             width: Math.min(lv.width - 64, 600)
             x: lv.atLeft ? Math.round(lv.width * 0.08) : Math.round((lv.width - width) / 2)
             // centred, a little above the middle; it moves smoothly when the music comes or goes
@@ -372,12 +391,12 @@ FocusScope {
                 Rectangle {
                     id: field
                     width: parent.width; height: 56
-                    radius: passArea.style === "pill" ? height / 2 : (passArea.style === "box" ? 18 : 0)
+                    radius: LockCtx.sq ? 0 : (passArea.style === "pill" ? height / 2 : (passArea.style === "box" ? 18 : 0))
                     color: passArea.style === "line" ? "transparent" : (passArea.wrong ? Qt.rgba(1, 0.42, 0.42, 0.18) : pal.surface)
                     Behavior on color { ColorAnimation { duration: 200 } }
                     border.width: passArea.style === "line" ? 0 : (keys.activeFocus || passArea.checking || passArea.wrong ? 2 : 0)
                     border.color: passArea.wrong ? "#ff8a80" : pal.primary
-                    Rectangle { visible: passArea.style === "line"; anchors.bottom: parent.bottom; width: parent.width; height: 2; radius: 1
+                    Rectangle { visible: passArea.style === "line"; anchors.bottom: parent.bottom; width: parent.width; height: 2; radius: LockCtx.sq ? 0 : (1)
                         color: passArea.wrong ? "#ff8a80" : (keys.activeFocus ? pal.primary : Qt.rgba(1, 1, 1, 0.4)) }
                     // a lock in your shape
                     Item { id: lk; x: passArea.style === "line" ? 0 : 8; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 40
@@ -421,7 +440,7 @@ FocusScope {
                     Text {
                         anchors.left: lk.right; anchors.leftMargin: 14; anchors.verticalCenter: parent.verticalCenter
                         visible: !!root && root.pass === ""
-                        text: passArea.checking ? Tr.t("Checking ...") : (lv.isPreview ? Tr.t("Password (preview, Esc closes)") : Tr.t("Enter your password"))
+                        text: lv.hint()
                         color: pal.dim; font.family: Fonts.main; font.pixelSize: 15
                     }
                     // Enter, as a button too
@@ -429,7 +448,7 @@ FocusScope {
                         anchors.right: parent.right; anchors.rightMargin: passArea.style === "line" ? 0 : 8; anchors.verticalCenter: parent.verticalCenter
                         width: 40; height: 40
                         visible: !!root && root.pass !== "" && !passArea.checking
-                        Rectangle { anchors.fill: parent; radius: 20; color: pal.primary; opacity: gom.containsMouse ? 1 : 0.85 }
+                        Rectangle { anchors.fill: parent; radius: LockCtx.sq ? 0 : (20); color: pal.primary; opacity: gom.containsMouse ? 1 : 0.85 }
                         MIcon { anchors.centerIn: parent; size: 20; name: "arrow_forward"; glyph: ""; color: pal.inkPrimary }
                         MouseArea { id: gom; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (root) root.submit() }
                     }
@@ -459,11 +478,13 @@ FocusScope {
             Rectangle {
                 id: media
                 visible: lv.v("media", true) !== false && pl.has && lv.first
-                width: Math.min(parent.width, 420); height: 104; radius: 28
+                width: Math.min(parent.width, 420); height: 104; radius: LockCtx.sq ? 0 : (28)
                 anchors.horizontalCenter: lv.atLeft ? undefined : parent.horizontalCenter
                 color: pal.surface
                 opacity: lv.stg(5)
                 transform: Translate { y: (1 - lv.stg(5)) * 30 }
+                LockBeat { x: 12 + 40 - width / 2; anchors.verticalCenter: parent.verticalCenter; width: 104; height: 104
+                    inner: 80; on: pl.playing && lv.first; c1: pal.primary }
                 ShapeImage { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 80; height: 80; kind: Look.shape; source: pl.art
                     empty: pal.container; fallbackColor: pal.inkContainer
                     RotationAnimator on rotation { from: 0; to: 360; duration: 24000; loops: Animation.Infinite; running: pl.playing } }
@@ -492,7 +513,7 @@ FocusScope {
             id: fb
             visible: !lv.isPreview && lv.first && !lv.anyKey && (lv.clicked || lv.waited) && lv.v("has_hyprlock", false) === true
             anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 32
-            height: 52; radius: 26
+            height: 52; radius: LockCtx.sq ? 0 : (26)
             width: fbRow.implicitWidth + 36
             color: fbm.containsMouse ? pal.cardHi : pal.surface
             Behavior on color { ColorAnimation { duration: 160 } }
@@ -507,7 +528,7 @@ FocusScope {
         Rectangle {
             visible: !!lv.root && lv.root.testMode === true && lv.first
             anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.topMargin: 24
-            height: 36; radius: 18; width: tst.implicitWidth + 32
+            height: 36; radius: LockCtx.sq ? 0 : (18); width: tst.implicitWidth + 32
             color: pal.primary
             Text { id: tst; anchors.centerIn: parent; color: pal.inkPrimary; font.family: Fonts.main; font.pixelSize: 13; font.weight: Font.DemiBold
                 text: lv.root ? Tr.t("Test: it unlocks itself in ") + lv.root.testLeft + " s" : "" }
@@ -516,7 +537,7 @@ FocusScope {
         // ---------- power ----------
         Row {
             id: pwr
-            visible: !lv.cards && lv.v("power", true) !== false
+            visible: lv.classic && lv.v("power", true) !== false
             anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 32
             spacing: 12
             opacity: lv.stg(6)
@@ -534,6 +555,8 @@ FocusScope {
     }
 
     LockCards { anchors.fill: parent; visible: lv.cards; lv: lv; pal: lv.npal }
+    Loader { anchors.fill: parent; active: lv.glance; sourceComponent: Component { LockGlance { } }
+        onLoaded: { item.pal = lv.npal; item.lv = lv } }
 
     function wGlyph(w) {
         const s = String(w).toLowerCase()
@@ -553,7 +576,7 @@ FocusScope {
         property bool glyph: false
         property real ring: -1
         property color ringColor: pal.primary
-        height: 40; radius: 20
+        height: 40; radius: LockCtx.sq ? 0 : (20)
         width: row.implicitWidth + 28
         color: pal.surface
         Row {
@@ -571,7 +594,7 @@ FocusScope {
         property string icon: ""
         signal hit()
         width: 36; height: 36
-        Rectangle { anchors.fill: parent; radius: 18; color: pal.fg; opacity: rbm.containsMouse ? 0.12 : 0 }
+        Rectangle { anchors.fill: parent; radius: LockCtx.sq ? 0 : (18); color: pal.fg; opacity: rbm.containsMouse ? 0.12 : 0 }
         MIcon { anchors.centerIn: parent; size: 18; name: rb.icon; glyph: ""; color: pal.fg }
         MouseArea { id: rbm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: rb.hit() }
     }
@@ -586,7 +609,7 @@ FocusScope {
         width: armed ? lab.implicitWidth + 64 : 52; height: 52
         Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.BezierSpline; easing.bezierCurve: Look.emph } }
         Rectangle {
-            anchors.fill: parent; radius: pwm.pressed ? 16 : 26
+            anchors.fill: parent; radius: LockCtx.sq ? 0 : (pwm.pressed ? 16 : 26)
             Behavior on radius { NumberAnimation { duration: 180 } }
             color: pw.red ? Qt.rgba(1, 0.42, 0.42, pw.armed ? 0.9 : (pwm.containsMouse ? 0.32 : 0.2)) : (pw.armed ? pal.primary : (pwm.containsMouse ? pal.cardHi : pal.surface))
             Behavior on color { ColorAnimation { duration: 160 } }

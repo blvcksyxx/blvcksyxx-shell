@@ -58,8 +58,11 @@ jobs:
         run: |
           VERSION="$(tr -d ' \r\n' < VERSION)"
           FILES="blvcksyxx-shell-$VERSION.tar.gz SHA256SUMS SHA256SUMS.sig trusted-signers"
+          NOTES="docs/releases/$TAG.md"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" $FILES --clobber
+          elif [ -f "$NOTES" ]; then
+            gh release create "$TAG" $FILES --title "blvcksyxx shell $VERSION" --notes-file "$NOTES"
           else
             gh release create "$TAG" $FILES --title "blvcksyxx shell $VERSION" --generate-notes
           fi

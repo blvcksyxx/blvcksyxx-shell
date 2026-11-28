@@ -231,7 +231,7 @@ hl.config({
         kb_layout  = "us",
         kb_variant = "",
         kb_model   = "",
-        kb_options = "",
+        -- no kb_options here: the layouts of Settings > System > Keyboard (rice-region env, XKB_DEFAULT_*) win
         kb_rules   = "",
 
         follow_mouse = 1,
@@ -250,6 +250,19 @@ hl.gesture({
     action = "workspace"
 })
 
+----------------------------
+---- SEE-THROUGH WINDOWS ----
+----------------------------
+
+-- See-through windows: a transparent app (a terminal, an editor) sets its own alpha and Hyprland blurs what is
+-- behind it (decoration.blur below). Kitty: background_opacity 0.6 in ~/.config/kitty/kitty.conf. Every other
+-- window is opaque unless it asks for less.
+-- A window you want see-through: add a rule here (your own file, loaded last: ~/.config/hypr/user.lua, so no
+-- update overwrites it), with the window's app_id:
+--   hl.window_rule({ name = "my-editor-glass", match = { class = "^code$" }, opacity = "0.85 0.85" })
+--   hl.window_rule({ name = "my-browser-glass", match = { class = "^(firefox|zen)$" }, opacity = "0.9 0.75" })
+-- (opacity = "active inactive", 0.8 = 80 %). Blur behind them: already on for every window (decoration.blur)
+
 ---------------------
 ---- KEYBINDINGS ----
 ---------------------
@@ -257,7 +270,7 @@ hl.gesture({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
--- close window is on SUPER + Q (rice-keymap); SUPER + C is kept as a second key for it
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
@@ -307,11 +320,6 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 hl.bind("SUPER + F12", hl.dsp.exec_cmd("$HOME/.local/bin/rice-volume up"))
 hl.bind("SUPER + F11", hl.dsp.exec_cmd("$HOME/.local/bin/rice-volume down"))
 hl.bind("SUPER + F10", hl.dsp.exec_cmd("$HOME/.local/bin/rice-volume mute"))
--- volume keys of laptops, keyboards and headphones (the shell shows how loud it is)
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("$HOME/.local/bin/rice-volume up"),   { locked = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("$HOME/.local/bin/rice-volume down"), { locked = true })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("$HOME/.local/bin/rice-volume mute"), { locked = true })
-hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("$HOME/.local/bin/rice-volume mic"),  { locked = true })
 
 
 --------------------------------
@@ -439,23 +447,14 @@ hl.window_rule({
 hl.bind("SUPER + U", hl.dsp.exec_cmd("$HOME/.local/bin/rice-settings"))
 
 hl.layer_rule({
-    name  = "rice-widget-blur",
-    match = { namespace = "rice-widget" },
-    blur = true,
-    ignore_alpha = 0.1,
-})
-
-hl.layer_rule({
     name  = "waybar-slide",
     match = { namespace = "waybar" },
     animation = "slide top",
 })
 
-require("rice-settings")
-require("rice-dock")
-require("rice-notify")
-require("rice-rofi")
-require("rice-desktop")
+for _, m in ipairs({ "hyprland-gui", "rice-settings", "rice-dock", "rice-notify", "rice-rofi", "rice-desktop" }) do
+    pcall(require, m)
+end
 
 
 hl.window_rule({
@@ -471,12 +470,12 @@ hl.window_rule({
 -- rice-tooltip-blur: blur for waybar tooltips (popups)
 pcall(hl.config, { decoration = { blur = { popups = true, popups_ignorealpha = 0.2 } } })
 
-require("rice-keys")
+pcall(require, "rice-keys")
 
 -- Infinite Desktop (SUPER + F)
 pcall(require, "rice-infinite")
 
-require("rice-dashboard")
+pcall(require, "rice-dashboard")
 
 
 -- your own keys for the shell's actions (Settings > System > Keybinds)
@@ -486,9 +485,6 @@ pcall(require, "rice-keymap")
 pcall(require, "rice-rules")
 
 pcall(require, "rice-gpu")
-
--- gaming mode and "no blur & transparency" override (before the user's own file)
-require("rice-gaming")
 
 -- blvcksyxx custom binds
 hl.bind("ALT + F4", hl.dsp.window.close())

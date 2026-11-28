@@ -35,7 +35,7 @@ Item {
         Rectangle {
             id: stage
             width: parent.width; height: 250
-            radius: M3.rL
+            radius: M3.sq ? 0 : (M3.rL)
             clip: true
             gradient: Gradient {
                 GradientStop { position: 0; color: M3.stageTop }
@@ -48,17 +48,17 @@ Item {
             Timer { running: page.visible; interval: stage.mode === "idle" ? 1600 : 2300; repeat: true; onTriggered: stage.m = (stage.m + 1) % stage.moments.length }
             readonly property bool big: mode === "notif" || mode === "media" || mode === "today"
             // a bar along the top
-            Rectangle { x: 16; y: 14; width: parent.width - 32; height: 36; radius: 18; color: Qt.rgba(0, 0, 0, 0.35) }
+            Rectangle { x: 16; y: 14; width: parent.width - 32; height: 36; radius: M3.sq ? 0 : (18); color: Qt.rgba(0, 0, 0, 0.35) }
             Row { x: 30; y: 14; height: 36; spacing: 8
-                Repeater { model: 4; delegate: Rectangle { anchors.verticalCenter: parent.verticalCenter; width: index === 1 ? 26 : 8; height: 8; radius: 4
+                Repeater { model: 4; delegate: Rectangle { anchors.verticalCenter: parent.verticalCenter; width: index === 1 ? 26 : 8; height: 8; radius: M3.sq ? 0 : (4)
                     color: index === 1 ? M3.primary : Qt.rgba(1, 1, 1, 0.3) } } }
             Row { anchors.right: parent.right; anchors.rightMargin: 30; y: 14; height: 36; spacing: 12
-                Repeater { model: 4; delegate: Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; color: Qt.rgba(1, 1, 1, 0.45) } } }
+                Repeater { model: 4; delegate: Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: M3.sq ? 0 : (6); color: Qt.rgba(1, 1, 1, 0.45) } } }
             // the island in the bar
             Rectangle {
                 id: pill
                 readonly property real w: stage.mode === "volume" ? 220 : (stage.mode === "ws" ? 170 : 104)
-                width: w; height: 30; radius: 15
+                width: w; height: 30; radius: M3.sq ? 0 : (15)
                 anchors.horizontalCenter: parent.horizontalCenter; y: 17
                 color: M3.surface
                 Behavior on width { SpringAnimation { spring: 3; damping: 0.32; epsilon: 0.4 } }
@@ -75,7 +75,7 @@ Item {
                 Row { anchors.centerIn: parent; spacing: 6; opacity: stage.mode === "ws" ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: 200 } }
                     Repeater { model: 5; delegate: Rectangle { anchors.verticalCenter: parent.verticalCenter
-                        width: index === 2 ? 26 : 7; height: index === 2 ? 18 : 7; radius: height / 2
+                        width: index === 2 ? 26 : 7; height: index === 2 ? 18 : 7; radius: M3.sq ? 0 : (height / 2)
                         color: index === 2 ? Qt.hsla(((M3.primary.hslHue < 0 ? 0.55 : M3.primary.hslHue) + 0.24) % 1, M3.primary.hslSaturation, M3.primary.hslLightness, 1) : Qt.rgba(1, 1, 1, 0.25)
                         T { anchors.centerIn: parent; visible: index === 2; text: "3"; font.pixelSize: 10; font.bold: true; color: M3.inkPrimary } } } }
             }
@@ -94,7 +94,7 @@ Item {
                 height: Math.max(20, 30 + (chA - 30) * Math.max(0, t))
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 17 + 38 * Math.min(1, Math.max(0, t))
-                radius: Math.min(height / 2, 15 + 9 * Math.min(1, Math.max(0, t)))
+                radius: M3.sq ? 0 : (Math.min(height / 2, 15 + 9 * Math.min(1, Math.max(0, t))))
                 color: M3.surface
                 opacity: t < 0.02 ? 0 : Math.min(1, t * 4)
                 clip: true
@@ -147,39 +147,39 @@ Item {
         // ---------- at rest ----------
         SectionTitle { text: I18n.t("At rest"); sub: I18n.t("The island is your clock. Click it for Today, right-click for System, scroll on it for the volume.") }
         ToggleRow { label: I18n.t("Weather"); desc: I18n.t("The weather icon and temperature beside the time")
-            checked: page.v("island_weather", true) !== false; onToggled: function(x) { page.setv("island_weather", x ? "on" : "off") } }
+            dflt: true; checked: page.v("island_weather", true) !== false; onToggled: function(x) { page.setv("island_weather", x ? "on" : "off") } }
         ToggleRow { label: I18n.t("Date"); desc: I18n.t("The day and date, with the time in a pill (like the bar date)")
-            checked: page.v("island_date", true) !== false; onToggled: function(x) { page.setv("island_date", x ? "on" : "off") } }
+            dflt: true; checked: page.v("island_date", true) !== false; onToggled: function(x) { page.setv("island_date", x ? "on" : "off") } }
         ToggleRow { label: I18n.t("Seconds"); desc: I18n.t("Show seconds in the time")
-            checked: page.v("seconds", false) === true; onToggled: function(x) { page.setv("seconds", x ? "on" : "off") } }
+            dflt: false; checked: page.v("seconds", false) === true; onToggled: function(x) { page.setv("seconds", x ? "on" : "off") } }
 
         // ---------- moments ----------
         SectionTitle { text: I18n.t("It grows into"); sub: I18n.t("For a moment, then it is the clock again.") }
         ToggleRow { label: I18n.t("Dynamic island"); desc: I18n.t("Off: only the clock. It grows into nothing; volume and notifications pop up as usual, a click still opens Today")
-            checked: page.v("island_dynamic", true) !== false; onToggled: function(x) { page.setv("island_dynamic", x ? "on" : "off") } }
+            dflt: true; checked: page.v("island_dynamic", true) !== false; onToggled: function(x) { page.setv("island_dynamic", x ? "on" : "off") } }
         ToggleRow { label: I18n.t("Music on hover"); desc: I18n.t("Point at the island while something plays to open the player")
             enabled: page.v("island_dynamic", true) !== false; opacity: enabled ? 1 : 0.45
-            checked: page.v("island_hover", true) !== false; onToggled: function(x) { page.setv("island_hover", x ? "on" : "off") } }
+            dflt: true; checked: page.v("island_hover", true) !== false; onToggled: function(x) { page.setv("island_hover", x ? "on" : "off") } }
         ToggleRow { label: I18n.t("Volume and microphone"); desc: I18n.t("A wavy level you can drag, instead of the pop-up at the bottom")
             enabled: page.v("island_dynamic", true) !== false; opacity: enabled ? 1 : 0.45
-            checked: page.v("island_volume", true) !== false; onToggled: function(x) { page.setv("island_volume", x ? "on" : "off") } }
+            dflt: true; checked: page.v("island_volume", true) !== false; onToggled: function(x) { page.setv("island_volume", x ? "on" : "off") } }
         ToggleRow { label: I18n.t("Workspaces"); desc: I18n.t("Which workspace you switched to, in your workspace style and its own color")
             enabled: page.v("island_dynamic", true) !== false; opacity: enabled ? 1 : 0.45
-            checked: page.v("island_ws", true) !== false; onToggled: function(x) { page.setv("island_ws", x ? "on" : "off") } }
+            dflt: true; checked: page.v("island_ws", true) !== false; onToggled: function(x) { page.setv("island_ws", x ? "on" : "off") } }
         ToggleRow { label: I18n.t("Notifications"); desc: I18n.t("They grow out of the island instead of popping up (urgent ones still pop up). Needs Shown by: blvcksyxx")
             enabled: page.v("island_dynamic", true) !== false; opacity: enabled ? 1 : 0.45
-            checked: page.v("island_notifs", true) !== false; onToggled: function(x) { page.setv("island_notifs", x ? "on" : "off") } }
+            dflt: true; checked: page.v("island_notifs", true) !== false; onToggled: function(x) { page.setv("island_notifs", x ? "on" : "off") } }
         ToggleRow { label: I18n.t("Charger"); desc: I18n.t("Plugging the charger in or out shows the battery as a wave (laptops)")
             enabled: page.v("island_dynamic", true) !== false; opacity: enabled ? 1 : 0.45
-            checked: page.v("island_charge", true) !== false; onToggled: function(x) { page.setv("island_charge", x ? "on" : "off") } }
+            dflt: true; checked: page.v("island_charge", true) !== false; onToggled: function(x) { page.setv("island_charge", x ? "on" : "off") } }
 
         // ---------- the card ----------
         SectionTitle { text: I18n.t("The card"); sub: I18n.t("What a click opens. Esc, a click on the desktop or another window closes it.") }
         SegRow { label: I18n.t("Opens on"); desc: I18n.t("The tab a click on the island opens")
             options: [ { label: I18n.t("Today"), value: "today" }, { label: I18n.t("System"), value: "system" }, { label: I18n.t("About"), value: "about" } ]
-            current: page.v("island_tab", "today"); onChosen: function(x) { page.setv("island_tab", x) } }
+            dflt: "today"; current: page.v("island_tab", "today"); onChosen: function(x) { page.setv("island_tab", x) } }
         SliderRow { label: I18n.t("Closes after"); desc: I18n.t("Seconds after the pointer leaves it")
-            from: 2; to: 10; step: 1; unit: " s"; value: page.v("island_close", 4)
+            from: 2; to: 10; step: 1; unit: " s"; dflt: 4; value: page.v("island_close", 4)
             onCommitted: function(x) { page.setv("island_close", Math.round(x)) } }
     }
 }

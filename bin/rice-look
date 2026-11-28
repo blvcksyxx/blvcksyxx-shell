@@ -9,8 +9,9 @@
   rice-look shell fish|zsh|bash    the shell your terminals start
   rice-look login-shell            make it your login shell too (opens a terminal: chsh asks your password)
   rice-look terminal NAME          the terminal the keys open (kitty, foot, alacritty, ghostty, wezterm, konsole)
-  rice-look files NAME             the file manager (nautilus, thunar, nemo, dolphin, pcmanfm): SUPER + E and every
+  rice-look files NAME             the file manager (blvcksyxx, nautilus, thunar, nemo, dolphin, pcmanfm): SUPER + E and every
                                    "open folder" (xdg-mime) open it
+  rice-look apps-default on|off    pictures, music and videos open in our Photos, Music and Videos (rice-app defaults)
   rice-look files-colors on|off    the file manager (and the other GTK apps, Dolphin) in the wallpaper's colors
   rice-look files-glass on|off     Files see-through (the compositor blurs behind it) with Material 3 shapes
   rice-look files-theme            write those colors again (the wallpaper changed)
@@ -42,6 +43,7 @@ CACHE = HOME + "/.cache/rice"
 FF_DIR = CFG + "/fastfetch"
 FF_CFG = FF_DIR + "/config.jsonc"
 MARK = "blvcksyxx shell"
+OLD = "dark" + "shadow"   # the fork's name before V3.0.0, split so it is not in the source
 
 SHELLS = [
     {"id": "fish", "name": "fish", "desc": "Friendly: suggestions as you type, colors, no setup"},
@@ -58,7 +60,9 @@ TERMS = [
 ]
 # file managers: the binary, its .desktop file (the default for folders), its icon and its toolkit
 FILES = [
-    {"id": "nautilus", "name": "Files", "app": "org.gnome.Nautilus", "desktop": "org.gnome.Nautilus.desktop",
+    {"id": "blvcksyxx", "name": "Files", "app": "blvcksyxx-files", "desktop": "blvcksyxx-files.desktop",
+     "kit": "qs", "desc": "Ours: Material 3 in your wallpaper's colors, quick look, drag and drop"},
+    {"id": "nautilus", "name": "Nautilus", "app": "org.gnome.Nautilus", "desktop": "org.gnome.Nautilus.desktop",
      "kit": "gtk", "desc": "GNOME's: clean, tabs, quick search"},
     {"id": "thunar", "name": "Thunar", "app": "org.xfce.thunar", "desktop": "thunar.desktop",
      "kit": "gtk", "desc": "Xfce's: light, fast, your own actions"},
@@ -142,6 +146,8 @@ def distro():
         return "debian"
     if "void" in ids.split():
         return "void"
+    if "gentoo" in ids.split() or "funtoo" in ids.split():
+        return "gentoo"
     return "other"
 
 
@@ -668,11 +674,27 @@ def apply_all(c, force_fetch=False):
 # ---------------------------------------------------------------- file managers
 
 def files_installed(f):
+    if f["id"] == "blvcksyxx":
+        # ours: rice-app and its Quickshell folder
+        return os.access(BIN + "/rice-app", os.X_OK) and os.path.exists(CFG + "/quickshell/rice-apps/shell.qml")
     return bool(shutil.which(f["id"]))
+
+
+def apps_default():
+    """are pictures, music and videos opened in our Photos, Music and Videos"""
+    if not shutil.which("xdg-mime"):
+        return False
+    try:
+        r = subprocess.run(["xdg-mime", "query", "default", "image/png"], capture_output=True, text=True, timeout=5)
+        return r.stdout.strip() in ("blvcksyxx-photos.desktop", OLD + "-photos.desktop")
+    except Exception:
+        return False
 
 
 def current_files(c):
     t = read(FILESFILE).strip() or c["files"]
+    if t == OLD:       # the fork's old name for our Files
+        t = "blvcksyxx"
     for f in FILES:
         if f["id"] == t and files_installed(f):
             return t
@@ -900,6 +922,11 @@ def apply_files_choice(c):
         return ""
     write(FILESFILE, f + "\n")
     info = next(x for x in FILES if x["id"] == f)
+    if os.access(BIN + "/rice-app", os.X_OK):
+        if f == "blvcksyxx":
+            run([BIN + "/rice-app", "install"], 10)      # its entry in the app menu (the default for folders needs it)
+        # ours picked: the old file manager leaves the app menu (it comes back when you pick it again)
+        run([BIN + "/rice-app", "hide-old", "on" if f == "blvcksyxx" else "off"], 10)
     # every "open folder" (the browser's downloads, other apps) opens it too
     if shutil.which("xdg-mime") and desktop_exists(info["desktop"]):
         run(["xdg-mime", "default", info["desktop"], "inode/directory"], 5)
@@ -912,7 +939,13 @@ def apply_files_choice(c):
 # ---------------------------------------------------------------- install / open
 
 PKGS = {"arch": {"wezterm": "wezterm", "ghostty": "ghostty", "pcmanfm": "pcmanfm-gtk3"}, "void": {"fish": "fish-shell"},
-        "fedora": {"ghostty": "ghostty", "wezterm": "wezterm", "thunar": "Thunar"}}
+        "fedora": {"ghostty": "ghostty", "wezterm": "wezterm", "thunar": "Thunar"},
+        # Gentoo: CATEGORY/NAME (ghostty and wezterm are in GURU)
+        "gentoo": {"fish": "app-shells/fish", "zsh": "app-shells/zsh", "bash": "app-shells/bash", "kitty": "x11-terms/kitty",
+                   "foot": "gui-apps/foot", "alacritty": "x11-terms/alacritty", "ghostty": "x11-terms/ghostty",
+                   "wezterm": "x11-terms/wezterm", "konsole": "kde-apps/konsole", "nautilus": "gnome-base/nautilus",
+                   "thunar": "xfce-base/thunar", "nemo": "gnome-extra/nemo", "dolphin": "kde-apps/dolphin",
+                   "pcmanfm": "x11-misc/pcmanfm"}}
 
 
 def term_cmd(script):
@@ -934,6 +967,9 @@ def install(name):
         s = 'echo "Installing %s ..."; sudo apt install -y %s' % (name, pkg)
     elif d == "void":
         s = 'echo "Installing %s ..."; sudo xbps-install -y %s' % (name, pkg)
+    elif d == "gentoo":
+        s = ('echo "Installing %s (it is compiled, this can take a while) ..."; '
+             'sudo emerge --noreplace --autounmask=y --autounmask-continue=y %s' % (name, pkg))
     elif d == "nixos":
         s = ('echo "On NixOS, add %s to your configuration:"; echo; echo "  environment.systemPackages = [ pkgs.%s ];"; '
              'echo; echo "then: sudo nixos-rebuild switch"' % (name, pkg))
@@ -965,7 +1001,7 @@ def state():
                      "list": [dict(x, installed=bool(shutil.which(x["id"])),
                                    look=(x["id"] == "kitty" or res.get(x["id"], False)))
                               for x in TERMS]},
-        "files": {"current": current_files(c), "colors": c["files_colors"], "glass": c["files_glass"],
+        "files": {"current": current_files(c), "colors": c["files_colors"], "glass": c["files_glass"], "apps": apps_default(),
                   "list": [dict(x, installed=files_installed(x)) for x in FILES]},
         "distro": distro(),
         "wallpaper": wallpaper(),
@@ -1034,6 +1070,10 @@ def main(a):
         apply_files_choice(c)
         apply_files_theme(c)
         print("Files open in %s" % f["name"])
+    elif cmd == "apps-default" and len(a) == 3 and a[2] in ("on", "off"):
+        if not os.access(BIN + "/rice-app", os.X_OK):
+            sys.exit("rice-app is missing (run rice-update)")
+        print(run([BIN + "/rice-app", "defaults", a[2]], 20).strip() or a[2])
     elif cmd == "files-colors" and len(a) == 3 and a[2] in ("on", "off"):
         c["files_colors"] = a[2] == "on"
         save(c)

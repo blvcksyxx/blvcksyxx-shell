@@ -20,6 +20,14 @@ Item {
         refresh.restart()
     }
     readonly property bool classic: v("style", "cards") === "classic"
+    readonly property bool glance: v("style", "cards") === "glance"
+    // V5.03: unlock with a finger (rice-lock fingerprint: is there a reader with a finger enrolled)
+    property var fpInfo: ({ ok: false, why: "" })
+    Process {
+        running: true
+        command: ["bash", "-c", "\"$HOME/.local/bin/rice-lock\" fingerprint 2>/dev/null"]
+        stdout: StdioCollector { onStreamFinished: { try { page.fpInfo = JSON.parse(text) } catch (e) { } } }
+    }
     function mins(x) { return x <= 0 ? "Never" : (x + " min") }
     // lock screen clock fonts (rice-fonts downloads them)
     readonly property var clockFonts: [
@@ -87,12 +95,13 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Math.min(parent.width, 620)
                 height: Math.round(width * 9 / 16)
-                radius: M3.rL; clip: true
+                radius: M3.sq ? 0 : (M3.rL); clip: true
                 color: "#0c0c0e"
                 border.width: 1; border.color: M3.surfaceHighest
                 readonly property real s: height / 1080
                 readonly property color acc: M3.primary
-                readonly property bool cards: page.v("style", "cards") !== "classic"
+                readonly property bool cards: page.v("style", "cards") === "cards"
+                readonly property bool glance: page.v("style", "cards") === "glance"
                 readonly property string bg: page.v("background", "screenshot")
 
                 // the background: your wallpaper, the screen (a stand-in here) or a plain color; blurred and dimmed
@@ -118,7 +127,7 @@ Item {
                     spacing: 19 * frame.s
                     // the month
                     Rectangle {
-                        width: 270 * frame.s; height: 540 * frame.s; radius: 32 * frame.s; clip: true
+                        width: 270 * frame.s; height: 540 * frame.s; radius: M3.sq ? 0 : (32 * frame.s); clip: true
                         gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(frame.acc.r * 0.45, frame.acc.g * 0.45, frame.acc.b * 0.45, 0.85) } GradientStop { position: 1; color: Qt.rgba(0.06, 0.06, 0.07, 0.8) } }
                         Text { x: 24 * frame.s; y: 10 * frame.s; text: page.now.toLocaleDateString(I18n.loc, "MMM").replace(".", "").toUpperCase(); color: frame.acc
                             font.family: page.clockFam(); font.pixelSize: 104 * frame.s; font.weight: Font.Black }
@@ -131,12 +140,12 @@ Item {
                                 delegate: Item { width: (270 - 36) / 7 * frame.s; height: 18 * frame.s
                                     readonly property bool today: index === page.now.getDate() + 2
                                     Blob { anchors.centerIn: parent; visible: parent.today; width: 24 * frame.s; height: width; kind: "cookie"; color: frame.acc }
-                                    Rectangle { anchors.centerIn: parent; visible: !parent.today && index > 2 && index < 33; width: 8 * frame.s; height: 3 * frame.s; radius: height / 2; color: "#F6F5F4"; opacity: 0.5 } } }
+                                    Rectangle { anchors.centerIn: parent; visible: !parent.today && index > 2 && index < 33; width: 8 * frame.s; height: 3 * frame.s; radius: M3.sq ? 0 : (height / 2); color: "#F6F5F4"; opacity: 0.5 } } }
                         }
                     }
                     // the time
                     Rectangle {
-                        width: 270 * frame.s; height: 540 * frame.s; radius: 32 * frame.s; clip: true
+                        width: 270 * frame.s; height: 540 * frame.s; radius: M3.sq ? 0 : (32 * frame.s); clip: true
                         gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(frame.acc.r * 0.45, frame.acc.g * 0.45, frame.acc.b * 0.45, 0.85) } GradientStop { position: 1; color: Qt.rgba(0.06, 0.06, 0.07, 0.8) } }
                         Column {
                             anchors.horizontalCenter: parent.horizontalCenter; y: 40 * frame.s; spacing: -66 * frame.s
@@ -151,14 +160,14 @@ Item {
                     // the music
                     Rectangle {
                         visible: page.v("media", true) === true
-                        width: 270 * frame.s; height: 540 * frame.s; radius: 32 * frame.s; clip: true
+                        width: 270 * frame.s; height: 540 * frame.s; radius: M3.sq ? 0 : (32 * frame.s); clip: true
                         gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(frame.acc.r * 0.45, frame.acc.g * 0.45, frame.acc.b * 0.45, 0.85) } GradientStop { position: 1; color: Qt.rgba(0.06, 0.06, 0.07, 0.8) } }
                         Text { x: 24 * frame.s; y: 18 * frame.s; text: I18n.t("Song"); color: "#F6F5F4"; font.family: Fonts.family("main"); font.pixelSize: 32 * frame.s; font.weight: Font.Black }
-                        Rectangle { x: 22 * frame.s; y: 150 * frame.s; width: 110 * frame.s; height: 28 * frame.s; radius: height / 2; color: frame.acc }
-                        Rectangle { x: 11 * frame.s; y: 195 * frame.s; width: parent.width - 22 * frame.s; height: parent.height - 195 * frame.s - 90 * frame.s; radius: 20 * frame.s; color: Qt.rgba(1, 1, 1, 0.08) }
+                        Rectangle { x: 22 * frame.s; y: 150 * frame.s; width: 110 * frame.s; height: 28 * frame.s; radius: M3.sq ? 0 : (height / 2); color: frame.acc }
+                        Rectangle { x: 11 * frame.s; y: 195 * frame.s; width: parent.width - 22 * frame.s; height: parent.height - 195 * frame.s - 90 * frame.s; radius: M3.sq ? 0 : (20 * frame.s); color: Qt.rgba(1, 1, 1, 0.08) }
                         Row { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 16 * frame.s; spacing: 9 * frame.s
                             Repeater { model: [58, 76, 58]
-                                delegate: Rectangle { width: modelData * frame.s; height: 50 * frame.s; radius: height / 2; color: index === 1 ? frame.acc : Qt.rgba(frame.acc.r, frame.acc.g, frame.acc.b, 0.28) } } }
+                                delegate: Rectangle { width: modelData * frame.s; height: 50 * frame.s; radius: M3.sq ? 0 : (height / 2); color: index === 1 ? frame.acc : Qt.rgba(frame.acc.r, frame.acc.g, frame.acc.b, 0.28) } } }
                     }
                 }
                 Row {
@@ -166,16 +175,53 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom; anchors.bottomMargin: 36 * frame.s
                     spacing: 11 * frame.s
-                    Rectangle { width: 120 * frame.s; height: 56 * frame.s; radius: height / 2; color: M3.surfaceC }
-                    Rectangle { width: 430 * frame.s; height: 56 * frame.s; radius: height / 2; color: M3.surfaceC; border.width: 2; border.color: frame.acc
+                    Rectangle { width: 120 * frame.s; height: 56 * frame.s; radius: M3.sq ? 0 : (height / 2); color: M3.surfaceC }
+                    Rectangle { width: 430 * frame.s; height: 56 * frame.s; radius: M3.sq ? 0 : (height / 2); color: M3.surfaceC; border.width: 2; border.color: frame.acc
                         Blob { x: 8 * frame.s; anchors.verticalCenter: parent.verticalCenter; width: 40 * frame.s; height: width; kind: Prefs.accentShape; color: frame.acc } }
-                    Rectangle { visible: page.v("power", true) === true; width: 150 * frame.s; height: 56 * frame.s; radius: height / 2; color: M3.surfaceC
-                        Rectangle { anchors.right: parent.right; anchors.rightMargin: 9 * frame.s; anchors.verticalCenter: parent.verticalCenter; width: 40 * frame.s; height: width; radius: width / 2; color: Qt.rgba(1, 0.42, 0.42, 0.3) } }
+                    Rectangle { visible: page.v("power", true) === true; width: 150 * frame.s; height: 56 * frame.s; radius: M3.sq ? 0 : (height / 2); color: M3.surfaceC
+                        Rectangle { anchors.right: parent.right; anchors.rightMargin: 9 * frame.s; anchors.verticalCenter: parent.verticalCenter; width: 40 * frame.s; height: width; radius: M3.sq ? 0 : (width / 2); color: Qt.rgba(1, 0.42, 0.42, 0.3) } }
                 }
 
+                // ---- Glance: the big clock on the left in your shape, the music and the week on the right
+                Item {
+                    visible: frame.glance
+                    anchors.fill: parent
+                    Blob { x: -60 * frame.s; y: 170 * frame.s; width: 580 * frame.s; height: width; kind: Prefs.accentShape; color: frame.acc; opacity: 0.12 }
+                    Column {
+                        x: frame.width * 0.08; y: frame.height * 0.16
+                        spacing: 14 * frame.s
+                        T { visible: page.v("date", true) === true; text: page.now.toLocaleDateString(I18n.loc, "dddd, d MMMM"); font.pixelSize: 26 * frame.s; color: "#F6F5F4" }
+                        Column { spacing: -70 * frame.s
+                            T { text: page.hh(); font.family: page.clockFam(); font.pixelSize: 230 * frame.s; font.bold: true; color: frame.acc }
+                            T { text: page.mm(); font.family: page.clockFam(); font.pixelSize: 230 * frame.s; font.bold: true; color: "#F6F5F4" } }
+                        Row { visible: page.v("notifications", true) === true; spacing: 10 * frame.s
+                            Repeater { model: 3; delegate: Blob { width: 46 * frame.s; height: width; kind: index === 1 ? "circle" : Prefs.accentShape; color: M3.primaryContainer } } }
+                    }
+                    Column {
+                        x: frame.width * 0.92 - width; y: frame.height * 0.24
+                        width: 440 * frame.s; spacing: 14 * frame.s
+                        Rectangle { visible: page.v("media", true) === true; width: parent.width; height: 170 * frame.s; radius: M3.sq ? 0 : (32 * frame.s); color: M3.surfaceC
+                            Blob { x: 18 * frame.s; anchors.verticalCenter: parent.verticalCenter; width: 134 * frame.s; height: width; kind: Prefs.accentShape; color: M3.primaryContainer }
+                            Rectangle { x: 172 * frame.s; y: 40 * frame.s; width: 150 * frame.s; height: 16 * frame.s; radius: M3.sq ? 0 : (8 * frame.s); color: "#F6F5F4"; opacity: 0.8 }
+                            Rectangle { x: 172 * frame.s; y: 108 * frame.s; width: 64 * frame.s; height: 40 * frame.s; radius: M3.sq ? 0 : (14 * frame.s); color: frame.acc } }
+                        Rectangle { width: parent.width; height: 110 * frame.s; radius: M3.sq ? 0 : (28 * frame.s); color: M3.surfaceC
+                            Row { anchors.centerIn: parent; spacing: 22 * frame.s
+                                Repeater { model: 7; delegate: Item { width: 36 * frame.s; height: width
+                                    Blob { anchors.fill: parent; visible: index === (page.now.getDay() + 6) % 7; kind: Prefs.accentShape; color: frame.acc }
+                                    Rectangle { anchors.centerIn: parent; visible: index !== (page.now.getDay() + 6) % 7; width: 12 * frame.s; height: 4 * frame.s; radius: M3.sq ? 0 : (2 * frame.s); color: "#F6F5F4"; opacity: 0.6 } } } } }
+                    }
+                    Row {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom; anchors.bottomMargin: 64 * frame.s
+                        spacing: 10 * frame.s
+                        Rectangle { width: 420 * frame.s; height: 58 * frame.s; radius: M3.sq ? 0 : (height / 2); color: M3.surfaceC; border.width: 2; border.color: frame.acc
+                            Blob { x: 9 * frame.s; anchors.verticalCenter: parent.verticalCenter; width: 40 * frame.s; height: width; kind: Prefs.accentShape; color: frame.acc } }
+                        Rectangle { visible: page.v("fingerprint", false) === true; width: 58 * frame.s; height: width; radius: M3.sq ? 0 : (width / 2); color: M3.surfaceC; border.width: 2; border.color: frame.acc }
+                    }
+                }
                 // ---- Classic: one column (the clock in your style, the greeting, the password)
                 Column {
-                    visible: !frame.cards
+                    visible: page.classic
                     readonly property bool isLeft: page.v("layout", "center") === "left"
                     readonly property string st: page.v("clock", "big")
                     x: isLeft ? frame.width * 0.08 : (frame.width - width) / 2
@@ -203,13 +249,13 @@ Item {
                         T { visible: page.v("greeting", true) === true; text: page.greeting(); font.pixelSize: 20 * frame.s; color: "#F6F5F4"; anchors.verticalCenter: parent.verticalCenter } }
                 }
                 Rectangle {
-                    visible: !frame.cards
+                    visible: page.classic
                     readonly property string kind: page.v("input", "pill")
                     readonly property bool isLeft: page.v("layout", "center") === "left"
                     width: 380 * frame.s; height: 56 * frame.s
                     x: isLeft ? frame.width * 0.08 : (frame.width - width) / 2
                     y: frame.height * 0.66
-                    radius: kind === "pill" ? height / 2 : (kind === "box" ? 18 * frame.s : 0)
+                    radius: M3.sq ? 0 : (kind === "pill" ? height / 2 : (kind === "box" ? 18 * frame.s : 0))
                     color: kind === "line" ? "transparent" : M3.surfaceHigh
                     border.width: kind === "line" ? 0 : 2; border.color: frame.acc
                     Rectangle { visible: parent.kind === "line"; anchors.bottom: parent.bottom; width: parent.width; height: 2; color: frame.acc }
@@ -236,32 +282,32 @@ Item {
             label: I18n.t("Lock after")
             desc: I18n.t("Currently: ") + page.mins(page.v("lock_after", 5))
             from: 0; to: 60; step: 1; unit: " min"
-            value: page.v("lock_after", 5)
+            dflt: 5; value: page.v("lock_after", 5)
             onCommitted: function(x) { page.setv("lock_after", Math.round(x)) }
         }
         SliderRow {
             label: I18n.t("Turn screen off after")
             desc: I18n.t("Currently: ") + page.mins(page.v("screen_off_after", 0))
             from: 0; to: 60; step: 1; unit: " min"
-            value: page.v("screen_off_after", 0)
+            dflt: 0; value: page.v("screen_off_after", 0)
             onCommitted: function(x) { page.setv("screen_off_after", Math.round(x)) }
         }
         SliderRow {
             label: I18n.t("Sleep after")
             desc: I18n.t("Currently: ") + page.mins(page.v("suspend_after", 15))
             from: 0; to: 120; step: 5; unit: " min"
-            value: page.v("suspend_after", 15)
+            dflt: 15; value: page.v("suspend_after", 15)
             onCommitted: function(x) { page.setv("suspend_after", Math.round(x)) }
         }
-        ToggleRow { label: I18n.t("Lock before sleep"); desc: I18n.t("Always lock the screen before the computer sleeps"); checked: page.v("lock_before_sleep", true) === true; onToggled: function(x) { page.setv("lock_before_sleep", x ? "on" : "off") } }
+        ToggleRow { label: I18n.t("Lock before sleep"); desc: I18n.t("Always lock the screen before the computer sleeps"); dflt: true; checked: page.v("lock_before_sleep", true) === true; onToggled: function(x) { page.setv("lock_before_sleep", x ? "on" : "off") } }
 
         // ---------- lock screen ----------
         SectionTitle { text: I18n.t("Lock screen"); sub: I18n.t("Changes show up the next time you lock. Preview shows it without locking.") }
         SegRow {
             label: I18n.t("Style")
-            desc: I18n.t("Cards: the month, the time and your music on tall cards. Classic: one column")
-            options: [{ label: I18n.t("Cards"), value: "cards" }, { label: I18n.t("Classic"), value: "classic" }]
-            current: page.v("style", "cards")
+            desc: I18n.t("Cards: the month, the time and your music on tall cards. Glance: a big clock with your music and the week. Classic: one column")
+            options: [{ label: I18n.t("Cards"), value: "cards" }, { label: I18n.t("Glance"), value: "glance" }, { label: I18n.t("Classic"), value: "classic" }]
+            dflt: "cards"; current: page.v("style", "cards")
             onChosen: function(x) { page.setv("style", x) }
         }
         SegRow {
@@ -269,7 +315,7 @@ Item {
             label: I18n.t("Layout")
             desc: I18n.t("Everything centered, or on the left side")
             options: [{ label: I18n.t("Center"), value: "center" }, { label: I18n.t("Left"), value: "left" }]
-            current: page.v("layout", "center")
+            dflt: "center"; current: page.v("layout", "center")
             onChosen: function(x) { page.setv("layout", x) }
         }
         SegRow {
@@ -277,7 +323,7 @@ Item {
             label: I18n.t("Clock style")
             desc: I18n.t("Big, stacked hours over minutes, small, or inside your shape")
             options: [{ label: I18n.t("Big"), value: "big" }, { label: I18n.t("Stacked"), value: "stacked" }, { label: I18n.t("Minimal"), value: "minimal" }, { label: I18n.t("Shape"), value: "shape" }]
-            current: page.v("clock", "big")
+            dflt: "big"; current: page.v("clock", "big")
             onChosen: function(x) { page.setv("clock", x) }
         }
         // ---------- clock font ----------
@@ -300,7 +346,7 @@ Item {
                         readonly property bool here: page.hasFam(modelData.f)
                         width: (cfGrid.width - 30) / 4
                         height: 92
-                        radius: 14
+                        radius: M3.sq ? 0 : (14)
                         color: fm.containsMouse ? M3.surfaceHigh : M3.surfaceC
                         border.width: on ? 2 : 1
                         border.color: on ? M3.primary : M3.outlineVariant
@@ -331,47 +377,55 @@ Item {
                 }
             }
         }
-        ToggleRow { label: I18n.t("24-hour clock"); checked: page.v("clock_24h", true) === true; onToggled: function(x) { page.setv("clock_24h", x ? "on" : "off") } }
-        ToggleRow { visible: page.classic; label: I18n.t("Accent clock"); desc: I18n.t("Color the clock with your Theme"); checked: page.v("accent_clock", false) === true; onToggled: function(x) { page.setv("accent_clock", x ? "on" : "off") } }
-        ToggleRow { visible: page.classic; label: I18n.t("Date"); checked: page.v("date", true) === true; onToggled: function(x) { page.setv("date", x ? "on" : "off") } }
-        ToggleRow { visible: page.classic; label: I18n.t("Greeting"); desc: I18n.t("Good morning / evening with your name"); checked: page.v("greeting", true) === true; onToggled: function(x) { page.setv("greeting", x ? "on" : "off") } }
-        ToggleRow { visible: page.classic; label: I18n.t("Profile picture"); desc: I18n.t("Your avatar from Home"); checked: page.v("avatar", true) === true; onToggled: function(x) { page.setv("avatar", x ? "on" : "off") } }
+        ToggleRow { label: I18n.t("24-hour clock"); dflt: true; checked: page.v("clock_24h", true) === true; onToggled: function(x) { page.setv("clock_24h", x ? "on" : "off") } }
+        ToggleRow { visible: page.classic; label: I18n.t("Accent clock"); desc: I18n.t("Color the clock with your Theme"); dflt: false; checked: page.v("accent_clock", false) === true; onToggled: function(x) { page.setv("accent_clock", x ? "on" : "off") } }
+        ToggleRow { visible: page.classic || page.glance; label: I18n.t("Date"); dflt: true; checked: page.v("date", true) === true; onToggled: function(x) { page.setv("date", x ? "on" : "off") } }
+        ToggleRow { visible: page.classic || page.glance; label: I18n.t("Greeting"); desc: I18n.t("Good morning / evening with your name"); dflt: true; checked: page.v("greeting", true) === true; onToggled: function(x) { page.setv("greeting", x ? "on" : "off") } }
+        ToggleRow { visible: page.classic || page.glance; label: I18n.t("Profile picture"); desc: I18n.t("Your avatar from Home"); dflt: true; checked: page.v("avatar", true) === true; onToggled: function(x) { page.setv("avatar", x ? "on" : "off") } }
         SegRow {
             visible: page.classic
             label: I18n.t("Password field")
             options: [{ label: I18n.t("Pill"), value: "pill" }, { label: I18n.t("Box"), value: "box" }, { label: I18n.t("Line"), value: "line" }]
-            current: page.v("input", "pill")
+            dflt: "pill"; current: page.v("input", "pill")
             onChosen: function(x) { page.setv("input", x) }
         }
-        ToggleRow { label: I18n.t("Power buttons"); desc: I18n.t("Sleep, restart and shut down (in red); restart and shut down ask for a second click"); checked: page.v("power", true) === true; onToggled: function(x) { page.setv("power", x ? "on" : "off") } }
+        ToggleRow {
+            label: I18n.t("Fingerprint")
+            desc: page.fpInfo.ok ? I18n.t("Touch the reader to unlock, or type your password: whichever comes first")
+                                 : (page.fpInfo.why ? I18n.t(page.fpInfo.why) : I18n.t("Looking for a fingerprint reader ..."))
+            enabled: page.fpInfo.ok || page.v("fingerprint", false) === true
+            dflt: false; checked: page.v("fingerprint", false) === true
+            onToggled: function(x) { page.setv("fingerprint", x ? "on" : "off") }
+        }
+        ToggleRow { label: I18n.t("Power buttons"); desc: I18n.t("Sleep, restart and shut down (in red); restart and shut down ask for a second click"); dflt: true; checked: page.v("power", true) === true; onToggled: function(x) { page.setv("power", x ? "on" : "off") } }
 
         SectionTitle { text: I18n.t("Background") }
         SegRow {
             label: I18n.t("Source")
             desc: I18n.t("Blurred screenshot, your wallpaper, or a plain color")
             options: [{ label: I18n.t("Screenshot"), value: "screenshot" }, { label: I18n.t("Wallpaper"), value: "wallpaper" }, { label: I18n.t("Color"), value: "color" }]
-            current: page.v("background", "screenshot")
+            dflt: "screenshot"; current: page.v("background", "screenshot")
             onChosen: function(x) { page.setv("background", x) }
         }
         SliderRow {
             label: I18n.t("Blur")
             from: 0; to: 4; step: 1
-            value: page.v("blur", 3)
+            dflt: 3; value: page.v("blur", 3)
             onCommitted: function(x) { page.setv("blur", Math.round(x)) }
         }
         SliderRow {
             label: I18n.t("Brightness")
             desc: I18n.t("Lower makes the background darker")
             from: 0.2; to: 1.0; step: 0.05; decimals: 2
-            value: page.v("dim", 0.5)
+            dflt: 0.5; value: page.v("dim", 0.5)
             onCommitted: function(x) { page.setv("dim", x.toFixed(2)) }
         }
 
-        SectionTitle { text: I18n.t("Widgets"); sub: page.classic ? I18n.t("Small lines at the bottom of the lock screen.") : I18n.t("Cards shows your music on its own card.") }
-        ToggleRow { label: I18n.t("Media"); desc: I18n.t("What is playing right now"); checked: page.v("media", true) === true; onToggled: function(x) { page.setv("media", x ? "on" : "off") } }
-        ToggleRow { visible: page.classic; label: I18n.t("Resources"); desc: I18n.t("CPU, RAM and GPU usage"); checked: page.v("resources", false) === true; onToggled: function(x) { page.setv("resources", x ? "on" : "off") } }
-        ToggleRow { visible: page.classic; label: I18n.t("Notifications"); desc: I18n.t("How many notifications are waiting"); checked: page.v("notifications", true) === true; onToggled: function(x) { page.setv("notifications", x ? "on" : "off") } }
-        ToggleRow { visible: page.classic; label: I18n.t("Weather"); desc: I18n.t("Current weather from wttr.in"); checked: page.v("weather", false) === true; onToggled: function(x) { page.setv("weather", x ? "on" : "off") } }
+        SectionTitle { text: I18n.t("Widgets"); sub: page.classic ? I18n.t("Small lines at the bottom of the lock screen.") : (page.glance ? I18n.t("Glance shows the apps with notifications (only their icons), your music and the week.") : I18n.t("Cards shows your music on its own card.")) }
+        ToggleRow { label: I18n.t("Media"); desc: I18n.t("What is playing right now"); dflt: true; checked: page.v("media", true) === true; onToggled: function(x) { page.setv("media", x ? "on" : "off") } }
+        ToggleRow { visible: page.classic || page.glance; label: I18n.t("Resources"); desc: I18n.t("CPU, RAM and GPU usage"); dflt: false; checked: page.v("resources", false) === true; onToggled: function(x) { page.setv("resources", x ? "on" : "off") } }
+        ToggleRow { visible: page.classic || page.glance; label: I18n.t("Notifications"); desc: I18n.t("How many notifications are waiting"); dflt: true; checked: page.v("notifications", true) === true; onToggled: function(x) { page.setv("notifications", x ? "on" : "off") } }
+        ToggleRow { visible: page.classic || page.glance; label: I18n.t("Weather"); desc: I18n.t("Current weather from wttr.in"); dflt: false; checked: page.v("weather", false) === true; onToggled: function(x) { page.setv("weather", x ? "on" : "off") } }
 
         LoginScreenCard { ctl: page.ctl }
 

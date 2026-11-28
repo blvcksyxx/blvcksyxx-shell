@@ -52,6 +52,7 @@ pkg_cmd() {
     *" artix "*) echo "sudo pacman -S --needed sddm sddm-\$(rice-sys init) qt6-svg qt6-declarative" ;;
     *" arch "*|*" cachyos "*|*" endeavouros "*|*" manjaro "*) echo "sudo pacman -S --needed sddm qt6-svg qt6-declarative" ;;
     *" fedora "*) echo "sudo dnf install sddm" ;;
+    *" gentoo "*|*" funtoo "*) echo "sudo emerge --noreplace x11-misc/sddm dev-qt/qtsvg dev-qt/qtdeclarative" ;;
     *" debian "*|*" ubuntu "*) echo "sudo apt install sddm" ;;
     *" opensuse"*|*" suse "*) echo "sudo zypper install sddm" ;;
     *" nixos "*) echo "services.displayManager.sddm.enable = true;  (in configuration.nix)" ;;
@@ -138,7 +139,7 @@ wallpaper() {
   local w
   w="$(cat "$HOME/.cache/rice/wallpaper-current" 2>/dev/null)"
   [ -f "$w" ] && { echo "$w"; return; }
-  w="$(cat "$HOME/.cache/hyprquickpaper-current" 2>/dev/null)"
+  w="$(cat "$HOME/.cache/rice/wallpaper-current" 2>/dev/null || cat "$HOME/.cache/hyprquickpaper-current" 2>/dev/null)"
   [ -f "$w" ] && { echo "$w"; return; }
   w="$(awww query 2>/dev/null | sed -n 's/.*image: //p' | head -1)"
   [ -f "$w" ] && echo "$w"
@@ -166,6 +167,9 @@ face_sync() {
 
 sync() {
   [ -d "$U" ] && [ -w "$U" ] || { echo "the login screen is not installed (rice-sddm install)"; return 0; }
+  # two wallpaper changes in a row: one sync at a time, or both write the same .tmp files
+  exec 9>"$U/.sync.lock"
+  flock 9
   local w im="" out="$U/theme.conf.user.tmp" f face
   command -v magick >/dev/null 2>&1 && im=magick || { command -v convert >/dev/null 2>&1 && im=convert; }
   w="$(wallpaper)"
@@ -256,7 +260,7 @@ case "${1:-state}" in
     case "${2:-}" in
       classic|stacked|center|pill|shapes) mkdir -p "$HOME/.config/rice"; printf '%s\n' "$2" >"$HOME/.config/rice/sddm-clock"
         if [ -d "$U" ] && [ -w "$U" ]; then sync >/dev/null; echo "clock: $2"; else echo "clock: $2 (the login screen is not installed yet)"; fi ;;
-      *) cat "$HOME/.config/rice/sddm-clock" 2>/dev/null || echo classic ;;
+      *) cat "$HOME/.config/rice/sddm-clock" 2>/dev/null || echo stacked ;;
     esac ;;
   face) [ -d "$U" ] && [ -w "$U" ] && face_sync && echo "picture synced" || echo "the login screen is not installed" ;;
   preview) preview ;;

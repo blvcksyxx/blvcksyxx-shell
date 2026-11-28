@@ -120,13 +120,14 @@ Item {
     }
 
     PageScroll {
+        id: scroll
         anchors.fill: parent
 
         // ---------- the screen now ----------
         Rectangle {
             width: parent.width
             height: 150
-            radius: M3.rXL
+            radius: M3.sq ? 0 : (M3.rXL)
             color: M3.primaryContainer
             clip: true
             Blob { width: 220; height: 220; x: parent.width - 170; y: -40; kind: "puffy"; color: M3.alpha(M3.inkPrimaryC, 0.07)
@@ -149,24 +150,6 @@ Item {
             }
         }
 
-        // ---------- keep it? ----------
-        Rectangle {
-            visible: page.countdown > 0
-            width: parent.width
-            height: 64
-            radius: M3.rL
-            color: M3.tertiaryContainer !== undefined ? M3.tertiaryContainer : M3.secondaryContainer
-            T { x: 18; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 290; wrapMode: Text.WordWrap
-                text: I18n.t("Keep this? It goes back in ") + page.countdown + " s"; font.pixelSize: 14; font.weight: Font.Medium
-                color: M3.inkTertiaryC !== undefined ? M3.inkTertiaryC : M3.inkSecondaryC }
-            Row {
-                anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
-                spacing: 8
-                Btn { text: I18n.t("Keep"); sym: "check"; icon: ""; primary: true; onClicked: page.keep() }
-                Btn { text: I18n.t("Go back"); sym: "undo"; icon: ""; variant: "outlined"; onClicked: page.revert() }
-            }
-        }
-
         // ---------- your screens, as they stand on your desk ----------
         SectionTitle {
             visible: page.mons.length > 1
@@ -178,7 +161,7 @@ Item {
             visible: page.mons.length > 1
             width: parent.width
             height: 260
-            radius: M3.rL
+            radius: M3.sq ? 0 : (M3.rL)
             color: M3.surfaceLow
             clip: true
             // all screens in one box: the space they take, scaled to fit with a margin
@@ -204,7 +187,7 @@ Item {
                     readonly property bool isMain: page.mainNow === modelData.name
                     x: desk.ox + r.x * desk.k; y: desk.oy + r.y * desk.k
                     width: Math.max(40, r.w * desk.k); height: Math.max(30, r.h * desk.k)
-                    radius: M3.rS
+                    radius: M3.sq ? 0 : (M3.rS)
                     opacity: modelData.disabled ? 0.45 : 1
                     color: chosen ? M3.primaryContainer : M3.surfaceHigh
                     border.width: chosen ? 2 : 1
@@ -222,7 +205,7 @@ Item {
                     Rectangle {
                         visible: scr.isMain && !scr.modelData.disabled
                         anchors.top: parent.top; anchors.horizontalCenter: parent.horizontalCenter; anchors.topMargin: 5
-                        width: Math.min(parent.width * 0.5, 54); height: 5; radius: 2.5; color: M3.primary
+                        width: Math.min(parent.width * 0.5, 54); height: 5; radius: M3.sq ? 0 : (2.5); color: M3.primary
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -255,7 +238,7 @@ Item {
             visible: page.m !== null
             width: parent.width
             height: one.implicitHeight + 24
-            radius: M3.rL
+            radius: M3.sq ? 0 : (M3.rL)
             color: M3.surfaceC
             Column {
                 id: one
@@ -359,7 +342,7 @@ Item {
                 model: page.m ? page.m.modes : []
                 delegate: Rectangle {
                     readonly property bool on: modelData.res === page.curRes
-                    width: rt.implicitWidth + 32; height: 40; radius: on ? 12 * M3.shapeK : 20 * M3.shapeK
+                    width: rt.implicitWidth + 32; height: 40; radius: M3.sq ? 0 : (on ? 12 * M3.shapeK : 20 * M3.shapeK)
                     Behavior on radius { NumberAnimation { duration: 200 } }
                     color: on ? M3.primary : (rm.containsMouse ? M3.surfaceHighest : M3.surfaceHigh)
                     T { id: rt; anchors.centerIn: parent; text: modelData.res.replace("x", " × "); font.pixelSize: 13; color: parent.on ? M3.inkPrimary : M3.ink }
@@ -378,7 +361,7 @@ Item {
                 model: page.ratesFor(page.curRes)
                 delegate: Rectangle {
                     readonly property bool on: page.m && Math.abs(Number(modelData) - Number(page.m.rate)) < 0.5
-                    width: ft.implicitWidth + 32; height: 40; radius: on ? 12 * M3.shapeK : 20 * M3.shapeK
+                    width: ft.implicitWidth + 32; height: 40; radius: M3.sq ? 0 : (on ? 12 * M3.shapeK : 20 * M3.shapeK)
                     Behavior on radius { NumberAnimation { duration: 200 } }
                     color: on ? M3.primary : (fm.containsMouse ? M3.surfaceHighest : M3.surfaceHigh)
                     T { id: ft; anchors.centerIn: parent; text: Math.round(Number(modelData)) + I18n.t(" Hz"); font.pixelSize: 13; color: parent.on ? M3.inkPrimary : M3.ink }
@@ -395,4 +378,59 @@ Item {
             color: M3.inkDim
         }
     }
+
+    // ---------- keep it? (V6.80) ----------
+    // A card over the page, at the bottom, wherever you scrolled to (it was a row at the top of the page, easy to
+    // miss: the screen then went back by itself and it looked like the setting did not stay). The ring runs out with
+    // the seconds left.
+    Rectangle {
+        id: keepCard
+        readonly property bool on: page.countdown > 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(parent.width - 48, 640); height: 84
+        y: on ? parent.height - height - 22 : parent.height + 12
+        opacity: on ? 1 : 0
+        visible: opacity > 0.01
+        Behavior on y { NumberAnimation { duration: 420; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
+        Behavior on opacity { NumberAnimation { duration: 200 } }
+        radius: M3.sq ? 0 : 28
+        color: M3.surfaceHighest
+        border.width: 1; border.color: M3.outlineVariant
+        z: 50
+        MouseArea { anchors.fill: parent }      // clicks do not fall through to the page under it
+        Item {
+            id: ring
+            x: 18; anchors.verticalCenter: parent.verticalCenter
+            width: 48; height: 48
+            Rectangle { anchors.fill: parent; radius: width / 2; color: "transparent"; border.width: 4; border.color: M3.alpha(M3.primary, 0.25) }
+            Canvas {
+                id: arc
+                anchors.fill: parent
+                property real p: page.countdown / 15
+                Behavior on p { NumberAnimation { duration: 1000 } }
+                onPChanged: requestPaint()
+                onPaint: { const c = getContext("2d"); c.reset(); c.lineWidth = 4; c.lineCap = "round"; c.strokeStyle = String(M3.primary)
+                    c.beginPath(); c.arc(24, 24, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, p)); c.stroke() }
+            }
+            T { anchors.centerIn: parent; text: String(page.countdown); font.pixelSize: 17; font.weight: Font.Bold; color: M3.primary }
+        }
+        Column {
+            anchors.left: ring.right; anchors.leftMargin: 14; anchors.right: btns.left; anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+            T { width: parent.width; elide: Text.ElideRight; text: I18n.t("Keep these screen settings?"); font.pixelSize: 15; font.weight: Font.DemiBold
+                color: M3.ink }
+            T { width: parent.width; elide: Text.ElideRight; text: I18n.t("They go back by themselves if you do not answer"); font.pixelSize: 12
+                color: M3.inkDim }
+        }
+        Row {
+            id: btns
+            anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
+            spacing: 8
+            Btn { text: I18n.t("Go back"); sym: "undo"; icon: ""; variant: "outlined"; onClicked: page.revert() }
+            Btn { text: I18n.t("Keep"); sym: "check"; icon: ""; primary: true; onClicked: page.keep() }
+        }
+    }
+    // another page of Settings opened while it asks: you can see the screen, so the change is kept
+    onVisibleChanged: if (!visible && countdown > 0) keep()
 }

@@ -14,6 +14,12 @@ Equicord, BetterDiscord), every time the colors change (a new wallpaper, another
   rice-theme import FILE       take themes from a JSON file made by export (yours with the same key are replaced)
   rice-theme app vscode|discord on|off
   rice-theme sync              color the apps again from your colors now (matugen calls it)
+
+V5.03, sharing:
+  rice-theme export KEY [DIR]  one theme as a file to share (NAME.dstheme: its settings and its wallpaper;
+                               ~/blvcksyxx-themes by default); prints the file
+  rice-theme import FILE       a .dstheme (or .json) file becomes one of your own themes; prints its key
+  rice-theme files             JSON: .dstheme files in Downloads and ~/blvcksyxx-themes (to import)
 """
 import fcntl
 import json
@@ -22,6 +28,9 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+import urllib.request
+import zipfile
 
 HOME = os.path.expanduser("~")
 DIR = HOME + "/.config/rice"
@@ -39,7 +48,7 @@ THEMES = {
     "blvcksyxx": {
         "name": "blvcksyxx", "desc": "The shell as it comes: your wallpaper's colors, soft shapes, a living island",
         "colors": "auto", "corners": 1.0, "shape": "verysunny", "wavy": True, "motion": "expressive", "bounce": 1.0,
-        "bar": "dynamic", "bar_opacity": 0.72, "widgets": "onyx", "notify": "glass", "notify_radius": 18,
+        "bar": "dynamic", "bar_opacity": 0.72, "widgets": "shadow", "notify": "glass", "notify_radius": 18,
         "rounding": 9, "gaps_in": 4, "gaps_out": 6, "border": 2, "font": UI_FONT,
         "preview": ["#101014", "#c9b68a", "#e8e4dc"]},
     "terminal": {
@@ -51,7 +60,7 @@ THEMES = {
     "glass": {
         "name": "Glass", "desc": "See-through floating islands, big round corners, wide gaps",
         "colors": "auto", "corners": 1.35, "shape": "cookie12", "wavy": True, "motion": "expressive", "bounce": 1.2,
-        "bar": "islands", "bar_opacity": 0.45, "widgets": "onyx", "notify": "glass", "notify_radius": 24,
+        "bar": "islands", "bar_opacity": 0.45, "widgets": "shadow", "notify": "glass", "notify_radius": 24,
         "rounding": 16, "gaps_in": 6, "gaps_out": 14, "border": 1, "font": UI_FONT,
         "preview": ["#1b2230", "#9fc4ff", "#eef3ff"]},
     "neon": {
@@ -63,20 +72,94 @@ THEMES = {
     "ember": {
         "name": "Ember", "desc": "Warm reds on near black, solid cards, a bold island",
         "colors": "ember", "corners": 0.8, "shape": "burst", "wavy": True, "motion": "expressive", "bounce": 0.8,
-        "bar": "island", "bar_opacity": 0.85, "widgets": "onyx", "notify": "solid", "notify_radius": 14,
+        "bar": "island", "bar_opacity": 0.85, "widgets": "shadow", "notify": "solid", "notify_radius": 14,
         "rounding": 8, "gaps_in": 4, "gaps_out": 8, "border": 2, "font": UI_FONT,
         "preview": ["#1a0a0a", "#ff6a63", "#ffe3e1"]},
     "frost": {
         "name": "Frost", "desc": "Cool steel blues, frosted panels, gentle motion",
         "colors": "steel", "corners": 1.1, "shape": "flower", "wavy": True, "motion": "standard", "bounce": 0.5,
-        "bar": "dynamic", "bar_opacity": 0.6, "widgets": "onyx", "notify": "glass", "notify_radius": 20,
+        "bar": "dynamic", "bar_opacity": 0.6, "widgets": "shadow", "notify": "glass", "notify_radius": 20,
         "rounding": 12, "gaps_in": 5, "gaps_out": 10, "border": 1, "font": UI_FONT,
         "preview": ["#101518", "#8fa8b8", "#e2eaf0"]},
+    # ---------- V6.55: more complete styles ----------
+    "luxe": {
+        "name": "Luxe", "desc": "Gold on black, thin lines, slow and calm: a watch, not a toy",
+        "colors": "gold", "corners": 0.7, "shape": "gem", "wavy": False, "motion": "standard", "bounce": 0.2,
+        "bar": "island", "bar_opacity": 0.92, "widgets": "outline", "notify": "outline", "notify_radius": 12,
+        "rounding": 8, "gaps_in": 5, "gaps_out": 12, "border": 1, "font": UI_FONT,
+        "extra": {"notify_colors": "black", "lock_style": "glance"},
+        "preview": ["#0d0b07", "#e6b84a", "#f8efd8"]},
+    "oled": {
+        "name": "OLED", "desc": "Pure black, nothing see-through, thin outlines: dark rooms and OLED screens",
+        "colors": "ink", "corners": 0.9, "shape": "circle", "wavy": False, "motion": "standard", "bounce": 0.3,
+        "bar": "flat", "bar_opacity": 1.0, "widgets": "outline", "notify": "solid", "notify_radius": 16,
+        "rounding": 10, "gaps_in": 3, "gaps_out": 6, "border": 1, "font": UI_FONT,
+        "extra": {"notify_colors": "black"},
+        "preview": ["#000000", "#8a8a8a", "#f2f2f2"]},
+    "brutal": {
+        "name": "Brutal", "desc": "Square everything, thick borders, loud lime: no curves, no excuses",
+        "colors": "lime", "corners": 0.0, "shape": "square", "wavy": False, "motion": "standard", "bounce": 0.0,
+        "bar": "flat", "bar_opacity": 1.0, "widgets": "outline", "notify": "outline", "notify_radius": 0,
+        "rounding": 0, "gaps_in": 6, "gaps_out": 12, "border": 3, "font": UI_FONT,
+        "extra": {"minimal": {"on": True, "frame": "double"}},
+        "preview": ["#12150a", "#b5d85a", "#eef5d8"]},
+    "sakura": {
+        "name": "Sakura", "desc": "Soft pinks, flower shapes, floating islands and a lively bounce",
+        "colors": "blush", "corners": 1.25, "shape": "flower", "wavy": True, "motion": "expressive", "bounce": 1.2,
+        "bar": "islands", "bar_opacity": 0.6, "widgets": "shadow", "notify": "glass", "notify_radius": 22,
+        "rounding": 14, "gaps_in": 6, "gaps_out": 12, "border": 2, "font": UI_FONT,
+        "preview": ["#1a1215", "#ffc1d0", "#fff0f3"]},
+    "catppuccin": {
+        "name": "Catppuccin", "desc": "The pastel favourite: Mocha's mauve, soft round cookies, a dynamic island",
+        "colors": "catppuccin", "corners": 1.15, "shape": "cookie12", "wavy": True, "motion": "expressive", "bounce": 0.9,
+        "bar": "dynamic", "bar_opacity": 0.8, "widgets": "shadow", "notify": "glass", "notify_radius": 18,
+        "rounding": 12, "gaps_in": 5, "gaps_out": 10, "border": 2, "font": UI_FONT,
+        "preview": ["#1e1e2e", "#cba6f7", "#cdd6f4"]},
+    "rosepine": {
+        "name": "Rosé Pine", "desc": "Muted rose and iris on deep night: soho vibes, quiet pills",
+        "colors": "rosepine", "corners": 1.0, "shape": "clover", "wavy": True, "motion": "standard", "bounce": 0.5,
+        "bar": "pills", "bar_opacity": 0.75, "widgets": "shadow", "notify": "glass", "notify_radius": 16,
+        "rounding": 10, "gaps_in": 5, "gaps_out": 10, "border": 2, "font": UI_FONT,
+        "preview": ["#191724", "#ebbcba", "#e0def4"]},
+    "tokyonight": {
+        "name": "Tokyo Night", "desc": "Neon blue city lights on navy, a monospace font, a sharp edge bar",
+        "colors": "tokyonight", "corners": 0.6, "shape": "hexagon", "wavy": False, "motion": "standard", "bounce": 0.3,
+        "bar": "edge", "bar_opacity": 0.9, "widgets": "outline", "notify": "outline", "notify_radius": 8,
+        "rounding": 6, "gaps_in": 4, "gaps_out": 8, "border": 2, "font": MONO_FONT,
+        "preview": ["#1a1b26", "#7aa2f7", "#c0caf5"]},
+    "gruvbox": {
+        "name": "Gruvbox", "desc": "Retro groove: warm yellows and browns, solid cards, a little grit",
+        "colors": "gruvbox", "corners": 0.5, "shape": "pentagon", "wavy": False, "motion": "standard", "bounce": 0.2,
+        "bar": "island", "bar_opacity": 0.95, "widgets": "shadow", "notify": "solid", "notify_radius": 8,
+        "rounding": 4, "gaps_in": 4, "gaps_out": 8, "border": 2, "font": MONO_FONT,
+        "preview": ["#282828", "#fabd2f", "#ebdbb2"]},
+    "nord": {
+        "name": "Nord", "desc": "Arctic, north-bluish calm: frosted panels and gentle motion",
+        "colors": "nord", "corners": 1.0, "shape": "softburst", "wavy": True, "motion": "standard", "bounce": 0.4,
+        "bar": "dynamic", "bar_opacity": 0.7, "widgets": "shadow", "notify": "glass", "notify_radius": 18,
+        "rounding": 10, "gaps_in": 5, "gaps_out": 10, "border": 1, "font": UI_FONT,
+        "preview": ["#2e3440", "#88c0d0", "#eceff4"]},
+    "everforest": {
+        "name": "Everforest", "desc": "Green and easy on the eyes, like a forest at dusk: soft and round",
+        "colors": "everforest", "corners": 1.1, "shape": "flower", "wavy": True, "motion": "expressive", "bounce": 0.7,
+        "bar": "islands", "bar_opacity": 0.75, "widgets": "shadow", "notify": "glass", "notify_radius": 20,
+        "rounding": 12, "gaps_in": 5, "gaps_out": 10, "border": 2, "font": UI_FONT,
+        "preview": ["#2d353b", "#a7c080", "#d3c6aa"]},
+    "kanagawa": {
+        "name": "Kanagawa", "desc": "Ink and wave blues from Hokusai's print: quiet, deep, a notch in the bar",
+        "colors": "kanagawa", "corners": 0.85, "shape": "puffy", "wavy": True, "motion": "standard", "bounce": 0.5,
+        "bar": "notch", "bar_opacity": 0.85, "widgets": "shadow", "notify": "solid", "notify_radius": 14,
+        "rounding": 8, "gaps_in": 4, "gaps_out": 9, "border": 2, "font": UI_FONT,
+        "preview": ["#1f1f28", "#7e9cd8", "#dcd7ba"]},
 }
-ORDER = ["blvcksyxx", "terminal", "glass", "neon", "ember", "frost"]
+ORDER = ["blvcksyxx", "terminal", "glass", "neon", "ember", "frost", "luxe", "oled", "brutal", "sakura",
+         "catppuccin", "rosepine", "tokyonight", "gruvbox", "nord", "everforest", "kanagawa"]
 THEMES_DIR = DIR + "/themes"
 PRESETS = THEMES_DIR + "/presets.json"
 OLD_PRESETS = DIR + "/presets.json"
+# what a style changes beyond its own keys (Minimal mode, the notification colors, the lock screen style) goes
+# back to how you had it when the next style does not set it, so leaving Brutal gives your round corners back
+EXTRA_KEYS = ("minimal", "notify_colors", "lock_style")
 
 
 def jread(path):
@@ -120,8 +203,110 @@ def user_themes():
         base["user"] = True
         if isinstance(t.get("wallpaper"), str):
             base["wallpaper"] = t["wallpaper"]
+        ex = clean_extra(t.get("extra"))
+        if ex:
+            base["extra"] = ex
+        if isinstance(t.get("author"), str):
+            base["author"] = t["author"][:40]
         out[k] = base
     return out
+
+
+# ---------------- V5.03: more of the look in a theme ----------------
+# What a theme saved from your desktop also keeps (each one optional; an old theme simply has none of them):
+# the window animations, Minimal mode, the fonts, the cursor, the notification colors and the lock screen style.
+ANIMS = ["calm", "emphasized", "expressive", "glide", "pop"]
+FRAMES = ["double", "single", "thin"]
+NOTIFY_COLORS = ["shell", "graphite", "black", "slate", "tinted", "white"]
+LOCK_STYLES = ["cards", "glance", "classic"]
+
+
+def clean_extra(e):
+    """only known keys with sane values (a file from someone else is checked the same way)"""
+    if not isinstance(e, dict):
+        return {}
+    out = {}
+    if e.get("anim_style") in ANIMS:
+        out["anim_style"] = e["anim_style"]
+    m = e.get("minimal")
+    if isinstance(m, dict) and isinstance(m.get("on"), bool):
+        out["minimal"] = {"on": m["on"], "frame": m.get("frame") if m.get("frame") in FRAMES else "double"}
+    f = e.get("fonts")
+    if isinstance(f, dict):
+        ff = {k: str(f[k])[:60] for k in ("main", "title") if isinstance(f.get(k), str) and re.match(r"^[\w .+-]{1,60}$", f[k])}
+        if ff:
+            out["fonts"] = ff
+    c = e.get("cursor")
+    if isinstance(c, dict) and isinstance(c.get("theme"), str) and re.match(r"^[\w .+-]{1,60}$", c["theme"]):
+        try:
+            size = max(16, min(64, int(c.get("size", 24))))
+        except (TypeError, ValueError):
+            size = 24
+        out["cursor"] = {"theme": c["theme"], "size": size}
+    if e.get("notify_colors") in NOTIFY_COLORS:
+        out["notify_colors"] = e["notify_colors"]
+    if e.get("lock_style") in LOCK_STYLES:
+        out["lock_style"] = e["lock_style"]
+    return out
+
+
+def capture_extra():
+    e = {}
+    try:
+        r = subprocess.run([BIN + "hypr-set", "state"], capture_output=True, text=True, timeout=10)
+        e["anim_style"] = ((json.loads(r.stdout) or {}).get("anim") or {}).get("style")
+    except Exception:
+        pass
+    m = jread(DIR + "/minimal.json")
+    e["minimal"] = {"on": m.get("on") is True, "frame": m.get("frame", "double")}
+    f = jread(DIR + "/fonts.json")
+    e["fonts"] = {k: f[k] for k in ("main", "title") if isinstance(f.get(k), str)}
+    c = jread(DIR + "/cursor.json")
+    if c.get("theme"):
+        e["cursor"] = {"theme": c["theme"], "size": c.get("size", 24)}
+    e["notify_colors"] = jread(DIR + "/notify.json").get("colors", "shell")
+    e["lock_style"] = jread(DIR + "/lock.json").get("style", "cards")
+    return clean_extra(e)
+
+
+def installed_cursors():
+    try:
+        r = subprocess.run([BIN + "rice-cursor", "state"], capture_output=True, text=True, timeout=20)
+        return [t.get("id") for t in (json.loads(r.stdout) or {}).get("themes", [])]
+    except Exception:
+        return []
+
+
+def apply_extra(ex):
+    if ex.get("anim_style"):
+        tool("hypr-set", "anim-style", ex["anim_style"])
+    if "minimal" in ex:
+        m = ex["minimal"]
+        tool("rice-minimal", "set", "frame", m["frame"])
+        tool("rice-minimal", "on" if m["on"] else "off")
+    for k, fam in (ex.get("fonts") or {}).items():
+        tool("font-set", "set", k, fam)                # only fonts this computer has (font-set says no otherwise)
+    c = ex.get("cursor")
+    if c and c["theme"] in installed_cursors():
+        tool("rice-cursor", "set", c["theme"], c["size"])
+    if ex.get("notify_colors"):
+        tool("rice-notify", "set", "colors", ex["notify_colors"])
+    if ex.get("lock_style"):
+        tool("rice-lock", "set", "style", ex["lock_style"])
+
+
+def current_extra(k):
+    """how one of the extras is set now (to give it back later)"""
+    if k == "minimal":
+        m = jread(DIR + "/minimal.json")
+        return {"on": m.get("on") is True, "frame": m.get("frame") if m.get("frame") in FRAMES else "double"}
+    if k == "notify_colors":
+        v = jread(DIR + "/notify.json").get("colors", "shell")
+        return v if v in NOTIFY_COLORS else "shell"
+    if k == "lock_style":
+        v = jread(DIR + "/lock.json").get("style", "cards")
+        return v if v in LOCK_STYLES else "cards"
+    return None
 
 
 def all_themes():
@@ -177,6 +362,7 @@ def capture(name):
     }
     if wall and os.path.isfile(wall):
         t["wallpaper"] = wall
+    t["extra"] = capture_extra()
     return t
 
 
@@ -265,6 +451,8 @@ def load():
         c["apps"].update(j.get("apps") or {})
         if j.get("font_was"):
             c["font_was"] = j["font_was"]
+        if isinstance(j.get("extra_was"), dict):
+            c["extra_was"] = {k: v for k, v in j["extra_was"].items() if k in EXTRA_KEYS}
     except Exception:
         pass
     return c
@@ -600,7 +788,23 @@ def apply(key):
         tool("font-set", "set", "main", c["font_was"]["main"])
         tool("font-set", "set", "title", c["font_was"]["title"])
         c.pop("font_was")
+    # the extras this style sets: keep how they were (the first time), give them back when a style leaves them out
+    ex = t.get("extra") or {}
+    was = c.get("extra_was") if isinstance(c.get("extra_was"), dict) else {}
+    back = {}
+    for k in EXTRA_KEYS:
+        if k in ex and k not in was:
+            was[k] = current_extra(k)
+        elif k not in ex and k in was:
+            if was[k] is not None:
+                back[k] = was[k]
+            was.pop(k)
+    c["extra_was"] = was
     save(c)
+    if back:
+        apply_extra(back)
+    if ex:
+        apply_extra(ex)
     # the colors last: the wallpaper's colors are made again, and the apps follow (sync)
     # your own theme: its wallpaper too (that makes the colors as well)
     w = t.get("wallpaper", "")
@@ -612,9 +816,21 @@ def apply(key):
             pass
         tool("rice-walls", "set", w, t=180)
         sync()
+        wave(key)
         return
     tool("rice-colors", "mode", t["colors"], t=180)
     sync()
+    wave(key)
+
+
+def wave(key):
+    """V6.55: the desktop shows the new style coming in (ThemeWave.qml)"""
+    try:
+        os.makedirs(HOME + "/.cache/rice", exist_ok=True)
+        with open(HOME + "/.cache/rice/theme-wave", "w") as f:
+            f.write("%.3f %s\n" % (time.time(), key))
+    except OSError:
+        pass
 
 
 def sync():
@@ -632,6 +848,175 @@ def state():
                       "found": {"vscode": [os.path.dirname(os.path.dirname(f)).replace(HOME, "~") for f in vscode_files()],
                                 "discord": [os.path.dirname(t).replace(HOME, "~") for t, _, _ in discord_dirs()]},
                       "palette": palette()}))
+
+
+# ---------------- V5.03: sharing themes ----------------
+SHARE_DIR = HOME + "/blvcksyxx-themes"
+WALLS = HOME + "/.local/share/rice/theme-walls"
+PIC_EXT = (".jpg", ".jpeg", ".png", ".webp")
+MAX_FILE = 60 * 1024 * 1024
+REPO_RAW = "https://raw.githubusercontent.com/blvcksyxx/blvcksyxx-shell/main/"
+
+
+def slug(name):
+    return re.sub(r"[^\w]+", "-", str(name).lower()).strip("-_")[:40] or "theme"
+
+
+def picture_ok(data):
+    return data[:3] == b"\xff\xd8\xff" or data[:8] == b"\x89PNG\r\n\x1a\n" or (data[:4] == b"RIFF" and data[8:12] == b"WEBP")
+
+
+def export(key, out_dir=SHARE_DIR):
+    th = all_themes()
+    if key not in th:
+        sys.exit("no theme " + key)
+    t = dict(th[key])
+    if not t.get("user"):
+        t["extra"] = t.get("extra") or {}
+    wall = t.pop("wallpaper", "")
+    for k in ("user", "key", "preview_img"):
+        t.pop(k, None)
+    os.makedirs(out_dir, exist_ok=True)
+    f = os.path.join(out_dir, slug(t.get("name", key)) + ".dstheme")
+    doc = {"format": 1, "app": "blvcksyxx shell", "theme": t}
+    with zipfile.ZipFile(f + ".tmp", "w", zipfile.ZIP_DEFLATED) as z:
+        if wall and os.path.isfile(wall) and os.path.splitext(wall)[1].lower() in PIC_EXT and os.path.getsize(wall) < MAX_FILE:
+            name = "wallpaper" + os.path.splitext(wall)[1].lower()
+            z.write(wall, name)
+            doc["wallpaper"] = name
+        z.writestr("theme.json", json.dumps(doc, indent=1))
+    os.replace(f + ".tmp", f)
+    print(f)
+
+
+def store(t, wall_bytes=None, wall_ext=".jpg", wall_path=""):
+    """keep a theme from a file as one of your own (a new key when the name is taken); returns its key"""
+    name = str(t.get("name") or "Imported")[:40]
+    j = jread(PRESETS)
+    th = j.get("themes") if isinstance(j.get("themes"), dict) else {}
+    key = "user-" + slug(name)
+    n = 2
+    while key in th:
+        key = "user-%s-%d" % (slug(name), n)
+        n += 1
+    base = THEMES["blvcksyxx"]
+    keep = {x: t[x] for x in base if x in t and type(t[x]) in (type(base[x]), int, float)}
+    if not (isinstance(keep.get("preview"), list) and len(keep["preview"]) == 3 and all(hexok(c) for c in keep["preview"])):
+        keep["preview"] = list(base["preview"])
+    if keep.get("colors") not in all_scheme_keys():
+        keep["colors"] = "auto"
+    keep["name"] = name
+    keep["desc"] = str(t.get("desc") or "Imported theme")[:120]
+    if isinstance(t.get("author"), str):
+        keep["author"] = t["author"][:40]
+    ex = clean_extra(t.get("extra"))
+    if ex:
+        keep["extra"] = ex
+    if wall_bytes:
+        os.makedirs(WALLS, exist_ok=True)
+        wp = os.path.join(WALLS, key + wall_ext)
+        open(wp, "wb").write(wall_bytes)
+        keep["wallpaper"] = wp
+    elif wall_path and os.path.isfile(wall_path):
+        keep["wallpaper"] = wall_path
+    th[key] = keep
+    j["themes"] = th
+    os.makedirs(DIR, exist_ok=True)
+    json.dump(j, open(PRESETS + ".tmp", "w"), indent=1)
+    os.replace(PRESETS + ".tmp", PRESETS)
+    return key
+
+
+def all_scheme_keys():
+    try:
+        r = subprocess.run([BIN + "rice-colors", "list"], capture_output=True, text=True, timeout=10)
+        j = json.loads(r.stdout)
+        return [x.get("key") for x in (j if isinstance(j, list) else j.get("schemes", []))] or ["auto"]
+    except Exception:
+        return ["auto", "grey", "mono", "ink", "steel", "ember", "orchid"]
+
+
+def repo_wallpaper(name):
+    """a wallpaper of the repo by its name: the copy the installer put in your Wallpapers folder, else downloaded"""
+    if not re.match(r"^[\w.-]{1,80}\.(jpg|jpeg|png|webp)$", name or ""):
+        return ""
+    try:
+        pics = subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True, timeout=3).stdout.strip()
+    except Exception:
+        pics = ""
+    d = (pics if pics and pics != HOME else HOME + "/Pictures") + "/Wallpapers"
+    f = os.path.join(d, name)
+    if os.path.isfile(f):
+        return f
+    data = fetch(REPO_RAW + "wallpapers/" + name)
+    if data and picture_ok(data):
+        os.makedirs(d, exist_ok=True)
+        open(f, "wb").write(data)
+        return f
+    return ""
+
+
+def import_file(path):
+    path = os.path.expanduser(path.strip())
+    if not os.path.isfile(path) or os.path.getsize(path) > MAX_FILE:
+        sys.exit("Not a theme file: " + path)
+    wall, ext, wpath = None, ".jpg", ""
+    if path.lower().endswith(".json"):
+        try:
+            doc = json.load(open(path))
+        except Exception:
+            sys.exit("Not a theme file (the JSON could not be read)")
+    else:
+        try:
+            z = zipfile.ZipFile(path)
+        except zipfile.BadZipFile:
+            sys.exit("Not a theme file (not a .dstheme)")
+        with z:
+            names = z.namelist()
+            if "theme.json" not in names or sum(i.file_size for i in z.infolist()) > MAX_FILE:
+                sys.exit("Not a theme file (theme.json is missing)")
+            try:
+                doc = json.loads(z.read("theme.json").decode("utf-8"))
+            except Exception:
+                sys.exit("Not a theme file (theme.json could not be read)")
+            wn = doc.get("wallpaper") if isinstance(doc, dict) else None
+            if isinstance(wn, str) and wn in names and re.match(r"^wallpaper\.(jpg|jpeg|png|webp)$", wn):
+                data = z.read(wn)
+                if picture_ok(data):
+                    wall, ext = data, os.path.splitext(wn)[1]
+    if not isinstance(doc, dict) or not isinstance(doc.get("theme"), dict):
+        sys.exit("Not a theme file (no theme in it)")
+    if not wall and isinstance(doc.get("repo_wallpaper"), str):
+        wpath = repo_wallpaper(doc["repo_wallpaper"])
+    key = store(doc["theme"], wall, ext, wpath)
+    print(key)
+    return key
+
+
+def theme_files():
+    out = []
+    for d in (HOME + "/Downloads", SHARE_DIR, HOME):
+        try:
+            for n in sorted(os.listdir(d)):
+                f = os.path.join(d, n)
+                if n.lower().endswith(".dstheme") and os.path.isfile(f):
+                    out.append({"name": n[:-8], "path": f, "where": d.replace(HOME, "~"), "time": int(os.path.getmtime(f))})
+        except OSError:
+            pass
+    out.sort(key=lambda x: -x["time"])
+    print(json.dumps(out[:30]))
+
+
+def fetch(url, limit=MAX_FILE):
+    if not url.startswith(REPO_RAW):
+        return None
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "blvcksyxxShell"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            data = r.read(limit + 1)
+        return data if len(data) <= limit else None
+    except Exception:
+        return None
 
 
 def main(a):
@@ -668,6 +1053,12 @@ def main(a):
                 sys.exit("rice-theme: could not read " + ", ".join(bad))
         else:
             discord(c["apps"][arg], p)
+    elif cmd == "export" and arg:
+        export(arg, a[3] if len(a) > 3 else SHARE_DIR)
+    elif cmd == "import" and arg:
+        import_file(" ".join(a[2:]))
+    elif cmd == "files":
+        theme_files()
     elif cmd == "sync":
         v, bad, d = sync()
         print("VSCodium / VS Code: %d, Discord: %d%s" % (len(v), len(d), (" (could not read: " + ", ".join(bad) + ")") if bad else ""))
