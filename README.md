@@ -46,22 +46,22 @@
 Screenshots of the running shell. More on the [website](https://shell.blvcksyxx.xyz/#previews).
 
 <p align="center">
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/desktop-1080.webp" alt="blvcksyxx shell desktop" width="100%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/desktop-1080.webp?v=3.0.0-1" alt="blvcksyxx shell desktop" width="100%"></a>
 </p>
 <p align="center">
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-home.webp" alt="blvcksyxx shell Settings home" width="100%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-home.webp?v=3.0.0-1" alt="blvcksyxx shell Settings home" width="100%"></a>
 </p>
 <p align="center">
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-bar-styles.webp" alt="blvcksyxx shell bar styles" width="49%"></a>
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-themes.webp" alt="blvcksyxx shell themes" width="49%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-bar-styles.webp?v=3.0.0-1" alt="blvcksyxx shell bar styles" width="49%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-themes.webp?v=3.0.0-1" alt="blvcksyxx shell themes" width="49%"></a>
 </p>
 <p align="center">
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-launcher.webp" alt="blvcksyxx shell launcher" width="49%"></a>
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-keybinds.webp" alt="blvcksyxx shell keybinds" width="49%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-launcher.webp?v=3.0.0-1" alt="blvcksyxx shell launcher" width="49%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-keybinds.webp?v=3.0.0-1" alt="blvcksyxx shell keybinds" width="49%"></a>
 </p>
 <p align="center">
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-screen-time.webp" alt="blvcksyxx shell Screen time" width="49%"></a>
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-update.webp" alt="blvcksyxx shell Update Center up to date on v3.0.0" width="49%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-screen-time.webp?v=3.0.0-1" alt="blvcksyxx shell Screen time" width="49%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-update.webp?v=3.0.0-1" alt="blvcksyxx shell Update Center up to date on v3.0.0" width="49%"></a>
 </p>
 
 **v3.0.0** brings the whole upstream V4.85–V6.82 update into blvcksyxx shell: Files, Photos, Music and Videos, Presets, Profiles, Care, Vibe, Screen time, Focus mode, the Equalizer, 17 styles, 9 bar styles and the new Material 3 launcher. The Toolbox is gone, as upstream removed it in V4.92; `rice-find` takes over its file search and currency rates. The fork keeps its Edge bar default, the Onyx widget style, the clipboard widget, the bottom-right control-centre corner, the crescent-moon welcome logo and the fast launcher toggle. [release notes](docs/releases/v3.0.0.md).
