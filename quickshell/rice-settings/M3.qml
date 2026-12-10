@@ -8,7 +8,7 @@ import QtQuick
 Singleton {
     id: m
     property string seed: "#9ec9bd"
-    // V4.98 Minimal mode (Settings > Look & Feel; rice-minimal): every corner square
+    // Minimal mode (Settings > Look & Feel; rice-minimal): every corner square
     property bool sq: false
     property string frame: "double"
     property bool minSolid: false      // Minimal mode with Solid windows: no blur, no transparency

@@ -116,7 +116,7 @@ PanelWindow {
     Shadow { anchors.fill: card; radius: Look.sq ? 0 : (card.radius); opacity: card.opacity; scale: card.scale; on: Look.shadows && Look.shadowPanels }
     Rectangle {
         id: card
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         width: Math.min(560, cb.width - 32)
         // as tall as what it shows (up to 620)
         height: Math.min(cb.height - 120, 620, Math.max(340, list.y + list.contentHeight + 16))
@@ -132,6 +132,7 @@ PanelWindow {
         transformOrigin: Item.Bottom
         clip: true
         MouseArea { anchors.fill: parent }
+        Garland { z: 20; x: 30; y: 0; width: parent.width - 60; spacing: 34 }
 
         // ---- the head: your shape with the clipboard in it, the name, how many, the bin
         Item {

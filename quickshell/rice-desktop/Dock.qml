@@ -10,7 +10,7 @@ import QtQuick
 Scope {
     id: dock
     property var dc: ({})
-    // V4.89: how app icons look (Edit mode > Icons, desktop.json "icons") and the desktop shell (it opens Edit mode)
+    // how app icons look (Edit mode > Icons, desktop.json "icons") and the desktop shell (it opens Edit mode)
     property var ic: ({})
     property var desk: null
     function editDock(sec) { if (desk) desk.startEditing(sec) }
@@ -32,17 +32,17 @@ Scope {
         if (l !== "auto") return l
         return dc.tint === true ? "grey" : (dc.shade !== false ? "tinted" : "original")
     }
-    // V4.87: its look (right click on the dock > Edit dock): floating, pills (every app on a tile of its own) or full
+    // its look (right click on the dock > Edit dock): floating, pills (every app on a tile of its own) or full
     // (the whole edge); the icon size, the room between apps and a shape each app sits on
     readonly property string style: dc.style === "pills" || dc.style === "full" ? dc.style : "floating"
-    // the shape every app sits on: Edit mode > Icons (V4.89), else the dock's own (V4.87)
+    // the shape every app sits on: Edit mode > Icons, else the dock's own
     readonly property string shape: {
         const s = ic && ic.shape !== undefined ? ic.shape : "auto"
         if (s !== "auto") return s === "none" ? "" : s
         return dc.iconShape || (style === "pills" ? "squircle" : "")
     }
     readonly property int icon: Math.max(24, Math.min(64, dc.iconSize || 34))     // app icon size
-    // V4.89: the shape takes the icon's own room (it made the dock bigger before; now the picture sits inside it)
+    // the shape takes the icon's own room (it made the dock bigger before; now the picture sits inside it)
     readonly property int tile: icon
     readonly property int gap: dc.gap !== undefined ? Math.max(0, Math.min(24, dc.gap)) : 6
     readonly property int cell: tile + 12   // room for one app along the dock
@@ -54,7 +54,7 @@ Scope {
     Behavior on t { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
     property bool initDone: false
-    // Settings > Dock > Pinned at startup: at the start, and at once when you switch it (V4.95; before, it waited for the
+    // Settings > Dock > Pinned at startup: at the start, and at once when you switch it (before, it waited for the
     // next start, so the switch looked like it did nothing)
     property bool lastPinStart: false
     onDcChanged: {
@@ -65,7 +65,7 @@ Scope {
     // it only hides when the pointer is really off the dock (a stray "exited" while the dock grows or while an icon
     // is clicked made it hide and come back over and over)
     Timer { id: hideTimer; interval: 700; onTriggered: if (!dockMouse.containsMouse && !dock.overPanelItems && !apps.overPanel) dock.hovering = false }
-    // V5.01: the pointer on the dock's own card, its apps and modules included. A module or an icon with its own
+    // the pointer on the dock's own card, its apps and modules included. A module or an icon with its own
     // hover took the hover from dockMouse (it lies under the card): the dock hid under the pointer and came back,
     // over and over, when you went from an empty spot of the dock onto an icon
     property bool overPanelItems: false
@@ -82,7 +82,26 @@ Scope {
     // while a slider in Edit mode moves: the dock follows at once, desktop.json only when it is let go (setKey)
     function preview(k, v) { const n = JSON.parse(JSON.stringify(dc)); n[k] = v; dc = n }
     // a pinned icon is known by the name it was pinned under (its entry may have been found another way)
-    function idOf(it) { return it.pin ? it.key : (it.entry ? (it.entry.id || "").replace(/\.desktop$/, "") : it.key) }
+    function idOf(it) { return it.pin ? it.key : (it.eid ? it.eid.replace(/\.desktop$/, "") : it.key) }
+    // Issue #21: a row holds strings and yes/no only (key, eid, icon, ename, tkey, running, act). Quickshell
+    // deletes a Toplevel when its window closes and a DesktopEntry when the desktop files reload: a row that kept
+    // one made a later binding read a dead object, and the whole shell crashed. They are looked up when used
+    function tlOf(it) {
+        if (!it || !it.tkey) return null
+        const tl = ToplevelManager.toplevels.values
+        for (let j = 0; j < tl.length; j++) if (tid(tl[j]) === it.tkey) return tl[j]
+        return null
+    }
+    function entryOf(it) {
+        if (!it || !it.eid) return null
+        const all = DesktopEntries.applications.values
+        for (let i = 0; i < all.length; i++) if (all[i].id === it.eid) return all[i]
+        return DesktopEntries.heuristicLookup(it.eid.replace(/\.desktop$/, ""))
+    }
+    function row(e, t, key, pin) {
+        return { key: key, pin: pin === true, eid: e ? (e.id || "") : "", icon: e ? (e.icon || "") : "", ename: e ? (e.name || "") : "",
+                 tkey: t ? tid(t) : "", running: t !== null, act: t !== null && t.activated === true }
+    }
     function isPinned(it) { return (dc.apps || []).indexOf(idOf(it)) >= 0 }
     function setApps(l) {
         const n = JSON.parse(JSON.stringify(dc)); n.apps = l; dc = n
@@ -106,25 +125,25 @@ Scope {
         return l.length > 0 ? l[0] : null
     }
     readonly property var player: pickPlayer()
-    // V4.92: the modules (Edit mode > Dock > Modules): "music" is the song that plays, the others are DockMod.qml
+    // the modules (Edit mode > Dock > Modules): "music" is the song that plays, the others are DockMod.qml
     readonly property var mods: Array.isArray(dc.mods) ? dc.mods : ["music"]
     readonly property var otherMods: mods.filter(function(m) { return m !== "music" && m !== "apps" && m !== "pin" && m !== "launcher" })
     readonly property bool showMedia: mods.indexOf("music") >= 0 && dc.media !== false && player !== null
-    // V4.94: the whole row in order; "apps" is where your apps are. Before V4.94 the list had only the modules
+    // the whole row in order; "apps" is where your apps are. Before, the list had only the modules
     // (after the apps), with the pin before and the all-apps button after them
     readonly property var layout: {
         let l
         if (mods.indexOf("apps") < 0) {
-            l = (dc.pinButton !== false ? ["pin"] : []).concat(["apps"]).concat(mods).concat(dc.appsButton !== false ? ["launcher"] : [])
+            l = (dc.pinButton === true ? ["pin"] : []).concat(["apps"]).concat(mods).concat(dc.appsButton !== false ? ["launcher"] : [])
         } else l = mods.slice()
-        return l.filter(function(m) { return (m !== "pin" || dc.pinButton !== false) && (m !== "launcher" || dc.appsButton !== false) })
+        return l.filter(function(m) { return (m !== "pin" || dc.pinButton === true) && (m !== "launcher" || dc.appsButton !== false) })
     }
     // the full order as Edit mode shows it (the pin and the all-apps button too, even when Settings hides them)
-    readonly property var order: mods.indexOf("apps") >= 0 ? mods : (dc.pinButton !== false ? ["pin"] : []).concat(["apps"]).concat(mods).concat(dc.appsButton !== false ? ["launcher"] : [])
+    readonly property var order: mods.indexOf("apps") >= 0 ? mods : (dc.pinButton === true ? ["pin"] : []).concat(["apps"]).concat(mods).concat(dc.appsButton !== false ? ["launcher"] : [])
     property Item appsBlock: null
     Binding { target: BarSvc; property: "dockShown"; value: dock.on && dock.otherMods.some(function(m) { return m === "network" || m === "bluetooth" || m === "notifications" }) }
 
-    // V4.92: magnify under the pointer, like the dock of macOS (Edit mode > Dock: 0 = off .. 100 = twice as big).
+    // magnify under the pointer, like the dock of macOS (Edit mode > Dock: 0 = off .. 100 = twice as big).
     // The apps near the pointer grow out of the dock, the closer the bigger, on a soft curve over about 2.5 apps.
     readonly property real mag: Math.max(0, Math.min(1, (dc.magnify !== undefined ? Number(dc.magnify) : 0) / 100))
     property real px: -100000              // the pointer along the dock, in the window
@@ -165,7 +184,7 @@ Scope {
         const used = {}
         const apps = dc.apps || []
         for (let i = 0; i < apps.length; i++) {
-            // V6.11 (issue #32): a pin whose app has no .desktop file under that name (an app pinned from its open
+            // Issue #32: a pin whose app has no .desktop file under that name (an app pinned from its open
             // window, an AppImage, a game ...) was dropped here, so after a restart it was gone from the dock. Now a
             // looser search (the app's class, name or command) finds its entry, and without one the pin still stays:
             // with the open window, or with its own icon, started by its name as a command
@@ -177,13 +196,13 @@ Scope {
                 if (id !== "" && ids.indexOf(id) >= 0) { t = tl[j]; break }
             }
             if (t) used[tid(t)] = true
-            out.push({ entry: e, tl: t, key: apps[i], pin: true })
+            out.push(row(e, t, apps[i], true))
         }
         for (let j = 0; j < tl.length; j++) {
             const id = tid(tl[j])
             if (id === "" || used[id]) continue
             used[id] = true
-            out.push({ entry: DesktopEntries.heuristicLookup(id.indexOf("blvcksyxx-") === 0 ? id : tl[j].appId), tl: tl[j], key: id })
+            out.push(row(DesktopEntries.heuristicLookup(id.indexOf("blvcksyxx-") === 0 ? id : tl[j].appId), tl[j], id, false))
         }
         return out
     }
@@ -209,7 +228,7 @@ Scope {
         Quickshell.execDetached(["bash", "-c", "command -v \"$1\" >/dev/null 2>&1 && exec setsid -f \"$1\"", "_", k])
     }
     function iconFor(it) {
-        const n = it.entry ? it.entry.icon : (it.tl ? tid(it.tl) : (it.key || ""))
+        const n = it.eid ? it.icon : (it.tkey || it.key || "")
         const p = n !== "" ? Icons.get(n, true) : ""
         return p !== "" ? p : Icons.get("application-x-executable", true)
     }
@@ -291,7 +310,7 @@ Scope {
 
         Rectangle {
             id: panel
-            Frame { }      // V4.98 Minimal mode
+            Frame { }      // Minimal mode
             HoverHandler {
                 id: panelHover
                 onHoveredChanged: {
@@ -330,7 +349,7 @@ Scope {
                 onClicked: function(m) { const p = mapToItem(null, m.x, m.y); edit.menuAt(null, p.x, p.y, dockWin) }
             }
 
-            // V4.94: the dock is a row in the order you set (Edit mode > Dock > Modules): the pin, your apps, the song,
+            // the dock is a row in the order you set (Edit mode > Dock > Modules): the pin, your apps, the song,
             // the modules and the all-apps button, each on either side of the apps. A part that comes grows in,
             // the others slide aside to make room
             Transition { id: slideT; NumberAnimation { properties: "x,y"; duration: 420; easing.type: Easing.OutBack; easing.overshoot: 1.05 } }
@@ -452,16 +471,16 @@ Scope {
                         width: dock.vert ? dock.thick - 12 : len
                         height: dock.vert ? len : dock.thick - 12
                         z: k > 0.01 ? 2 : 1
-                        readonly property bool running: modelData.tl !== null
-                        readonly property bool act: !!modelData.tl && modelData.tl.activated
+                        readonly property bool running: modelData.running
+                        readonly property bool act: modelData.act
                         AppIcon {
                             id: ico
                             readonly property real s: dock.tile * (1 + app.k)
                             x: dock.edge === "left" ? (app.width - dock.tile) / 2 + 2 : (dock.edge === "right" ? (app.width + dock.tile) / 2 - s - 2 : (app.width - s) / 2)
                             y: dock.vert ? (app.height - s) / 2 : (app.height + dock.tile) / 2 - s - 2
                             size: s
-                            name: modelData.entry ? (modelData.entry.icon || "") : (modelData.tl ? dock.tid(modelData.tl) : (modelData.key || ""))
-                            keys: [modelData.key, modelData.entry ? modelData.entry.id : "", modelData.entry ? modelData.entry.name : "", modelData.tl ? dock.tid(modelData.tl) : ""]
+                            name: modelData.eid ? modelData.icon : (modelData.tkey || modelData.key || "")
+                            keys: [modelData.key, modelData.eid, modelData.ename, modelData.tkey]
                             look: dock.look
                             shape: dock.shape
                             colors: pal
@@ -490,8 +509,9 @@ Scope {
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: function(m) {
                                 if (m.button === Qt.RightButton) { const p = mapToItem(null, m.x, m.y); edit.menuAt(modelData, p.x, p.y, dockWin); return }
-                                if (modelData.tl) modelData.tl.activate()
-                                else if (modelData.entry) modelData.entry.execute()
+                                const t = dock.tlOf(modelData), e = t ? null : dock.entryOf(modelData)
+                                if (t) t.activate()
+                                else if (e) e.execute()
                                 else dock.runKey(modelData.key)
                             }
                         }

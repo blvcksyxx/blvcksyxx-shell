@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// Settings > Appearance > Vibe (V6.10): the desktop goes with your music. The colors of the cover, the visualizer
+// Settings > Appearance > Vibe: the desktop goes with your music. The colors of the cover, the visualizer
 // on the bar (Liquid, Dots or Bars), a light along the bottom of the screen, the island that breathes, moving
 // wallpapers that dance, a ring around the cover on the lock screen, and the weather outside on the desktop
 // (rice-vibe; ~/.config/rice/vibe.json). The stage at the top plays a song so you can see it all.
@@ -253,7 +253,7 @@ Item {
         T { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 12; color: M3.inkDim
             text: I18n.t("The visualizer widget has two new styles too: Liquid and Orb (the cover with a ring around it). Edit mode > Visualizer.") }
 
-        // ---------- lyrics on the desktop (V6.11) ----------
+        // ---------- lyrics on the desktop ----------
         SectionTitle { text: I18n.t("Lyrics on the desktop"); sub: I18n.t("The line being sung, big and low on your desktop, like the words in a music video. Its words rise in one after another and fill with color as they are sung.") }
         ToggleRow { label: I18n.t("Lyrics on the desktop"); desc: I18n.t("Synced lyrics from LRCLIB, for songs that have them. Under your windows; gone for a full-screen one")
             dflt: false; checked: page.v("lyrics", false) === true; onToggled: function(x) { page.setv("lyrics", x ? "on" : "off") } }

@@ -109,7 +109,7 @@ ShellRoot {
             lockShell.fail(lockShell.msg !== "" ? lockShell.msg : (result === PamResult.MaxTries ? Tr.t("Too many tries, wait a moment") : Tr.t("That is not the password")))
         }
     }
-    // ---------- V5.03: the finger (Settings > Idle & Lockscreen > Fingerprint; rice-lock wrote the PAM file) ----------
+    // ---------- the finger (Settings > Idle & Lockscreen > Fingerprint; rice-lock wrote the PAM file) ----------
     // A second, separate PAM check that waits for a finger the whole time the screen is locked, next to the
     // password: whichever is right first unlocks. A finger that is not recognized tries again (a few times).
     readonly property bool fpOn: !preview && cfg.fingerprint === true && cfg.fp_ok === true && (cfg.fp_dir || "") !== ""

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rice-profile: your whole setup under a name, and switch between them (Settings > System > Profiles), V6.55.
+"""rice-profile: your whole setup under a name, and switch between them (Settings > System > Profiles).
 
   rice-profile list               JSON: the profiles (name, when made, the wallpaper), and the one in use
   rice-profile save NAME          how everything is right now, kept as NAME (an existing NAME is updated)

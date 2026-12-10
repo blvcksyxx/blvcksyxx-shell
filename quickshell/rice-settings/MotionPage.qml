@@ -7,7 +7,7 @@ Item {
     id: page
     property var ctl
     readonly property var ha: ctl ? ctl.ha : ({})
-    // styles that are gone (V5.02) show as the one that took their place
+    // styles that are gone show as the one that took their place
     readonly property var oldStyles: ({ bouncy: "expressive", lively: "pop", fluid: "emphasized", snappy: "calm", minimal: "calm" })
     readonly property string style: oldStyles[ha.style] || ha.style || "calm"
 
@@ -316,7 +316,7 @@ Item {
                 property real vx: 0
                 property real vy: 0
                 property bool held: false
-                // V6.80: the way it leans follows its speed smoothly (it jumped about when it slowed down: the angle
+                // the way it leans follows its speed smoothly (it jumped about when it slowed down: the angle
                 // of a tiny speed is noise)
                 property real lean: 0
                 readonly property real k: M3.bouncy ? 260 : 320

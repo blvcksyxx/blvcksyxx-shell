@@ -182,7 +182,7 @@ Item {
             }
 
             SectionTitle { text: I18n.t("Style") }
-            // V6.80: the style is picked on Bar styles (with pictures): the old row of buttons here is gone
+            // the style is picked on Bar styles (with pictures): the old row of buttons here is gone
             Rectangle {
                 width: parent.width; height: 62; radius: M3.sq ? 0 : (14)
                 color: bsm.containsMouse ? M3.surfaceHigh : M3.surfaceC

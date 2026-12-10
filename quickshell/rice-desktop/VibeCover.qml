@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 
-// V6.10 Vibe: finds the colors of the cover of the song that plays (a 16 x 16 copy of it) and gives them to Vibe
+// Vibe: finds the colors of the cover of the song that plays (a 16 x 16 copy of it) and gives them to Vibe
 // (tint, tint2). It lives in a 2 x 2 pixel surface at the very back, takes no input and does nothing between songs.
 PanelWindow {
     id: vc
@@ -74,7 +74,7 @@ PanelWindow {
             Vibe.tint2 = two ? usable(two) : Qt.hsla(((Vibe.tint.hslHue < 0 ? 0 : Vibe.tint.hslHue) + 0.08) % 1, Vibe.tint.hslSaturation, Vibe.tint.hslLightness, 1)
             Vibe.tintOf = u
             Vibe.tintOk = true
-            // V4.96's lesson: the picture is not kept once its colors are known
+            // the lesson: the picture is not kept once its colors are known
             unloadImage(u)
         }
     }

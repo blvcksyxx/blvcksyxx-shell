@@ -216,7 +216,7 @@ Item {
     property color fill: pal ? pal.surface : "#141414"
     property bool flatRest: false
     property real areaW: 1920                    // how wide the bar is (the card stays inside it)
-    // V6.01: the middle of the bar part the island sits in (in the bar's coordinates; -1 = the island's own
+    // the middle of the bar part the island sits in (in the bar's coordinates; -1 = the island's own
     // middle). With more modules beside the island the card is centred on that part, so it lines up with the
     // bar instead of hanging off to one side; it always still covers the island
     property real partMid: -1
@@ -254,12 +254,15 @@ Item {
     readonly property bool playing: Player.playing
 
     // ---------- the shape ----------
-    // V6.10 Vibe: while music plays the island's edge breathes with the beat (a soft light around the pill, in
+    // Vibe: while music plays the island's edge breathes with the beat (a soft light around the pill, in
     // the music's colors), only at rest
     readonly property bool breathe: Vibe.island && Player.playing && !isl.ghost && !Look.lite && !isl.big && isl.pillMode === "idle"
     VibeUser { active: isl.breathe }
+    // Issue #43: inside a bar that is one piece (Island, Flat, Frame, Floating, the notch) the light stays
+    // inside the bar's edge instead of reaching over it
+    readonly property bool inside: flatRest
     Rectangle {
-        anchors.fill: bg; anchors.margins: -2 - 3 * Vibe.level
+        anchors.fill: bg; anchors.margins: isl.inside ? 3 - 1.5 * Vibe.level : -2 - 3 * Vibe.level
         radius: Look.sq ? 0 : height / 2
         color: "transparent"
         border.width: 1.5 + 1.5 * Vibe.level
@@ -274,7 +277,7 @@ Item {
         color: "transparent"
         border.width: 4
         border.color: isl.pal ? isl.pal.primary : Look.accentHi
-        opacity: isl.breathe ? 0.18 * Vibe.level + 0.2 * Vibe.kick : 0
+        opacity: isl.breathe && !isl.inside ? 0.18 * Vibe.level + 0.2 * Vibe.kick : 0
         visible: opacity > 0.01
     }
     Shadow { anchors.fill: bg; radius: Look.sq ? 0 : (bg.radius); on: Look.shadows && Look.shadowBar && !isl.flatRest && !isl.ghost; size: Look.shadowSize * 0.5; strength: Look.shadowStrength }
@@ -314,6 +317,12 @@ Item {
                     width: tp.implicitWidth + 18; height: isl.bh - 14; radius: Look.sq ? 0 : (height / 2); color: isl.pal ? isl.pal.primary : "#8f8"
                     Text { id: tp; anchors.centerIn: parent; text: isl.bar ? isl.bar.timeText : ""; color: isl.pal ? isl.pal.inkPrimary : "black"
                         font.family: Fonts.numbers; font.pixelSize: 13; font.weight: Font.DemiBold } }
+                // Christmas look: the days left (or a greeting on the day)
+                Text { visible: Look.xmas; anchors.verticalCenter: parent.verticalCenter
+                    readonly property int daysLeft: { const n = isl.bar ? isl.bar.now : new Date(); const y = n.getMonth() === 11 && n.getDate() > 26 ? n.getFullYear() + 1 : n.getFullYear()
+                        return Math.round((new Date(y, 11, 25) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000) }
+                    text: daysLeft === 0 ? "🎄" : (daysLeft > 0 && daysLeft < 100 ? "🎄 " + daysLeft : "")
+                    color: isl.pal ? isl.pal.primary : "white"; font.family: Fonts.main; font.pixelSize: 12; font.weight: Font.Medium }
                 Text { visible: !isl.showDate; anchors.verticalCenter: parent.verticalCenter; text: isl.bar ? isl.bar.timeText : ""
                     color: isl.pal ? isl.pal.fg : "white"; font.family: Fonts.main; font.pixelSize: 14; font.weight: Font.DemiBold }
                 Row {
@@ -349,7 +358,7 @@ Item {
                 Item { width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter
                     Rectangle { anchors.centerIn: parent; width: 13; height: 13; radius: Look.sq ? 0 : (4); color: "transparent"; border.width: 2; border.color: "#ff8a8a" }
                     MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor
-                        // V6.80: the stop button stopped nothing since V6.56: recOn became the shared state (BarSvc), read-only
+                        // the stop button stopped nothing: recOn became the shared state (BarSvc), read-only
                         // on the bar, so setting it threw before the stop ran. The command goes first now
                         onClicked: { isl.bar.run("\"$HOME/.local/bin/rice-hotcorner\" record stop"); BarSvc.recOn = false } } }
             }
@@ -508,7 +517,7 @@ Item {
                 anchors.centerIn: parent
                 spacing: 7
                 Text { anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Workspace"); color: isl.pal ? isl.pal.dim : "#aaa"; font.family: Fonts.main; font.pixelSize: 12; font.weight: Font.Medium; rightPadding: 4 }
-                // V6.80: the bar's own workspaces (WsStrip.qml): every style and the Animation of Settings > Bar styles
+                // the bar's own workspaces (WsStrip.qml): every style and the Animation of Settings > Bar styles
                 // (it showed only dots or numbers for the newer styles, and its own fixed movement)
                 Loader {
                     anchors.verticalCenter: parent.verticalCenter
@@ -524,7 +533,7 @@ Item {
     Shadow { anchors.fill: card; radius: Look.sq ? 0 : (card.radius); on: Look.shadows && Look.shadowBar; opacity: card.opacity; size: Look.shadowSize; strength: Look.shadowStrength }
     Rectangle {
         id: card
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         // it is the island growing: at 0 it sits exactly on the island, at 1 it is the card beside the bar
         // (a container transform: size, place and corners morph together, with a little overshoot)
         property real t: isl.big ? 1 : 0
@@ -897,15 +906,9 @@ Item {
                 id: bb
                 width: 3.5; radius: Look.sq ? 0 : (2); anchors.verticalCenter: parent.verticalCenter
                 color: isl.pal ? isl.pal.primary : "white"
-                property real lv: 0.4
+                property real lv: Look.lite ? 0.4 : 0.3 + 0.7 * eqPulse.lv(index)
                 height: Math.max(4, eq.h * lv)
-                SequentialAnimation on lv {
-                    running: eq.go && eq.visible && !Look.lite; loops: Animation.Infinite
-                    NumberAnimation { to: 1.0; duration: 260 + index * 70; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: 0.3 + (index % 2) * 0.15; duration: 300 + index * 50; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: 0.75; duration: 220 + index * 90; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: 0.35; duration: 280 + index * 40; easing.type: Easing.InOutSine }
-                }
+                Pulse { id: eqPulse; running: eq.go && eq.visible && !Look.lite }
             }
         }
     }

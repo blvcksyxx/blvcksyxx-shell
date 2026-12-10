@@ -7,7 +7,7 @@
   rice-services is KEY                    "true" / "false" (KEY, or profile:NAME), for the notification center
   rice-services toggle KEY                flip a switch (the notification center buttons use this)
   rice-services profile power-saver|balanced|performance|get
-  rice-services bar                       {network, wifi, bluetooth, dnd}: the little the bar shows, cheap (V4.96)
+  rice-services bar                       {network, wifi, bluetooth, dnd}: the little the bar shows, cheap
   rice-services pp state|start            power modes: JSON {installed, running, profiles, active, why}; start the daemon
   rice-services session lock|suspend|logout|reboot|poweroff   (the last three ask first)
 """
@@ -147,7 +147,7 @@ def state():
 
 
 def bar_state():
-    """V4.96: what the bar, the side bar and the dock show (Wi-Fi, Bluetooth, Do not disturb), with two small asks
+    """What the bar, the side bar and the dock show (Wi-Fi, Bluetooth, Do not disturb), with two small asks
     at most. The bar asked for the whole state every 8 seconds: about 18 programs (nmcli three times, bluetoothctl,
     wpctl twice, systemctl six times, pgrep, busctl, rice-hotcorner ...)"""
     s = {"network": False, "wifi": False, "bluetooth": False, "dnd": False}
@@ -231,7 +231,7 @@ def is_on(key):
 
 
 # power-profiles-daemon (or tuned-ppd, which answers the same way) over D-Bus with busctl: powerprofilesctl is a
-# Python script that breaks when python-gobject is missing, and tuned-ppd has none (V4.94: then Settings > Home
+# Python script that breaks when python-gobject is missing, and tuned-ppd has none (then Settings > Home
 # said "not running" and "Turn on" did nothing)
 PP_BUS = [("net.hadess.PowerProfiles", "/net/hadess/PowerProfiles", "net.hadess.PowerProfiles"),
           ("org.freedesktop.UPower.PowerProfiles", "/org/freedesktop/UPower/PowerProfiles",

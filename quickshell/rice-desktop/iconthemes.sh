@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# iconthemes.sh: the icon packs on this computer, for Edit mode > Icons > Icon pack (V4.89). One line per pack:
+# iconthemes.sh: the icon packs on this computer, for Edit mode > Icons > Icon pack. One line per pack:
 #   FOLDER<TAB>NAME<TAB>browser<TAB>files<TAB>terminal<TAB>settings   (picture files of four apps, from that pack only)
 # Cursor themes and packs without app icons are left out.
 here="$(cd "$(dirname "$0")" && pwd)"

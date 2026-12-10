@@ -11,7 +11,7 @@ Item {
     property string num: ""               // a track number instead of the cover (album pages)
     readonly property bool now: pl.cur !== null && pl.cur.path === t.path
     height: 60
-    // V4.93: the rows slide in one after another when a page opens
+    // the rows slide in one after another when a page opens
     property real pop: 1
     opacity: pop
     transform: Translate { x: (1 - r.pop) * 30 }

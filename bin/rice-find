@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rice-find: what the launcher looks up for you (V4.92; it was part of the toolbox, which is gone).
+"""rice-find: what the launcher looks up for you (it was part of the toolbox, which is gone).
 
   rice-find files TEXT     JSON: up to 8 files and folders in your home whose name has TEXT in it
                            (the launcher, after a few letters). fd, else locate, else a short walk

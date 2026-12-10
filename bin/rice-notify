@@ -112,7 +112,7 @@ def load():
     # No outlines around notifications (Settings > Notifications > Border brings them back)
     if raw.get("v", 1) < 4:
         c["border"] = "none"
-    # V5.02: the notification sound was too loud: the old default (70) goes to the new one (45) once
+    # the notification sound was too loud: the old default (70) goes to the new one (45) once
     if raw.get("v", 1) < 5 and raw.get("sound_volume") in (None, 70):
         c["sound_volume"] = 45
     c["v"] = 5
@@ -156,7 +156,7 @@ def font(c):
 def palette(c, acc):
     """base surface rgb, text, secondary text, card overlay"""
     k = c["colors"]
-    # V5.02: the same colors as the shell's themes (rice-desktop/NPal.qml), set further apart than before
+    # the same colors as the shell's themes (rice-desktop/NPal.qml), set further apart than before
     if k == "black":
         return (0, 0, 0), "#F6F5F4", "#9a9aa4", "rgba(255, 255, 255, 0.07)"
     if k == "graphite":
@@ -340,7 +340,7 @@ def css(c):
     elif c["style"] == "google":
         # Google: Material-like tonal surfaces tinted with your accent, big round corners, no borders, no blur
         a = hex_rgb(acc)
-        # the theme's own surface (V5.02: Google ignored the theme and was always the same)
+        # the theme's own surface (Google ignored the theme and was always the same)
         b0 = (250, 248, 252) if light else base
         k = (0.07, 0.12, 0.18, 0.24) if not light else (0.06, 0.11, 0.17, 0.23)
         surf, cont, high, highest = (mixc(b0, a, x) for x in k)

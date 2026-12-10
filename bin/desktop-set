@@ -17,9 +17,10 @@ WIDGETS = ["weather", "media", "resources", "usercard", "calendar", "visualizer"
            "gauge", "date", "sky", "nowring", "player", "playpill", "lyrics", "storage", "trio",
            "forecast", "music", "datepill", "wpills", "progress", "clipboard"]
 # what the widget editor stores per widget (Settings > Desktop > Edit widgets, or SUPER+ALT+W)
-GEOM = ("x", "y", "scale", "w", "h", "opacity", "bg", "style", "flip", "color", "font", "focus", "metric", "bars", "shape", "gap", "gain")
+GEOM = ("x", "y", "scale", "w", "h", "opacity", "bg", "style", "flip", "color", "font", "focus", "metric", "bars", "shape", "gap", "gain", "edge")
 # the visualizer's bars (Edit mode > Visualizer)
-VIZ = {"bars": ["16", "32", "48", "64"], "shape": ["square", "rounded", "pill"], "gap": ["thin", "normal", "wide"], "gain": ["1", "1.4", "2", "2.8"]}
+VIZ = {"bars": ["16", "32", "48", "64"], "shape": ["square", "rounded", "pill"], "gap": ["thin", "normal", "wide"], "gain": ["1", "1.4", "2", "2.8"],
+       "edge": ["bottom", "top", "left", "right"]}
 STYLES = {"visualizer": ["bars", "mirror", "wave", "dots", "liquid", "orb"], "clock": ["expressive", "stacked", "shape", "analog", "digital", "line", "cookie", "pixel"],
           "gauge": ["water", "pentagon", "cookie", "flower", "clover", "hexagon", "sun", "circle"],
           "date": ["flower", "cookie", "clover", "sun", "square", "circle"]}
@@ -31,11 +32,11 @@ FONTS = {"default": "", "bebas": "Bebas Neue", "orbitron": "Orbitron", "outfit":
 THEMES = ["shadow", "google", "outline"]
 DOCK_STYLES = ["floating", "pills", "full"]
 # the shapes an app can sit on in the dock ("" = none: the icon alone)
-# V4.92: the modules of the dock (Edit mode > Dock > Modules), like the icons of a phone's status bar
-# V4.94: "apps" is where your apps are in that row, "pin" the keep-it-out pin, "launcher" the all-apps button
+# the modules of the dock (Edit mode > Dock > Modules), like the icons of a phone's status bar
+# "apps" is where your apps are in that row, "pin" the keep-it-out pin, "launcher" the all-apps button
 DOCK_MODS = ["apps", "pin", "launcher", "music", "clock", "battery", "volume", "network", "bluetooth", "weather", "sysmon", "search", "notifications", "power", "control"]
 DOCK_SHAPES = ["", "squircle", "circle", "cookie", "cookie4", "flower", "clover", "sun", "softburst", "puffy"]
-# V4.89: how app icons look (Edit mode > Icons): auto = what Settings > Dock says (its Tint and wallpaper switches, its shape)
+# how app icons look (Edit mode > Icons): auto = what Settings > Dock says (its Tint and wallpaper switches, its shape)
 ICON_LOOKS = ["auto", "original", "tinted", "grey", "themed", "filled", "mono"]
 ICON_SHAPES = ["auto", "none"] + [x for x in DOCK_SHAPES if x]
 def desktop_id(app_id):
@@ -57,11 +58,11 @@ DEFAULTS = {
     "widgets": {w: {"enabled": False} for w in WIDGETS},
     "clock": {"enabled": True, "onlyLocked": False, "placement": "draggable", "style": "expressive", "font": "outfit"},   # the only widget at first: in the middle
     "dock": {"enabled": False, "position": "bottom", "background": True, "hover": True, "pinnedStartup": False,
-             "media": True, "nowText": True, "pinButton": True, "appsButton": True, "tint": False, "shade": True, "appMenu": True,
+             "media": True, "nowText": True, "pinButton": False, "appsButton": True, "tint": False, "shade": True, "appMenu": True,
              "opacity": 0.78, "blur": True, "reserve": True,
-             # V4.87: the dock's look (its editor: right click on the dock > Edit dock)
+             # the dock's look (its editor: right click on the dock > Edit dock)
              "style": "floating", "iconSize": 34, "gap": 6, "iconShape": "",
-             # V4.92: its modules and the magnifying under the pointer (0 = off .. 100 % bigger)
+             # its modules and the magnifying under the pointer (0 = off .. 100 % bigger)
              "mods": ["music"], "magnify": 0,
              # only apps that are installed: a pin on a missing app is an entry that cannot start (PR #26)
              "apps": ([x for x in ["kitty", "org.gnome.Nautilus", "firefox", "spotify", "discord", "steam"] if desktop_id(x)])},
@@ -78,8 +79,8 @@ DEFAULTS = {
     "editing": False,
     "editTab": "",
 }
-# the clock's styles: the V4.93 ones (Settings > Desktop > Widgets, Edit mode) and the older names they replaced
-# (issue #35: only the old names were let through here, so Expressive, Shape and Analog were refused and Settings
+# the clock's styles (Settings > Desktop > Widgets, Edit mode) and the older names they replaced
+# Issue #35: only the old names were let through here, so Expressive, Shape and Analog were refused and Settings
 # went back to Stacked)
 CHOICES = {"placement": ["draggable", "leastBusy", "mostBusy"], "style": STYLES["clock"], "font": list(FONTS)}
 
@@ -115,7 +116,7 @@ def load():
         raw = json.load(open(CFG))
     except Exception:
         raw = {}
-    # V3.0.0: the fork called the Onyx style "onyx"; upstream's key is "shadow"
+    # the fork called the Onyx style "onyx"; the key is "shadow"
     if raw.get("widgetTheme") == "onyx":
         raw["widgetTheme"] = "shadow"
     c = merge(DEFAULTS, raw)
@@ -284,7 +285,7 @@ def ensure_shell():
 def main(a):
     if len(a) < 2:
         die("usage: desktop-set state|widget ID on|off|pos ID X Y|geom ID X Y [SCALE] [W H]|wset ID KEY VAL|"
-            "reset-widget ID|edit on|off|toggle|clock KEY VAL|dock KEY VAL|icons look|shape|theme VAL|lock KEY VAL|dock-blur|widgets-blur on|off|gamebar opacity N|blur on|off|widgets-theme shadow|google|outline|widgets-adapt on|off|auto-hide on|off|reset-pos")
+            "reset-widget ID|edit on|off|toggle|clock KEY VAL|dock KEY VAL|icons look|shape|theme VAL|lock KEY VAL|dock-blur|widgets-blur on|off|gamebar opacity N|blur on|off|widgets-theme shadow|google|outline|widgets-adapt on|off|xmas on|off|auto-hide on|off|reset-pos")
     cmd = a[1]
     os.makedirs(DIR, exist_ok=True)
     lk = open(LOCK, "w")
@@ -422,6 +423,8 @@ def main(a):
         c["fps"] = 0 if v <= 0 else max(20, min(240, v))
     elif cmd == "widgets-adapt":
         c["widgetAdapt"] = tobool(a[2] if len(a) > 2 else "on")
+    elif cmd == "xmas":
+        c["xmas"] = tobool(a[2] if len(a) > 2 else "on")
     elif cmd == "auto-hide":
         c["autoHide"] = tobool(a[2] if len(a) > 2 else "on")
     elif cmd == "geom":
@@ -460,6 +463,9 @@ def main(a):
         for w in WIDGETS:
             for k in ("x", "y", "scale", "w", "h"):
                 c["widgets"][w].pop(k, None)
+        # the visualizer's edge goes with its place (a side edge with the default place across the bottom: sideways)
+        c["widgets"].get("visualizer", {}).pop("edge", None)
+        c["widgets"].get("visualizer", {}).pop("flip", None)
         for k in ("x", "y", "scale", "w", "h"):
             c["clock"].pop(k, None)
     else:
@@ -472,7 +478,7 @@ def main(a):
         lock_conf(c)
     if cmd == "dock" and a[2] == "blur" or cmd in ("dock-blur", "widgets-blur") or (cmd == "gamebar" and a[2] == "blur"):
         dock_blur(c)
-    elif cmd not in ("pos", "geom", "wset", "edit", "reset-widget", "widgets-theme", "widgets-adapt", "widgets-opacity", "widgets-fps", "dock-apps", "dock-pin", "dock-unpin", "gamebar", "icons"):
+    elif cmd not in ("pos", "geom", "wset", "edit", "reset-widget", "widgets-theme", "widgets-adapt", "xmas", "widgets-opacity", "widgets-fps", "dock-apps", "dock-pin", "dock-unpin", "gamebar", "icons"):
         ensure_shell()
     elif cmd == "edit" and c["editing"]:
         ensure_shell()

@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// What is new (V5.03): the first time Settings opens after an update, a Material 3 dialog lists what changed in the
+// What is new: the first time Settings opens after an update, a Material 3 dialog lists what changed in the
 // version you now have (the CHANGELOG, rice-update whatsnew). Update Center > What's new shows it again.
 Item {
     id: wn

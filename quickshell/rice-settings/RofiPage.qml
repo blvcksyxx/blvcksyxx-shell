@@ -55,7 +55,7 @@ Item {
             // ---------- live preview ----------
             Rectangle {
                 id: rprev
-                // V4.91: this drew the old (Rofi-like) layouts; the launcher is Material now, "Open it" shows it
+                // this drew the old (Rofi-like) layouts; the launcher is Material now, "Open it" shows it
                 visible: false
                 width: parent.width
                 height: 230
@@ -70,7 +70,7 @@ Item {
                 readonly property var th: (page.rs.themes && page.rs.themes[page.v("theme", "wallpaper")]) ? page.rs.themes[page.v("theme", "wallpaper")]
                                           : ({ bg: "#0d0d0d", alt: M3.surfaceHigh, sel: "#F6F5F4", fg: "#F6F5F4" })
                 readonly property real sc: width / 1920 * 1.35
-                // V4.91: the preview of the launcher's styles: Spotlight a list, Drawer a grid, Side sheet the split one
+                // the preview of the launcher's styles: Spotlight a list, Drawer a grid, Side sheet the split one
                 readonly property string lay: ({ spotlight: "list", side: "split" })[page.v("layout", "drawer")] || "grid"
                 readonly property string pos: page.v("position", "center")
                 readonly property real alpha: page.v("transparency", true) === true ? page.v("opacity", 0.82) : 1
@@ -172,7 +172,7 @@ Item {
                 }
             }
 
-            // V4.91: the launcher takes your theme's colors now (no Rofi theme, corners or font size of its own)
+            // the launcher takes your theme's colors now (no Rofi theme, corners or font size of its own)
             SectionTitle { visible: false; text: I18n.t("Theme") }
 
             Flow {

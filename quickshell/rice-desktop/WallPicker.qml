@@ -12,7 +12,7 @@ import QtQuick.Effects
 // previews of rice-walls, and only the big card loads the wallpaper itself (sharp). The cards are cut round by one
 // mask for all of them, not one graphics effect per card.
 // Settings > Wallpaper can turn this picker off, or the shell's wallpapers altogether (rice-walls picker|manage).
-// V6.55: two ways to look (the button beside shuffle): the carousel, or Coverflow (the cards turn in 3D around the
+// two ways to look (the button beside shuffle): the carousel, or Coverflow (the cards turn in 3D around the
 // one in the middle). A star on the big card (or Ctrl+S) keeps it in Favourites, a tab of its own. Both are kept
 // in ~/.config/rice/walls-view and walls-favs.json.
 PanelWindow {
@@ -51,7 +51,7 @@ PanelWindow {
     property bool loaded: false
     property string query: ""
     property string kind: "all"                       // all | pics | live | favs
-    // V6.55: the view, and your favourites (paths)
+    // the view, and your favourites (paths)
     property string view: "carousel"                  // carousel | coverflow
     readonly property bool flow: view === "coverflow"
     property var favs: []
@@ -165,7 +165,7 @@ PanelWindow {
     }
     function anchorW(a) { return a <= 0 ? heroW : (a <= 1 ? l1W : stripW) }
     function lerp(f, a, b) { return a + (b - a) * f }
-    // Coverflow (V6.55): every card as big, the side ones turned toward the middle and stacked close together
+    // Coverflow: every card as big, the side ones turned toward the middle and stacked close together
     readonly property real cfW: Math.min(width * 0.42, carH * 1.5)
     function cfx(d) { const ad = Math.abs(d), s = d < 0 ? -1 : 1; return s * (ad <= 1 ? ad * cfW * 0.66 : cfW * 0.66 + (ad - 1) * cfW * 0.17) }
     function cx(d) { if (flow) return cfx(d); const ad = Math.abs(d), a = Math.floor(ad), f = ad - a; return (d < 0 ? -1 : 1) * lerp(f, anchorC(a), anchorC(a + 1)) }
@@ -326,7 +326,7 @@ PanelWindow {
                     Blob { anchors.fill: parent; kind: Look.shape; color: pal.primary }
                     MIcon { anchors.centerIn: parent; size: 18; filled: true; name: "check"; glyph: ""; color: pal.inkPrimary }
                 }
-                // V6.55: a favourite: a star; on the big one you can click it
+                // a favourite: a star; on the big one you can click it
                 Rectangle {
                     id: starB
                     readonly property bool fav: card.w !== null && wp.isFav(card.w.path)
@@ -406,7 +406,7 @@ PanelWindow {
     Shadow { anchors.fill: bar; radius: Look.sq ? 0 : (bar.radius); on: Look.shadows && Look.shadowPanels; opacity: bar.opacity; size: Look.shadowSize; strength: Look.shadowStrength }
     Rectangle {
         id: bar
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         width: barRow.implicitWidth + 16; height: 60
         radius: Look.sq ? 0 : (30)
         anchors.horizontalCenter: parent.horizontalCenter

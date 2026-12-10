@@ -141,7 +141,7 @@ Item {
         }
     }
 
-    // V5.01: the page scrolls (Not on the bar sat below the window: only a bigger window showed it), and it stands
+    // the page scrolls (Not on the bar sat below the window: only a bigger window showed it), and it stands
     // still while a module is dragged
     Flickable {
         id: scroller

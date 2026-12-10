@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 
-// The workspaces of the blvcksyxx host (V6.80: its own file, so the island shows them the same way when you switch).
+// The workspaces of the blvcksyxx host (its own file, so the island shows them the same way when you switch).
 // Styles (Settings > Bar styles): dots, lines, squares, rings, bubbles, number pills, numbers, letters, Pac-Man;
 // Animation: bouncy, smooth or snappy. host: the Bar it belongs to (its settings, colors and workspaces).
 Item {
@@ -17,9 +17,9 @@ Item {
     readonly property string st: host.wsStyle
     readonly property bool pac: st === "pacman"
     readonly property bool dots: st === "dots"
-    // V6.60: lines, squares, rings, bubbles (numbers in circles) and number pills
+    // lines, squares, rings, bubbles (numbers in circles) and number pills
     readonly property bool gen: ["lines", "squares", "rings", "bubbles", "numpills"].indexOf(st) >= 0
-    // V6.80: one marker slides from the workspace you leave to the one you open (lines, squares, rings,
+    // one marker slides from the workspace you leave to the one you open (lines, squares, rings,
     // bubbles, letters and numbers), its front edge first and the back edge after it, so it stretches on the
     // way and settles. How it moves is Settings > Bar styles > Animation. Dots and number pills stretch the
     // active one instead (the row moves with it), on the same animation.
@@ -133,7 +133,7 @@ Item {
                     Behavior on color { ColorAnimation { duration: host.wsDur } }
                     Behavior on scale { NumberAnimation { duration: host.wsDur; easing.type: host.wsEase } }
                 }
-                // V6.60: the shapes of the new styles (the active one is the sliding marker; number pills
+                // the shapes of the new styles (the active one is the sliding marker; number pills
                 // stretch their own)
                 Rectangle {
                     id: gw
@@ -173,7 +173,7 @@ Item {
     }
 
     // ---------- Pac-Man ----------
-    // V6.80: he runs to the workspace you open (the further, the longer), chomping all the way and eating the
+    // he runs to the workspace you open (the further, the longer), chomping all the way and eating the
     // dots he runs over; he turns round to run back, and his mouth settles half open when he gets there.
     // A Shape, not a Canvas: it is drawn on the graphics card (the Canvas often did not repaint at all, so
     // he slid without moving his mouth, or did not show)

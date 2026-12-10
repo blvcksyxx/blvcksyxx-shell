@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// Settings > System > Account (V4.87): you (your picture in your shape, your name), your password and the
+// Settings > System > Account: you (your picture in your shape, your name), your password and the
 // accounts of this computer: make one, with your whole desktop copied to it if you like, make one an
 // administrator, remove one. Everything goes through rice-account; changes to accounts ask for an administrator
 // password, and passwords only go to it through stdin.

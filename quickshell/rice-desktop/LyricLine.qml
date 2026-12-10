@@ -1,6 +1,6 @@
 import QtQuick
 
-// V6.11: the line being sung, alone and big (Lyrics.cur). Its words rise in one after another, they fill with
+// the line being sung, alone and big (Lyrics.cur). Its words rise in one after another, they fill with
 // color as they are sung (word by word, worked out from when the next line starts), and the line floats up and
 // fades when the next one comes. A pause in the song shows three notes that bob. Long lines get smaller until
 // they fit on `maxRows` rows.

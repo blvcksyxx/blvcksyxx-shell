@@ -21,7 +21,7 @@ QtObject {
         }
         onPlayingChanged: { if (playing) heard = true; else warming = false }
     }
-    // V4.95: on some systems (PipeWire, Qt's FFmpeg sound) a sound played once or twice and then never again: it
+    // on some systems (PipeWire, Qt's FFmpeg sound) a sound played once or twice and then never again: it
     // still said "playing", so play() did nothing. Now a sound that still plays is stopped first, and a sound that
     // did not start within a moment means this way of playing is broken: from then on every sound plays through
     // pw-play (Sfx.qml), so none is ever silent

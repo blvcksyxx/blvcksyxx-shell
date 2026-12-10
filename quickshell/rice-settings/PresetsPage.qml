@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// Settings > Appearance > Presets (V5.04): a whole desktop in one click. The big picture shows the chosen preset
+// Settings > Appearance > Presets: a whole desktop in one click. The big picture shows the chosen preset
 // as your desktop, its launcher, its lock screen and its login screen; under it what it sets, and Use. All eight
 // below as small desktops. The first preset you use keeps how your desktop looked (My setup), to go back to.
 Item {

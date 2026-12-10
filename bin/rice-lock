@@ -44,7 +44,7 @@ DEFAULTS = {
     "date": True, "greeting": True, "avatar": True, "input": "pill", "power": True,
     "background": "screenshot", "blur": 3, "dim": 0.5,
     "media": True, "resources": False, "notifications": True, "weather": False,
-    # V5.03: unlock with a finger too (fprintd), next to the password
+    # unlock with a finger too (fprintd), next to the password
     "fingerprint": False,
 }
 INTS = {"lock_after": (0, 120), "screen_off_after": (0, 120), "suspend_after": (0, 240), "blur": (0, 4)}
@@ -481,7 +481,7 @@ FALLBACK = HOME + "/.cache/rice/lock-fallback"
 # the parts it shares with the desktop shell (copied from rice-desktop when they are newer)
 SHARED = ["Look", "Fonts", "DashFont", "MIcon", "T", "Blob", "ShapeImage", "WavyLine", "WavyArc",
           "RoundImage", "NPal", "Trigger", "Shadow", "Tr",
-          # V6.10 Vibe: the ring around the cover (LockBeat.qml)
+          # Vibe: the ring around the cover (LockBeat.qml)
           "CavaFeed", "CavaUser", "LiquidWave", "LiquidRing"]
 # the lock screen's own files; a broken update left some of them out, and the shell could not start
 LOCK_FILES = ["shell.qml", "LockView.qml", "LockCtx.qml", "LockCards.qml", "LockPlayer.qml"]

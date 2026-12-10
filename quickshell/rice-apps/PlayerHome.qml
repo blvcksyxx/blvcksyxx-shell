@@ -1,6 +1,6 @@
 import QtQuick
 
-// Music > Home (V4.87): a greeting with your music in numbers and the covers you play most cut to our shapes, then
+// Music > Home: a greeting with your music in numbers and the covers you play most cut to our shapes, then
 // Listen again (the albums you played last), On repeat (your most played songs), Recently added and your artists,
 // each one in a shape of its own.
 Item {

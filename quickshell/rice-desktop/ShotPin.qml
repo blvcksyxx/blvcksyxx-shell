@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 
-// V6.55: screenshots pinned on the screen (Snip: P, or Pin on the preview card), on top of your windows. Drag one
+// screenshots pinned on the screen (Snip: P, or Pin on the preview card), on top of your windows. Drag one
 // to move it, the wheel makes it bigger or smaller, a double click or its close button takes it away; pointing
 // at it shows Copy and a see-through slider. rice-hotcorner writes "TIME PATH" to ~/.cache/rice/shot-pin.
 Scope {

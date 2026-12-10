@@ -112,7 +112,7 @@
     "pinnedStartup": false,
     "media": true,
     "nowText": true,
-    "pinButton": true,
+    "pinButton": false,
     "appsButton": true,
     "tint": false,
     "appMenu": true,

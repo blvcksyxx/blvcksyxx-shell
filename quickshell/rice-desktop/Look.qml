@@ -13,10 +13,12 @@ Singleton {
     property bool flat: false
     // Light mode (Settings > Home): the visualizer stops and widgets pause while a window covers them
     property bool lite: false
+    // the Christmas look (desktop.json "xmas", set by the Christmas theme): lights on the bar and cards, festive icons
+    property bool xmas: false
     // windows cover the desktop (rice-busy): the widgets' decorative motion pauses (nobody sees it, and the
     // compositor does not have to redraw the desktop under the windows)
     property bool covered: false
-    // V4.98 Minimal mode (Settings > Look & Feel; rice-minimal): square corners everywhere and plain frames.
+    // Minimal mode (Settings > Look & Feel; rice-minimal): square corners everywhere and plain frames.
     // sq: every corner square. frame: "double" (a color frame with a dark line outside), "single", "thin" (one quiet line)
     property bool sq: false
     property string frame: "double"
@@ -36,7 +38,7 @@ Singleton {
     property bool shadowNotif: true
     property real shadowSize: 18
     property real shadowStrength: 0.45
-    readonly property bool shadows: shadowsAll && !flat && !sq      // V4.98: none in Minimal mode
+    readonly property bool shadows: shadowsAll && !flat && !sq      // none in Minimal mode
     // your shape (Settings > Appearance > Shapes; settings-app.json): icons, loaders and highlights take it
     property string shape: "verysunny"
     // progress lines and rings: wavy or flat, and how thick (Settings > Appearance > Components; settings-app.json)
@@ -48,7 +50,7 @@ Singleton {
     readonly property var emph: [0.2, 0, 0, 1, 1, 1]
     // the accent color of your theme (Waybar colors), used by the Google style and the visualizer
     property color accent: "#9ec9bd"
-    // V4.92: a new wallpaper's colors flow in over 0.7 s (not on the first read at start)
+    // a new wallpaper's colors flow in over 0.7 s (not on the first read at start)
     property bool accentReady: false
     Behavior on accent { enabled: look.accentReady; ColorAnimation { duration: 700; easing.type: Easing.InOutCubic } }
     // frames a second for the moving parts of the widgets (turning shapes, the visualizer): Settings > Desktop >

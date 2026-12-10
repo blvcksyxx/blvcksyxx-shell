@@ -46,13 +46,14 @@ Item {
     Shadow { anchors.fill: bg; radius: Look.sq ? 0 : (bg.radius); on: nc.popup && Look.shadows && Look.shadowNotif; size: Look.shadowSize * 0.75; strength: Look.shadowStrength * 0.9 }
     Rectangle {
         id: bg
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         anchors.fill: parent
         radius: Look.sq ? 0 : (nc.nf ? nc.nf.radius : 26)
         color: nc.popup ? nc.pal.surface : nc.pal.card
         border.width: nc.urgent ? 1.5 : (nc.popup ? 1 : 0)
         border.color: nc.urgent ? "#FFB4AB" : nc.pal.line
         clip: true
+        Garland { z: 20; x: 24; y: 0; width: parent.width - 48; spacing: 30; bulb: 5; sag: 3; visible: Look.xmas && nc.popup }
         // the time it has left, as a thin line along the bottom
         Rectangle {
             visible: nc.popup && !(nc.urgent && (!nc.nf || nc.nf.sticky))

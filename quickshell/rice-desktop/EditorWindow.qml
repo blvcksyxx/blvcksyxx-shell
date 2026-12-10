@@ -13,12 +13,12 @@ PanelWindow {
     property bool guideX: false
     property bool guideY: false
     readonly property var cat: root ? root.allWidgets : []
-    // V4.93: a widget of a family (Music, Weather, System, Date) shows the family's styles
+    // a widget of a family (Music, Weather, System, Date) shows the family's styles
     readonly property var selInfo: root && sel !== "" ? root.infoOf(sel) : null
     readonly property var selWin: sel !== "" && root && root.wins[sel] ? root.wins[sel] : null
     // a widget you are dragging (or resizing) that comes over the panel on the left: the panel slides away
     readonly property bool panelAway: !!selWin && selWin.dragging && selWin.px < leftRoom + 20 + 300 + 30
-    // a dock on the left edge stays in sight next to the panel (V4.89: the panel has the dock's tab now)
+    // a dock on the left edge stays in sight next to the panel (the panel has the dock's tab now)
     readonly property real leftRoom: root && root.dockRef && root.dockRef.on && root.dockRef.edge === "left" ? root.dockRef.thick + 24 : 0
 
     visible: root ? root.editing : false

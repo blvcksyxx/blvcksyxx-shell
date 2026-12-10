@@ -1,7 +1,7 @@
 import Quickshell
 import QtQuick
 
-// The blvcksyxx Launcher in Material 3 Expressive (V4.90, V4.91), in three styles (Settings > Launcher, the gear):
+// The blvcksyxx Launcher in Material 3 Expressive, in three styles (Settings > Launcher, the gear):
 //   Drawer     before you type: the apps you use most as big icons, filter chips (Favorites, Internet, Media ...)
 //              and all your apps A to Z in a grid; while you type: what it found, in groups
 //   Spotlight  only the search bar and a list under it that grows and shrinks with what it finds
@@ -59,7 +59,7 @@ Item {
 
     Rectangle {
         id: card
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         readonly property real fullH: 14 + 60 + 10 + m3.bodyShown + 46
         width: m3.cw
         // it unfolds from its search bar (a side sheet is full height and slides in instead)
@@ -152,7 +152,7 @@ Item {
                             AppIcon {
                                 anchors.horizontalCenter: parent.horizontalCenter; y: 8
                                 size: 56
-                                name: fq.modelData.entry ? (fq.modelData.entry.icon || "") : ""
+                                name: fq.modelData.icon || ""
                                 keys: [fq.modelData.id, fq.modelData.name]
                                 look: ln.iLook; shape: ln.iShape !== "" ? ln.iShape : "cookie"
                                 colors: m3.pal
@@ -247,7 +247,7 @@ Item {
                     AppIcon {
                         anchors.horizontalCenter: parent.horizontalCenter; y: 12
                         size: 48
-                        name: cell.modelData.entry ? (cell.modelData.entry.icon || "") : ""
+                        name: cell.modelData.icon || ""
                         keys: [cell.modelData.id, cell.modelData.name]
                         look: ln.iLook; shape: ln.iShape
                         colors: m3.pal
@@ -321,7 +321,7 @@ Item {
                 // the icon: the app's own, a folder or file, a globe, an = for a sum
                 Item {
                     id: lead2
-                    // V5.05: one column for every row (the chosen one no longer steps 4 px to the right)
+                    // one column for every row (the chosen one no longer steps 4 px to the right)
                     x: 12; y: row.head + (parent.height - row.head - height) / 2
                     width: 52; height: row.sum ? 52 : 40
                     // an emoji: itself, large, on a tonal circle
@@ -335,7 +335,7 @@ Item {
                         visible: !row.sum && !row.emo && ln.icons
                         anchors.centerIn: parent
                         size: 40
-                        name: row.modelData.kind === "app" ? (row.modelData.entry ? (row.modelData.entry.icon || "") : "")
+                        name: row.modelData.kind === "app" ? (row.modelData.icon || "")
                               : (row.modelData.kind === "web" ? "web-browser" : (row.modelData.dir ? "folder" : ln.fileIcon(row.modelData)))
                         keys: row.modelData.kind === "app" ? [row.modelData.id, row.modelData.name] : []
                         look: row.modelData.kind === "app" ? ln.iLook : "original"
@@ -432,7 +432,7 @@ Item {
             if (y < base) ln.glide(gridV, gridA, y)
             else if (y + cellH > base + gridV.height) ln.glide(gridV, gridA, y + cellH - gridV.height)
         } else {
-            // V4.92: the list glides to the chosen row too (it jumped)
+            // the list glides to the chosen row too (it jumped)
             const it = listV.itemAtIndex(ln.cur)
             if (!it) { listV.positionViewAtIndex(ln.cur, ListView.Contain); return }
             const base = listA.running ? listA.to : listV.contentY

@@ -91,7 +91,7 @@ PanelWindow {
     Shadow { anchors.fill: card; radius: Look.sq ? 0 : (card.radius); opacity: card.opacity; on: Look.shadows }
     Rectangle {
         id: card
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         readonly property int cols: cs.width >= 1500 ? 3 : (cs.width >= 1000 ? 2 : 1)
         readonly property real colW: 420
         width: Math.min(cs.width - 48, cols * colW + (cols - 1) * 16 + 48)

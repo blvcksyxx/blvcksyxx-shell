@@ -13,20 +13,20 @@ it also ran the hot corner panel, which was since removed; the name stays so key
                                             microphone); without the shell: slurp. While recording: it stops
   rice-hotcorner record geo "X,Y WxH"       record this part of the screen (what the record menu hands back)
   rice-hotcorner rec-info                   recorder status + recent recordings (with thumbnails) as JSON
-  rice-hotcorner gif FILE                   V5.07: a GIF of a recording (next to it, 15 frames a second, at most
+  rice-hotcorner gif FILE                   a GIF of a recording (next to it, 15 frames a second, at most
                                             960 wide); the notification after a recording offers it too
   rice-hotcorner shot full|region|window     region and window: the screen is frozen and the shell's screenshot
                                             tool opens (Snip.qml); without the shell: slurp
   rice-hotcorner shot-done FILE save|copy|edit|ocr|translate|search|color|pin|qr
                                             what the shell's tool hands back: keeps, copies or edits the crop, reads
                                             the text in it (tesseract), translates that text, looks the picture up
-                                            on the web, or copies the color of the pixel. V6.55: pin keeps it on top
+                                            on the web, or copies the color of the pixel. Pin keeps it on top
                                             of everything (ShotPin.qml), qr reads a QR code in it (zbarimg), and a
                                             saved one shows a preview card in the corner (ShotCard.qml); edit opens
                                             the shell's own editor (ShotEditor.qml)
   rice-hotcorner shot-card FILE | shot-edit FILE | shot-pin FILE   the same, for a picture already saved
   rice-hotcorner rec-card FILE | rec-strip FILE | rec-trim FILE START END | gif FILE [START END]
-                               V6.60: the card after a recording, its frames, a trimmed copy, a GIF (of a part)
+                               the card after a recording, its frames, a trimmed copy, a GIF (of a part)
   rice-hotcorner show PATH | folder recordings|screenshots
 """
 import fcntl
@@ -494,7 +494,7 @@ def record(mode, geo=None):
                 if os.path.exists(p):
                     os.remove(p)
             if f and os.path.isfile(f) and shell_up():
-                # V6.60: the shell's card (RecCard.qml): play, trim, a GIF, copy, the folder, delete
+                # the shell's card (RecCard.qml): play, trim, a GIF, copy, the folder, delete
                 tell_shell("rec-card", f)
             elif f and os.path.isfile(f) and shutil.which("ffmpeg") and shutil.which("notify-send"):
                 # the notification has a "Make a GIF" button: a small helper waits for it
@@ -851,7 +851,7 @@ def shot_done(src, what):
     f = unique(time.strftime(SHOT_DIR + "/Screenshot_%Y-%m-%d_%H-%M-%S.png"))
     shutil.move(src, f)
     if what == "edit":
-        # V6.55: the shell's own editor; satty or swappy only when the shell is not running
+        # the shell's own editor; satty or swappy only when the shell is not running
         if shell_up():
             tell_shell("shot-edit", f)
             return
@@ -863,7 +863,7 @@ def shot_done(src, what):
         with open(f, "rb") as fh:
             subprocess.run(["wl-copy", "--type", "image/png"], stdin=fh, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     notify("Screenshot saved", os.path.basename(f) + (" (copied)" if c["clipboard"] else ""), f)
-    # V6.55: a preview card in the corner: edit, copy, pin, the folder, delete
+    # a preview card in the corner: edit, copy, pin, the folder, delete
     tell_shell("shot-card", f)
 
 
@@ -934,7 +934,7 @@ def span(a, b):
 
 
 def rec_strip(f):
-    """V6.60, the card's trimmer: the length, a picture and 10 frames along the recording (JSON)"""
+    """the card's trimmer: the length, a picture and 10 frames along the recording (JSON)"""
     f = video_ok(f)
     if not f:
         sys.exit("rec-strip: not a recording")
@@ -958,7 +958,7 @@ def rec_strip(f):
 
 
 def rec_trim(f, a, b):
-    """V6.60: keep START .. END of a recording, as a new file next to it (the card shows it then)"""
+    """keep START .. END of a recording, as a new file next to it (the card shows it then)"""
     f, sp = video_ok(f), span(a, b)
     if not f or not sp:
         sys.exit("rec-trim FILE START END")
@@ -1107,8 +1107,10 @@ def main(argv):
             bg([HOME + "/.local/bin/rice-colors", "mode", arg])
     elif cmd == "wall":
         if arg and os.path.isfile(arg):
-            # wallpaper + colors (rice-walls: pictures and live wallpapers)
-            bg([HOME + "/.local/bin/rice-walls", "set", arg])
+            # wallpaper + colors (rice-walls: pictures and live wallpapers); some versions of hyprquickpaper's script
+            # restart Quickshell, so the desktop widgets are started again afterwards if they went away
+            bg(["bash", "-c", '"$1" set "$2"; sleep 1; "$HOME/.local/bin/rice-running" rice-desktop || setsid -f qs -n -p "$3" >/dev/null 2>&1',
+                "_", HOME + "/.local/bin/rice-walls", arg, HOME + "/.config/quickshell/rice-desktop"])
     elif cmd == "walls":
         print(json.dumps(walls(60)[0]))
     elif cmd == "show":

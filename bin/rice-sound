@@ -18,8 +18,8 @@ How the volume you set turns into loudness (Settings > Sound & language > Sound 
 The slider value d (0 .. 1) gives the loudness  max^3 * d^p,  p = 3 for natural, 1.8 for gentle. PipeWire's own
 volume (wpctl, Quickshell) is the cube root of the loudness, so  v = max * d^(p/3).
 
-(V5.01: V4.84 put the volume curve in this file in place of the notification sounds, so no notification made a
-sound and the preview in Settings was silent; both live here now)
+The volume curve lives in this file in place of the notification sounds, so no notification makes a
+sound and the preview in Settings stays silent; both live here now.
 """
 import json
 import os
@@ -64,7 +64,7 @@ def play(name, vol):
     p = path(name)
     if not p or vol <= 0:
         return
-    # V5.02: the slider follows your ears (a curve, not a straight line): 45 % is a soft ding, 100 % the full sound
+    # the slider follows your ears (a curve, not a straight line): 45 % is a soft ding, 100 % the full sound
     v = (vol / 100.0) ** 1.7
     if shutil.which("pw-play"):
         cmd = ["pw-play", "--media-role", "Notification", "--volume", "%.2f" % v, p]

@@ -37,13 +37,25 @@ Usage: ./install.sh [options]
       --aur          Arch: get yay and every AUR package (without it: only when the shell needs one)
       --no-aur       Arch: never build yay; AUR packages are skipped (the cursor and fonts come from GitHub)
       --input-group  join the input group (Infinite Desktop: the push at the edge, and before Hyprland 0.56 its
-                     whole mouse). That lets every program you run read every keyboard on this computer; off
-                     unless you ask for it
-      --no-input-group  keep it off (the default; same thing)
+                     whole mouse). It lets every program you run read every keyboard: off unless you ask for it
+      --no-input-group  keep it off (the default; remembered: updates leave it alone too)
       --restore      put back the files from the newest backup
+      --reinstall    install everything again, over your own edits too (they are backed up first)
+      --uninstall    take blvcksyxx shell off this computer (same as: rice-uninstall; --help shows its options)
+      --skip=a,b     leave out extras: waybar kitty fish nautilus fastfetch btop cava toys calendar pavucontrol mpvpaper
+      --minimal      leave out all of those extras
+      --all-extras   put the extras you left out before back in
   -h, --help         this help
 U
 }
+# --uninstall hands everything to rice-uninstall (it works from ~/.local/bin too, without this folder)
+for a in "$@"; do
+  if [ "$a" = --uninstall ]; then
+    un=(); for b in "$@"; do [ "$b" = --uninstall ] || un+=("$b"); done
+    exec bash "$ROOT/bin/rice-uninstall" --repo="$ROOT" ${un[@]+"${un[@]}"}
+  fi
+done
+REINSTALL=0; SKIP_ARG=""; SKIP_SET=0
 for a in "$@"; do
   case "$a" in
     -y|--yes) ASSUME_YES=1 ;;
@@ -59,8 +71,12 @@ for a in "$@"; do
     --no-aur) AUR_ARG=no ;;
     --helper=yay|--helper=paru) HELPER_ARG="${a#--helper=}" ;;
     --doctor) DOCTOR=1 ;;
-    --no-input-group) NO_INPUT=1 ;;
-    --input-group) NO_INPUT=0 ;;
+    --no-input-group) NO_INPUT=1; mkdir -p "$HOME/.config/rice" 2>/dev/null && : >"$HOME/.config/rice/no-input-group" ;;
+    --input-group) NO_INPUT=0; rm -f "$HOME/.config/rice/no-input-group" ;;
+    --reinstall) REINSTALL=1; export RICE_OVERWRITE=1 ;;
+    --skip=*) SKIP_ARG="$SKIP_ARG ${a#--skip=}"; SKIP_SET=1 ;;
+    --minimal) SKIP_ARG="$SKIP_ARG all"; SKIP_SET=1 ;;
+    --all-extras) SKIP_ARG=""; SKIP_SET=2 ;;
     -h|--help) usage; exit 0 ;;
     *) fail "Unknown option: $a"; usage; exit 2 ;;
   esac
@@ -105,8 +121,8 @@ LOG="$(mktemp "${TMPDIR:-/tmp}/blvcksyxx-shell-install-XXXXXX.log")"
 IN_HYPR=0; [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1 && IN_HYPR=1
 IN_NIRI=0; [ -n "${NIRI_SOCKET:-}" ] && command -v niri >/dev/null 2>&1 && IN_NIRI=1
 BIN="$HOME/.local/bin"
-SUDO_PID=""
-cleanup() { [ -n "$SUDO_PID" ] && kill "$SUDO_PID" 2>/dev/null; rm -f "${PKG_SPLIT:-}"; show_cursor; }
+SUDO_PID=""; LOCK_PID=""
+cleanup() { [ -n "$SUDO_PID" ] && kill "$SUDO_PID" 2>/dev/null; [ -n "$LOCK_PID" ] && kill "$LOCK_PID" 2>/dev/null; rm -f "${PKG_SPLIT:-}" "${PRE_LIST:-}"; show_cursor; }
 trap cleanup EXIT
 # one installer at a time: two of them write the same staging files, checksums and backups.
 # A GUI update holds rice-update's lock and passes RICE_UPDATE_LOCK=1, so its child is not stopped by this one.
@@ -114,6 +130,12 @@ if [ "$DRY_RUN" != 1 ] && [ "${RICE_UPDATE_LOCK:-0}" != 1 ]; then
   mkdir -p "$HOME/.cache/rice"
   exec 9>"$HOME/.cache/rice/update.lock"
   flock -n 9 || { fail "Another update is already running. Wait for it to finish."; exit 1; }
+  # V3.1.0: the desktop shell this installer starts at the end used to inherit fd 9 and keep the lock after the
+  # installer was gone, so the next update thought one was still running. A small holder keeps the lock instead,
+  # and the installer's children no longer inherit it.
+  bash -c 'while kill -0 "$1" 2>/dev/null; do sleep 5; done' _ "$$" 9>&9 &
+  LOCK_PID=$!
+  exec 9>&-
 fi
 
 # ------------------------------------------------------------------ helpers
@@ -167,16 +189,29 @@ keep_edit() { # keep_edit SRC DST: your file stays, the new one goes next to it
   mkdir -p "$(dirname "$KEPTF")"; printf '%s\n' "${2#"$HOME"/}" >>"$KEPTF"
 }
 
+# the files you had before this run. Only those go into its backup: a file this run wrote a moment before
+# (the Hyprland config, cursor.json) was saved too, so the first backup held the shell's own files as "yours"
+PRE_LIST="$(mktemp "${TMPDIR:-/tmp}/blvcksyxx-shell-pre-XXXXXX")"
+if [ "$DRY_RUN" != 1 ]; then
+  for d in "$HOME/.config" "$HOME/.icons" "$HOME/.local/bin" "$HOME/.local/share/rice" "$HOME/.local/share/applications"; do
+    [ -d "$d" ] && find "$d" -path "$HOME/.config/blvcksyxx-shell-backup-*" -prune -o -path "$HOME/.config/${OLDPFX}s-shell-backup-*" -prune -o \( -type f -o -type l \) -print 2>/dev/null
+  done >"$PRE_LIST"
+fi
+export RICE_PRE="$PRE_LIST"
+was_there() { grep -Fxq -- "$1" "$PRE_LIST" 2>/dev/null; }
+
 # put SRC DST: copy one file, fill in @HOME@/@USER@, back up what it replaces
 put() {
   local src="$1" dst="$2" rel
   [ "$DRY_RUN" = 1 ] && return 0
-  if [ -e "$dst" ] || [ -L "$dst" ]; then
+  if { [ -e "$dst" ] || [ -L "$dst" ]; } && was_there "$dst"; then
     rel="${dst#"$HOME"/}"
-    mkdir -p "$BK/$(dirname "$rel")"
-    cp -aL "$dst" "$BK/$rel" 2>/dev/null || warn "could not back up ~/$rel (it is replaced anyway)"
-    [ -L "$dst" ] && rm -f "$dst"
+    if [ ! -e "$BK/$rel" ]; then
+      mkdir -p "$BK/$(dirname "$rel")"
+      cp -aL "$dst" "$BK/$rel" 2>/dev/null || warn "could not back up ~/$rel (it is replaced anyway)"
+    fi
   fi
+  [ -L "$dst" ] && rm -f "$dst"
   mkdir -p "$(dirname "$dst")"
   if grep -qI . "$src" 2>/dev/null; then
     sed -e "s|@HOME@|$HOME|g" -e "s|@USER@|$USER|g" "$src" >"$dst"
@@ -186,7 +221,7 @@ put() {
   [ -x "$src" ] && chmod +x "$dst"
   return 0
 }
-# V6.80: a file the installer changes in place (not replaced with a new one: the GTK settings, btop's config, lines
+# a file the installer changes in place (not replaced with a new one: the GTK settings, btop's config, lines
 # added to hyprland.lua, the fixes of fixup.py) gets a copy in this run's backup first, like every replaced file.
 # Before, only replaced files were saved, so "every file it changes is backed up" was not true for these
 bk_one() { # bk_one FILE
@@ -194,6 +229,7 @@ bk_one() { # bk_one FILE
   [ "$DRY_RUN" = 1 ] && return 0
   [ -f "$f" ] || return 0
   case "$f" in "$HOME"/*) ;; *) return 0 ;; esac
+  was_there "$f" || return 0
   rel="${f#"$HOME"/}"
   [ -e "$BK/$rel" ] && return 0
   mkdir -p "$BK/$(dirname "$rel")"
@@ -222,8 +258,10 @@ copy_tree() { # copy_tree SRC_DIR DST_DIR
     if cmp -s "$d.rice-new" "$d"; then rm -f "$d.rice-new" "$d.rice-update"; rec_sum "$d"; continue; fi
     if user_edited "$f" "$d"; then rm -f "$d.rice-new"; keep_edit "$f" "$d"; continue; fi
     rel2="${d#"$HOME"/}"
-    mkdir -p "$BK/$(dirname "$rel2")"
-    cp -aL "$d" "$BK/$rel2" 2>/dev/null || warn "could not back up ~/$rel2 (it is replaced anyway)"
+    if was_there "$d" && [ ! -e "$BK/$rel2" ]; then
+      mkdir -p "$BK/$(dirname "$rel2")"
+      cp -aL "$d" "$BK/$rel2" 2>/dev/null || warn "could not back up ~/$rel2 (it is replaced anyway)"
+    fi
     [ -L "$d" ] && rm -f "$d"
     staged+=("$d")
   done
@@ -236,7 +274,8 @@ copy_tree() { # copy_tree SRC_DIR DST_DIR
       if cmp -s "$d.rice-new" "$d"; then rm -f "$d.rice-new"; rec_sum "$d"
       elif user_edited "$src/shell.qml" "$d"; then rm -f "$d.rice-new"; keep_edit "$src/shell.qml" "$d"
       else
-        rel2="${d#"$HOME"/}"; mkdir -p "$BK/$(dirname "$rel2")"; cp -aL "$d" "$BK/$rel2" 2>/dev/null || warn "could not back up ~/$rel2 (it is replaced anyway)"
+        rel2="${d#"$HOME"/}"
+        if was_there "$d" && [ ! -e "$BK/$rel2" ]; then mkdir -p "$BK/$(dirname "$rel2")"; cp -aL "$d" "$BK/$rel2" 2>/dev/null || warn "could not back up ~/$rel2 (it is replaced anyway)"; fi
         [ -L "$d" ] && rm -f "$d"
         mv -f "$d.rice-new" "$d"; rec_sum "$d"
       fi
@@ -286,7 +325,7 @@ verify_update() {
 }
 # start something in the background, detached from the installer
 detach() { setsid -f "$@" >/dev/null 2>&1 </dev/null || true; }
-# V5.06: the reboot at the end, one way after another: systemd (and with sudo when something blocks it, a program
+# the reboot at the end, one way after another: systemd (and with sudo when something blocks it, a program
 # holding a "do not reboot" lock or a second user logged in), elogind, then plain sudo. The terminal is there, so
 # sudo may ask for the password
 reboot_now() {
@@ -384,7 +423,7 @@ fedora_pick() {
 }
 
 # matugen from its GitHub releases (Fedora 43 and older have no package): ~/.local/bin/matugen
-# Pinned release + SHA-256: a changed upstream "latest" cannot replace this binary silently.
+# Pinned release + SHA-256: a changed "latest" cannot replace this binary silently.
 MATUGEN_VERSION="v4.2.0"
 MATUGEN_SHA_X86_64="a2e3b50e49ed6439999ba3c252ed04fabd98ee4e9d12e5e5dff2e66370569751"
 matugen_download() {
@@ -585,7 +624,7 @@ step_packages() {
       note "${#REPO_PKGS[@]} from the official repositories, ${#AUR_PKGS[@]} from the AUR"
       if ! live "Installing ${#REPO_PKGS[@]} packages: desktop, shell, tools and fonts" \
            sudo pacman -S --needed --noconfirm "${REPO_PKGS[@]}"; then
-        # one package (a conflict, a typo upstream) must not stop all the others
+        # one package (a conflict, a typo) must not stop all the others
         warn "Installing them together failed, trying one by one"
         local p failed=()
         for p in "${REPO_PKGS[@]}"; do
@@ -650,7 +689,7 @@ step_packages() {
       fi
       task "COPR support for dnf" sudo dnf install -y 'dnf-command(copr)'
       local c
-      for c in "${FEDORA_COPRS[@]}"; do task "Enabling COPR $c" sudo dnf copr enable -y "$c"; done
+      for c in "${FEDORA_COPRS[@]}"; do task "Enabling COPR $c" fedora_copr "$c"; done
       task "Checking which packages your Fedora has" fedora_check
       local have=() absent=() p n
       for p in "${FEDORA_PKGS[@]}"; do
@@ -680,7 +719,7 @@ step_packages() {
       rpm -q bluez >/dev/null 2>&1 && task "Turning on the Bluetooth service" sudo systemctl enable --now bluetooth.service
       ;;
     gentoo)
-      # V6.70: Portage, in its own file (it also runs alone: bash install/gentoo.sh)
+      # Portage, in its own file (it also runs alone: bash install/gentoo.sh)
       # shellcheck source=install/gentoo.sh
       GENTOO_SOURCED=1 . "$ROOT/install/gentoo.sh"
       gentoo_packages
@@ -759,7 +798,7 @@ put_wallpapers() {
     [ -f "$f" ] || continue
     [ -e "$dir/$(basename "$f")" ] || { cp "$f" "$dir/"; n=$((n + 1)); }
   done
-  # first start (or the wallpaper you had is gone): what is on screen, else one of ours at random (V5.06)
+  # first start (or the wallpaper you had is gone): what is on screen, else one of ours at random
   local cur="$HOME/.cache/rice/wallpaper-current"
   mkdir -p "$HOME/.cache/rice"
   [ -f "$cur" ] || [ ! -f "$HOME/.cache/hyprquickpaper-current" ] || cp "$HOME/.cache/hyprquickpaper-current" "$cur"
@@ -835,17 +874,18 @@ step_configs() {
   # the keyboard layout you use now is kept (an update used to put it back to US)
   has_hypr && task "Keeping your keyboard layout" python3 "$ROOT/bin/hypr-set" kbd-remember
   for d in $(config_dirs); do
+    if skip_conf "$d"; then note "$(pretty_dir "$d"): left out"; continue; fi
     task "$(pretty_dir "$d")  ->  ~/.config/$d" copy_tree "$ROOT/config/$d" "$HOME/.config/$d"
   done
   # your Settings for Hyprland (layout, gaps, keys ...) are written again over the file the update brought
   has_hypr && task "Your Hyprland settings" python3 "$ROOT/bin/hypr-set" regen
   has_hypr && make_user_lua
   has_hypr && task "Your window rules" t "$ROOT/bin/rice-rules" apply
-  task "btop: transparent theme" set_btop
+  skip_conf btop || task "btop: transparent theme" set_btop
   task "Hyprland add-ons (keybinds, gaming mode)" copy_lua
   [ -d "$ROOT/wallpapers" ] && task "Wallpapers  ->  ~/Pictures/Wallpapers" put_wallpapers
-  task "Fish: no welcome message" quiet_fish
-  if [ -d "$ROOT/config/fish" ] && command -v fish >/dev/null 2>&1 && [ "$(basename "${SHELL:-}")" != fish ]; then
+  skip_conf fish || task "Fish: no welcome message" quiet_fish
+  if [ -d "$ROOT/config/fish" ] && ! skip_conf fish && command -v fish >/dev/null 2>&1 && [ "$(basename "${SHELL:-}")" != fish ]; then
     if [ "$ASSUME_YES" != 1 ] && confirm "Make fish your default shell? (the configs are made for it)"; then
       # chsh asks for your password, so it runs in the open (not behind a spinner)
       if [ "$DRY_RUN" = 1 ] || chsh -s "$(command -v fish)"; then ok "Default shell is now fish (from your next login)"
@@ -879,6 +919,7 @@ apply_settings() { # apply_settings RES: puts the saved settings in place, write
   while IFS= read -r -d '' f; do
     rel="${f#"$ROOT/settings/"}"; dst="$(settings_dst "$f")"
     [ -n "$dst" ] || continue
+    skip_conf "${rel%%/*}" && continue      # Waybar left out: its saved look too
     key="$SET_STATE/${rel//\//_}"
     new="$(settings_sum "$f")"
     last="$(cat "$key" 2>/dev/null || true)"
@@ -947,7 +988,7 @@ step_apps() {
     rm -f "$HOME/.config/quickshell/rice-desktop/$old.qml"
   done
   rm -f "$HOME/.config/quickshell/rice-settings/DashboardPage.qml" "$HOME/.config/quickshell/rice-settings/DashMini.qml"
-  # V4.85: our own apps in the app menu (Files, Photos, Music, Videos), their icons in the wallpaper's colors
+  # our own apps in the app menu (Files, Photos, Music, Videos), their icons in the wallpaper's colors
   [ "$DRY_RUN" = 1 ] || { [ -x "$BIN/rice-app" ] && task "Files, Photos, Music and Videos in the app menu" "$BIN/rice-app" install
     # our Files is the file manager (picked, or nothing picked yet): the old one leaves the app menu
     case "$(cat "$HOME/.config/rice/files" 2>/dev/null)" in ""|"$OLDPFX"|blvcksyxx) "$BIN/rice-app" hide-old on >/dev/null 2>&1 ;; esac; }
@@ -1004,12 +1045,24 @@ LUA
 # Infinite Desktop: the push at the edge reads the mouse and the keyboard directly (rice-canvasd), which needs the
 # input group (before Hyprland 0.56 its whole mouse does). NixOS keeps groups in its configuration: it gets the line
 # to add instead.
+# Fedora: a COPR that has no build for this (new) release yet: the one or two releases before it
+fedora_copr() {
+  local c="$1" n arch k
+  sudo dnf copr enable -y "$c" && return 0
+  n="$(rpm -E %fedora 2>/dev/null)"; arch="$(uname -m)"
+  case "$n" in ''|*[!0-9]*) return 1 ;; esac
+  for k in 1 2; do
+    sudo dnf copr enable -y "$c" "fedora-$((n - k))-$arch" && { echo "COPR $c: using the build for Fedora $((n - k))"; return 0; }
+  done
+  return 1
+}
 ensure_input_group() {
   [ "$DRY_RUN" = 1 ] && return 0
   if id -nG "$USER" 2>/dev/null | tr ' ' '\n' | grep -qx input; then echo "input group: yes"; return 0; fi
+  [ -f "$HOME/.config/rice/no-input-group" ] && NO_INPUT=1
   if [ "${NO_INPUT:-1}" = 1 ]; then
     echo "input group: not joined (off by default: it lets any program you run read every keyboard)"
-    echo "  Infinite Desktop's push at the edge needs it (its mouse on 0.55): ./install.sh --input-group, or Settings > Desktop > Infinite Desktop > Allow"
+    echo "  Infinite Desktop's push at the edge needs it: ./install.sh --input-group, or Settings > Desktop > Infinite Desktop > Allow"
     return 0
   fi
   if [ "$FAMILY" = nixos ]; then
@@ -1097,7 +1150,7 @@ prune_backups() {
 # parts that are gone (the old hot corner panel, SoftShadow): take their files out
 remove_old_parts() {
   [ "$DRY_RUN" = 1 ] && return 0
-  # V4.92: the toolbox (SUPER + X) is gone: its program, its panels, its Settings page and its settings (the chat's
+  # the toolbox (SUPER + X) is gone: its program, its panels, its Settings page and its settings (the chat's
   # address and key in ai.json too). The launcher's file search and currency rates moved to rice-find
   rm -f "$HOME/.local/bin/rice-tools" "$HOME/.config/rice/tools.json" "$HOME/.config/rice/ai.json" "$HOME/.cache/rice/tools-open" \
     "$HOME/.config/quickshell/rice-settings/ToolboxPage.qml"
@@ -1146,6 +1199,9 @@ step_finish() {
   rm -f "$fx"
   [ "${WANT[4]:-0}" = 1 ] && have_settings && step_settings
   if [ "$MODE" = update ]; then
+    # your Hyprland settings written again by this version (touchpad tap-to-click was written with a name
+    # Hyprland's Lua does not know: the setting did nothing and every reload showed an error)
+    has_hypr && task "Your Hyprland settings" python3 "$BIN/hypr-set" regen
     # an update re-applies your settings quietly: one line instead of ten
     task "Refreshing your settings (bar, dock, blur, notifications, lock screen)" refresh_look
   else
@@ -1184,6 +1240,12 @@ step_finish() {
   # the login screen (SDDM): it follows your wallpaper; a fresh install asks whether to use it
   if [ -x "$BIN/rice-sddm" ] && [ "$DRY_RUN" != 1 ]; then
     if [ -w /usr/share/sddm/themes/blvcksyxx-shell/user ]; then
+      # From #44: an update with a newer login screen puts it in. It lives in /usr/share, so
+      # this needs the password: only in a terminal (an update from Settings leaves it to Settings' own card)
+      if [ -t 0 ] && "$BIN/rice-sddm" state 2>/dev/null | grep -q '"outdated": true'; then
+        info "The login screen has a new version: putting it in (it asks for your password)"
+        "$BIN/rice-sddm" install >/dev/null || warn "The new login screen was not put in (Settings > Desktop > Idle & Lockscreen can do it)"
+      fi
       task "Login screen (SDDM): your wallpaper and colors" t "$BIN/rice-sddm" sync
     elif [ "$MODE" != update ] && [ "$ASSUME_YES" != 1 ] && command -v sddm >/dev/null 2>&1 && [ ! -e /etc/NIXOS ] \
          && confirm "Use the shell's login screen for SDDM? (it asks for your password)"; then
@@ -1360,12 +1422,15 @@ if [ -n "$HAVE_VERSION" ]; then
   if ver_newer "$RICE_VERSION" "$HAVE_VERSION"; then UPD_HINT="V$HAVE_VERSION  ->  V$RICE_VERSION, keeps your configs"
   else UPD_HINT="you have V$HAVE_VERSION, gets the newest from GitHub"; fi
 else UPD_HINT="get the newest version, keeps your configs"; fi
+if [ "$REINSTALL" = 1 ]; then MENU_CHOICE=0; info "Reinstall: every file is written again, your own edits too (they go to the backup)"
+else
 menu_select "What would you like to do?" \
   "Install everything|recommended" \
   "Update|$UPD_HINT" \
   "Choose what to install|" \
   "Restore my previous files|from the last backup" \
   "Quit|"
+fi
 case "$MENU_CHOICE" in 1) exec "$ROOT/install.sh" --update "$@" ;; 3) do_restore ;; 4) exit 0 ;; esac
 WANT=(1 1 1 1 1)
 [ "$SKIP_PKGS" = 1 ] && WANT[0]=0
@@ -1375,14 +1440,48 @@ fi
 # Hyprland by default (what runs now, or what was set up before, is kept); --wm=niri or --wm=both for others
 WM="${WM_ARG:-$(wm_guess)}"
 wm_packages
+# the extras you left out: --skip= / --minimal now, or what you chose before (~/.config/rice/skip)
+SKIP_FILE="$HOME/.config/rice/skip"
+case "$SKIP_SET" in
+  0) SKIP_NOW="$(tr '\n' ' ' <"$SKIP_FILE" 2>/dev/null)" ;;
+  2) SKIP_NOW="" ;;
+  *) SKIP_NOW=""
+     for x in ${SKIP_ARG//,/ }; do
+       if [ "$x" = all ]; then for e in "${EXTRAS[@]}"; do SKIP_NOW="$SKIP_NOW $(extra_field "$e" 0)"; done; continue; fi
+       ok_x=0; for e in "${EXTRAS[@]}"; do [ "$(extra_field "$e" 0)" = "$x" ] && ok_x=1; done
+       if [ "$ok_x" = 1 ]; then SKIP_NOW="$SKIP_NOW $x"; else warn "--skip: no extra called $x (see --help)"; fi
+     done ;;
+esac
 if [ "$MENU_CHOICE" = 2 ]; then
   menu_multi "Choose what to install" \
-    "Packages|$(wm_name), Quickshell, Waybar, tools|${WANT[0]}" \
+    "Packages|$(wm_name), Quickshell and tools|${WANT[0]}" \
     "Fonts|Inter, Rubik, Nerd Font icons and clock fonts|1" \
     "Config files|Hyprland, bar, notifications, launcher|1" \
     "Apps and scripts|Settings app, widgets, dock|1" \
     "Your settings|bar, widgets, lock screen (settings/)|1"
   WANT=("${MENU_SEL[@]}")
+  # the extras, one by one (what you leave out stays out on updates too)
+  if [ "${WANT[0]}" = 1 ] || [ "${WANT[2]}" = 1 ]; then
+    ex_items=()
+    for e in "${EXTRAS[@]}"; do
+      en="$(extra_field "$e" 0)"; on=1
+      for x in $SKIP_NOW; do [ "$x" = "$en" ] && on=0; done
+      ex_items+=("$(extra_field "$e" 1)|$(extra_field "$e" 2)|$on")
+    done
+    menu_multi "Extras (the shell runs without them; space turns one off)" "${ex_items[@]}"
+    SKIP_NOW=""; i=0
+    for e in "${EXTRAS[@]}"; do [ "${MENU_SEL[i]}" = 1 ] || SKIP_NOW="$SKIP_NOW $(extra_field "$e" 0)"; i=$((i + 1)); done
+    SKIP_SET=1
+  fi
+fi
+# shellcheck disable=SC2086
+drop_extras $SKIP_NOW
+read -r -a skip_list <<<"$SKIP_NOW"
+SKIP_NOW="${skip_list[*]}"
+[ -n "$SKIP_NOW" ] && info "Left out: $SKIP_NOW  (bring them back: ./install.sh --all-extras)"
+if [ "$SKIP_SET" != 0 ] && [ "$DRY_RUN" != 1 ]; then
+  mkdir -p "$HOME/.config/rice"
+  if [ -n "$SKIP_NOW" ]; then printf '%s\n' "${skip_list[@]}" >"$SKIP_FILE"; else rm -f "$SKIP_FILE"; fi
 fi
 
 if [ "$MODE" != update ]; then

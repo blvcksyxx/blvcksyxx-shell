@@ -1,7 +1,7 @@
 import Quickshell
 import QtQuick
 
-// Desktop widget "Progress" (V4.95): how much of today, this week, this month and this year is gone, as thick
+// Desktop widget "Progress": how much of today, this week, this month and this year is gone, as thick
 // pills that fill. Wakes once a minute.
 Item {
     id: pg

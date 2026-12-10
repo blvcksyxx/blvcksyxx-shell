@@ -21,7 +21,7 @@ QtObject {
         }
         onPlayingChanged: { if (playing) heard = true; else warming = false }
     }
-    // V4.95: a sound that still "plays" is stopped first; one that does not start means this way is broken here:
+    // a sound that still "plays" is stopped first; one that does not start means this way is broken here:
     // from then on every sound plays through pw-play (Sfx.qml), so none is silent after the first one or two
     property bool broken: false
     property var pend: null

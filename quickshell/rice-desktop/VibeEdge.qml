@@ -3,7 +3,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import QtQuick
 
-// V6.10 Vibe > Edge glow: a soft light along the bottom of the screen that moves with the music, on the desktop
+// Vibe > Edge glow: a soft light along the bottom of the screen that moves with the music, on the desktop
 // under your windows (and under the bar). Styles: glow (a light that rises and fades) and liquid (a clear liquid
 // shape with a bright edge). It waits, and costs nothing, while a window is full screen (Hyprland), the music
 // is paused, or in Light mode.
@@ -18,7 +18,7 @@ PanelWindow {
     mask: Region { }
 
     readonly property var hmon: Wm.hypr && screen ? Hyprland.monitorFor(screen) : null
-    // V6.11: it goes on under windows (you see it through see-through ones); a full-screen window stops it
+    // it goes on under windows (you see it through see-through ones); a full-screen window stops it
     readonly property bool full: !!(hmon && hmon.activeWorkspace && hmon.activeWorkspace.hasFullscreen === true)
     readonly property bool on: Player.playing && !full && !Look.lite
     readonly property color k1: Look.accentHi

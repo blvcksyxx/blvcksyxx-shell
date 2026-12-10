@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash disable=SC2024
-# blvcksyxx shell on Gentoo (V6.70): the packages with Portage.
+# blvcksyxx shell on Gentoo: the packages with Portage.
 #
 #   ./install.sh                 on Gentoo uses this file for the packages, then sets up the shell as everywhere
 #   bash install/gentoo.sh       only the packages (the same steps), for example to see what Portage does first
@@ -79,7 +79,7 @@ GENTOO_USE='# blvcksyxx'"'"'s Shell (install/gentoo.sh): the features the shell 
 # the crash handler needs dev-cpp/cpptrace[unwind], which Gentoo does not build that way: off (the shell does not use it)
 gui-apps/quickshell wayland layer-shell session-lock screencopy toplevel-management hyprland i3 sockets jemalloc tray pipewire mpris pam policykit upower notifications bluetooth networkmanager -crash-handler
 gui-apps/waybar network tray mpris pipewire pulseaudio wifi upower
-media-video/ffmpeg x264 encode gpl lame opus vorbis vpx webp
+media-video/ffmpeg x264 gpl lame opus vorbis vpx webp
 media-video/mpv libmpv wayland
 media-gfx/imagemagick jpeg png webp svg
 x11-terms/kitty wayland
@@ -87,6 +87,8 @@ media-sound/cava pipewire
 net-wireless/bluez obex
 gnome-base/nautilus previewer
 dev-qt/qtmultimedia ffmpeg
+# the terminal and icon font (the one the shell asks for first), next to the symbols
+media-fonts/nerdfonts jetbrainsmono nerdfontssymbolsonly
 # what their dependencies need (swaync, the tray in waybar, Qt Multimedia)
 gui-libs/gtk4-layer-shell introspection vala
 dev-libs/libdbusmenu gtk3
@@ -145,7 +147,13 @@ gentoo_wanted() {
   if declare -F has_hypr >/dev/null && has_hypr; then list+=("${GENTOO_HYPR[@]}"); fi
   if declare -F has_niri >/dev/null && has_niri; then list+=("${GENTOO_NIRI[@]}"); fi
   [ "$INIT_SYS" = systemd ] || list+=("${GENTOO_NOSYSTEMD[@]}")
-  printf '%s\n' "${list[@]}"
+  # the extras you left out (Choose what to install, --skip=, --minimal)
+  local w d keep=()
+  for w in "${list[@]}"; do
+    for d in ${GENTOO_DROP[@]+"${GENTOO_DROP[@]}"}; do [ "$w" = "$d" ] && continue 2; done
+    keep+=("$w")
+  done
+  printf '%s\n' "${keep[@]}"
 }
 # sorts what the shell needs into: to emerge, installed already, not in your repositories
 gentoo_pick() {

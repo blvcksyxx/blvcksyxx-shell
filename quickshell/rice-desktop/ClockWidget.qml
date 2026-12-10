@@ -1,6 +1,6 @@
 import QtQuick
 
-// The clock of the desktop (V4.93: new, Material 3 Expressive). Three styles (Edit mode, the clock's style):
+// The clock of the desktop (new, Material 3 Expressive). Three styles (Edit mode, the clock's style):
 //   expressive  hours and minutes side by side, big and heavy, the hours in your theme's light tone, the minutes in
 //               white; the date under them
 //   stacked     the hours over the minutes, the date on a small pill
@@ -38,7 +38,7 @@ Item {
     readonly property string mm: pad(now.getMinutes())
     readonly property string dateText: now.toLocaleDateString(Tr.loc, "ddd d MMM")
 
-    // V4.95: once a minute, right when it turns (it woke every second, to change nothing 59 times out of 60);
+    // once a minute, right when it turns (it woke every second, to change nothing 59 times out of 60);
     // the analog face moves its seconds dot every second, and only while you can see it
     readonly property bool secs: sty === "analog" && !Look.lite
     Timer {
@@ -131,7 +131,7 @@ Item {
             width: 270; height: 270
             kind: "cookie"
             color: ck.pal ? ck.pal.shapeFill : "#334"
-            RotationAnimator on rotation { from: 0; to: 360; duration: 90000; loops: Animation.Infinite; running: ck.sty === "shape" && !Look.lite && !Look.sq }
+            RotationAnimator on rotation { from: 0; to: 360; duration: 90000; loops: Animation.Infinite; running: ck.sty === "shape" && !Look.lite && !Look.sq && !Look.covered }
         }
         Column {
             anchors.centerIn: parent
@@ -147,7 +147,7 @@ Item {
         }
     }
 
-    // ---- analog (V4.95): a soft twelve-sided face, round hands, a dot that runs round the rim with the seconds
+    // ---- analog: a soft twelve-sided face, round hands, a dot that runs round the rim with the seconds
     Item {
         id: an2
         visible: ck.sty === "analog"
@@ -245,7 +245,7 @@ Item {
             }
             ck.fx = ((best % 3) + 0.5) / 3
             ck.fy = (Math.floor(best / 3) + 0.5) / 3
-            unloadImage(src)      // V4.96: the full picture does not stay in memory after this
+            unloadImage(src)      // the full picture does not stay in memory after this
         }
     }
 }

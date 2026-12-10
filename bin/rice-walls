@@ -13,13 +13,13 @@
   rice-walls slideshow folder DIR only this folder ("" = all of them)
   rice-walls next                 the next wallpaper of the slideshow now
   rice-walls live sound on|off    live wallpapers with or without their sound
-  rice-walls scene NAME|off       V5.07: a moving wallpaper drawn by the shell (aurora|starfall|orbit|mesh), no video
+  rice-walls scene NAME|off       a moving wallpaper drawn by the shell (aurora|starfall|orbit|mesh), no video
   rice-walls transition STYLE      ripple|wave|wipe|portal|fade|slide|pixel|random|none: how a new one comes in
   rice-walls transition speed X   0.4 (fast) .. 2.5 (slow)
   rice-walls awww-args            the awww options for that
   rice-walls current              the picture on the desktop now (a frame, for a live wallpaper)
   rice-walls colors FILE          only the colors of FILE (Waypaper set the wallpaper itself)
-  rice-walls login-random on|off  a different wallpaper from your folders at every login (on by default, V5.06)
+  rice-walls login-random on|off  a different wallpaper from your folders at every login (on by default)
   rice-walls start                at login: a wallpaper when there is none yet, the live wallpaper again,
                                   and the slideshow when it is on
   rice-walls manage on|off        off: the shell sets no wallpaper at all (no awww, no live wallpaper, no
@@ -53,7 +53,7 @@ CURRENT = CACHE + "/wallpaper-current"                   # always a picture (for
 LIVE = CACHE + "/live-wallpaper"                         # the video, while a live wallpaper is on
 LAST = CACHE + "/slideshow-last"
 LOG = CACHE + "/colors.log"
-SCENE = DIR + "/scene"                                   # the moving wallpaper (V5.07), while one is on
+SCENE = DIR + "/scene"                                   # the moving wallpaper, while one is on
 SCENE_APP = HOME + "/.config/quickshell/rice-scene"
 SCENES = ("aurora", "starfall", "orbit", "mesh")
 WAYPAPER = HOME + "/.config/waypaper/config.ini"
@@ -65,7 +65,7 @@ VIDEOS = ("mp4", "webm", "mkv", "mov", "avi", "m4v")
 DEFAULTS = {"folders": [], "waypaper": True, "waypaper_post": "", "manage": True, "picker": True,
             "slideshow": {"on": False, "minutes": 30, "order": "shuffle", "folder": ""},
             "live": {"sound": False},
-            # V5.06: a different wallpaper (and its colors) every time you log in
+            # a different wallpaper (and its colors) every time you log in
             "login_random": True,
             # how a new wallpaper comes in (Settings > Wallpaper > Animation)
             "transition": {"style": "ripple", "speed": 1.0}}
@@ -128,13 +128,29 @@ def waypaper_dirs():
     return out
 
 
-def default_dir():
+def pics_root():
+    return xdg_pictures().rstrip("/")
+
+
+def candidate_dirs():
     pics = xdg_pictures()
-    for d in (os.environ.get("WALLPAPER_DIR", ""), HOME + "/Pictures/Wallpapers", HOME + "/Wallpapers",
-              pics + "/Wallpapers", pics):
-        if d and os.path.isdir(d):
-            return d.rstrip("/")
-    return ""
+    out = []
+    for d in (os.environ.get("WALLPAPER_DIR", ""), HOME + "/Pictures/Wallpapers", HOME + "/Wallpapers", pics + "/Wallpapers", pics):
+        d = d.rstrip("/") if d else ""
+        if d and os.path.isdir(d) and d not in out:
+            out.append(d)
+    return out
+
+
+def default_dir():
+    """the folder with the most pictures, not just the first that exists: a theme or the installer that starts
+    ~/Pictures/Wallpapers with one picture must not hide the folder your wallpapers are really in"""
+    best, n = "", -1
+    for d in candidate_dirs():
+        k = len(files_of(d))
+        if k > n:
+            best, n = d, k
+    return best
 
 
 def dirs(c=None):
@@ -144,6 +160,9 @@ def dirs(c=None):
     d = default_dir()
     if d:
         out.append((d, "default"))
+    for d in candidate_dirs():       # the other usual folders that have pictures in them too
+        if d != pics_root() and files_of(d):
+            out.append((d, "yours"))
     for d in c.get("folders") or []:
         d = os.path.expanduser(str(d)).rstrip("/")
         if d and os.path.isdir(d):
@@ -348,7 +367,7 @@ def start_live(v, c=None):
     # profile=fast: cheaper scaling (a wallpaper needs no film-grade filters); hwdec: the graphics card decodes;
     # framedrop: a busy frame is skipped instead of piling up
     # load-scripts=no: mpv's scripts stay out, above all mpv-mpris: the wallpaper showed up as a player in the bar,
-    # the island, the lock screen and the media widgets (V6.80)
+    # the island, the lock screen and the media widgets
     opts = "loop panscan=1.0 hwdec=auto-safe profile=fast framedrop=vo load-scripts=no config=no" + ("" if c["live"].get("sound") else " no-audio")
     # -p: pauses while a full-screen window hides it (no work for nothing, e.g. in games)
     subprocess.Popen([mpv, "-p", "-o", opts, "ALL", v], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -802,7 +821,7 @@ def cmd_start(login=False):
         ensure_wallpaper()
     v = live_now()
     running = subprocess.run(["pgrep", "-af", MPV_PAT], capture_output=True, text=True).stdout
-    # V6.80: a live wallpaper started by an older version (with mpv's scripts, so it showed as a player) starts again
+    # a live wallpaper started by an older version (with mpv's scripts, so it showed as a player) starts again
     if v and (not running.strip() or "load-scripts=no" not in running):
         start_live(v, c)
     if c["slideshow"].get("on"):

@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// Desktop widget Weather, style "Pills" (V4.95): the weather as a stack of pills of different widths, the
+// Desktop widget Weather, style "Pills": the weather as a stack of pills of different widths, the
 // temperature in the big one in the theme color, then the sky, the wind and the air (rice-weather json, every half hour).
 Item {
     id: wp

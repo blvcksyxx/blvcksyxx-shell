@@ -7,7 +7,7 @@ import QtQuick
 Singleton {
     id: lc
     property var root: null
-    // V4.98 Minimal mode (Settings > Look & Feel; rice-minimal): every corner square
+    // Minimal mode (Settings > Look & Feel; rice-minimal): every corner square
     property bool sq: false
     property string frame: "double"
     FileView {
@@ -18,7 +18,7 @@ Singleton {
         onLoaded: { try { const j = JSON.parse(text()); lc.sq = j.on === true; lc.frame = j.frame || "double" } catch (e) { lc.sq = false } }
         onLoadFailed: lc.sq = false
     }
-    // V6.10 Vibe (Settings > Appearance > Vibe > Lock screen): a ring around the cover that moves with the music
+    // Vibe (Settings > Appearance > Vibe > Lock screen): a ring around the cover that moves with the music
     property bool ring: true
     FileView {
         path: Quickshell.env("HOME") + "/.config/rice/vibe.json"

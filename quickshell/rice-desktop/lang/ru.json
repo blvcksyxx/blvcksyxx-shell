@@ -2,6 +2,7 @@
  "  ·  ": "  ·  ",
  "  ·  auto-hide": "  ·  автоскрытие",
  "  ·  colors follow": "  ·  цвета следуют за ним",
+ " copied": " скопировано",
  " apps  ·  the pin keeps one on the dock": " приложений  ·  булавка держит его в доке",
  " folders": " папок",
  " is ready": " готово",
@@ -376,6 +377,7 @@
  "swaync shows your notifications now. Let the shell show them here, with its own pop-ups?": "Сейчас уведомления показывает swaync. Пусть их показывает оболочка, со своими всплывающими окнами?",
  "threads": "потоков",
  "week ": "неделя ",
+ "Width  ·  ": "Ширина  ·  ",
  "windows": "окон",
  "words": "слов"
 }

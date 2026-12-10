@@ -61,7 +61,7 @@ ShellRoot {
         { id: "date", name: "Date", icon: "\uf073", card: true,
           styles: [["flower", "Flower"], ["cookie", "Cookie"], ["clover", "Clover"], ["sun", "Sun"], ["square", "Square"], ["circle", "Circle"]] }
     ]
-    // V4.93: widgets that were nearly the same are one widget with styles now (its style is which of them shows):
+    // widgets that were nearly the same are one widget with styles now (its style is which of them shows):
     // [style, widget, name]. A widget of a family that was on stays on; changing the style swaps it in place.
     readonly property var families: ({
         media: [["card", "media", "Card"], ["big", "music", "Big card"], ["ring", "nowring", "Ring"], ["player", "player", "Player"], ["button", "playpill", "Button"]],
@@ -177,7 +177,7 @@ ShellRoot {
     }
     function resetAll() { ds(["reset-pos"]) }
     function finishEditing() { const c = JSON.parse(JSON.stringify(cfg)); c.editing = false; cfg = c; editSec = ""; ds(["edit", "off"]) }
-    // V4.89: Edit mode on one of its tabs (the dock's menu: Edit dock, Add apps, Icons): "dock", "dock-add", "icons"
+    // Edit mode on one of its tabs (the dock's menu: Edit dock, Add apps, Icons): "dock", "dock-add", "icons"
     property string editSec: ""
     function startEditing(sec) {
         editSec = ""; editSec = sec || ""
@@ -192,7 +192,7 @@ ShellRoot {
     readonly property var iconCfg: cfg.icons ? cfg.icons : ({})
     Binding { target: Icons; property: "theme"; value: root.iconCfg.theme || "" }
 
-    // V4.96: desktop.json, the flat / lite flags and the theme color are read inside the shell (inotify, plus a slow
+    // desktop.json, the flat / lite flags and the theme color are read inside the shell (inotify, plus a slow
     // re-read); before, a bash, a cat and a sed were started every 10 seconds and on every change
     function applyCfg(t) {
         if (t.trim().length === 0 || t === root.cfgText) return
@@ -204,8 +204,9 @@ ShellRoot {
             Look.widgetAlpha = j.widgetOpacity !== undefined ? Math.max(0.2, Math.min(1, Number(j.widgetOpacity))) : 1
             // one widget style now: Google (Material You cards in your theme color)
             Look.theme = "google"
-            Look.fps = j.fps !== undefined ? Math.max(0, Number(j.fps)) : 30   // V4.95: 30 by default (the slow decorative turns look the same, half the redraws)
+            Look.fps = j.fps !== undefined ? Math.max(0, Number(j.fps)) : 30   // 30 by default (the slow decorative turns look the same, half the redraws)
             Look.adapt = j.widgetAdapt !== false
+            Look.xmas = j.xmas === true
         } catch (e) { }
     }
     // a flag file there or not (rice-effects writes them): no program needed to look
@@ -217,7 +218,7 @@ ShellRoot {
     Binding { target: Look; property: "flat"; value: root.flatFile || root.minSolid }
     FileView { id: liteF; path: root.home + "/.cache/rice/lite"; printErrors: false; watchChanges: true
         onFileChanged: reload(); onLoaded: if (!Look.lite) Look.lite = true; onLoadFailed: if (Look.lite) Look.lite = false }
-    // V4.92: the theme color is taken the moment the new wallpaper's colors are written (it was read every 10 s with
+    // the theme color is taken the moment the new wallpaper's colors are written (it was read every 10 s with
     // the rest, so the colors came long after the wallpaper); it flows in (Look.qml)
     function setAccent(ac) {
         if (!/^#[0-9a-fA-F]{6}$/.test(ac)) return
@@ -227,7 +228,7 @@ ShellRoot {
         if (Vibe.active) vibeBorder.restart()
         Look.accentReady = true
     }
-    // V6.10 Vibe: while music plays (and Vibe > Colors from the cover is on) the cover's color is the accent of the
+    // Vibe: while music plays (and Vibe > Colors from the cover is on) the cover's color is the accent of the
     // whole shell; the wallpaper's comes back after it. It flows in either way (Look.qml)
     property string wallAccent: ""
     function pushAccent() {
@@ -272,7 +273,7 @@ ShellRoot {
         onContent: function(t) { const r = /@define-color accent *(#[0-9a-fA-F]{6})/.exec(t); if (r) root.setAccent(r[1]) } }
     // desktop.json is read as soon as it changes (no more starting a program 5 times a second to look at it);
     // the flags (flat, lite) and the accent color every 3 seconds
-    // V4.98 Minimal mode (rice-minimal): square corners and plain frames
+    // Minimal mode (rice-minimal): square corners and plain frames
     Trigger { path: root.home + "/.config/rice/minimal.json"; every: 3000
         onContent: function(t) {
             let j = {}
@@ -331,7 +332,7 @@ ShellRoot {
         stdout: StdioCollector { onStreamFinished: root.wallpaper = text.trim() }
     }
     Timer {
-        interval: 180000     // V4.96: 3 minutes (the file above tells at once; this is only for other wallpaper tools)
+        interval: 180000     // 3 minutes (the file above tells at once; this is only for other wallpaper tools)
         running: Look.adapt || Wm.niri || !!(root.placement !== "draggable" && root.cfg.clock && root.cfg.clock.enabled === true)
         repeat: true
         triggeredOnStart: true
@@ -354,7 +355,9 @@ ShellRoot {
     // ---- auto-hide (Settings > Desktop): widgets fade out while windows are open on this screen
     readonly property bool autoHide: cfg.autoHide === true || Look.lite
     property bool busy: false
-    readonly property bool hideWidgets: autoHide && busy && !editing && !locked
+    // on the Infinite Desktop's canvas the windows float, so they leave the widgets alone (the tiled-window rule
+    // the setting describes); otherwise one window a screen away hid every widget there
+    readonly property bool hideWidgets: autoHide && busy && !editing && !locked && !Infinite.here
     Binding { target: Look; property: "covered"; value: root.busy && !root.editing && !root.locked }
     Process {
         id: busyProc
@@ -712,7 +715,27 @@ ShellRoot {
             defW: root.sw; defH: 180; defX: 0; defY: root.sh - 180
             Component.onCompleted: root.reg(wid, vizWin)
             Component.onDestruction: root.unreg(wid)
-            VizWidget { anchors.fill: parent; running: root.on("visualizer") && !root.hideWidgets && !Look.lite; style: vizWin.sty !== "" ? vizWin.sty : "bars"; flip: vizWin.flp; pal: vizWin.pal; colorMode: vizWin.vcolor !== "" ? vizWin.vcolor : "accent"
+            // on any screen edge. Left and right are the bottom one turned on its side (the bars grow out of
+            // that edge); the orb stays upright
+            readonly property string edge: root.optOf("visualizer", "edge", vizWin.flp ? "top" : "bottom")
+            readonly property bool side: (edge === "left" || edge === "right") && style0 !== "orb"
+            readonly property string style0: vizWin.sty !== "" ? vizWin.sty : "bars"
+            // the edge changed somewhere else (Settings > Desktop): the window moves to that edge, as thick as before
+            onEdgeChanged: Qt.callLater(vizWin.fitEdge)
+            function fitEdge() {
+                if (vizWin.dragging) return
+                const e = vizWin.edge, sd = e === "left" || e === "right", sw = root.sw, sh = root.sh
+                if (sw <= 0 || sh <= 0) return
+                const t = Math.round(Math.max(60, Math.min(700, sd ? (vizWin.fw < vizWin.fh ? vizWin.fw : vizWin.fh) : (vizWin.fh < vizWin.fw ? vizWin.fh : vizWin.fw))))
+                const want = sd ? [e === "left" ? 0 : sw - t, 0, t, sh] : [0, e === "top" ? 0 : sh - t, sw, t]
+                if (Math.abs(vizWin.px - want[0]) < 2 && Math.abs(vizWin.py - want[1]) < 2 && Math.abs(vizWin.fw - want[2]) < 2 && Math.abs(vizWin.fh - want[3]) < 2) return
+                vizWin.px = want[0]; vizWin.py = want[1]; vizWin.fw = want[2]; vizWin.fh = want[3]
+                root.saveGeom("visualizer")
+            }
+            VizWidget { anchors.centerIn: parent
+                width: vizWin.side ? parent.height : parent.width; height: vizWin.side ? parent.width : parent.height
+                rotation: !vizWin.side ? 0 : (vizWin.edge === "left" ? 90 : -90)
+                running: root.on("visualizer") && !root.hideWidgets && !Look.lite; style: vizWin.style0; flip: vizWin.edge === "top"; pal: vizWin.pal; colorMode: vizWin.vcolor !== "" ? vizWin.vcolor : "accent"
                 nBars: Number(root.optOf("visualizer", "bars", 64)); shape: root.optOf("visualizer", "shape", "square"); spacing: root.optOf("visualizer", "gap", "normal")
                 gain: Number(root.optOf("visualizer", "gain", "1.4")) }
         }
@@ -720,13 +743,13 @@ ShellRoot {
 
     // reads how bright the wallpaper is in each part of the screen, so every widget can pick dark or light text
     WallLum { path: root.wallpaper; sw: root.sw; sh: root.sh }
-    // V6.10 Vibe: the cover's colors, the light along the bottom edge and the weather on the desktop
+    // Vibe: the cover's colors, the light along the bottom edge and the weather on the desktop
     VibeCover { }
     Variants {
         model: Vibe.edge ? Quickshell.screens : []
         VibeEdge { required property var modelData; screen: modelData }
     }
-    // V6.11: the window is there only while something falls (it used to sit there empty on a clear day)
+    // the window is there only while something falls (it used to sit there empty on a clear day)
     Variants {
         model: Vibe.fall !== "" ? Quickshell.screens : []
         VibeWeather { required property var modelData; screen: modelData }
@@ -744,7 +767,7 @@ ShellRoot {
         WallCanvas { required property var modelData; scr: modelData; path: root.wallpaper }
     }
 
-    // V4.96: the widget editor (and its big side panel) is made when Edit mode starts and let go when it ends; it sat
+    // the widget editor (and its big side panel) is made when Edit mode starts and let go when it ends; it sat
     // in memory all the time before
     // (deskRoot, not "root: root": made by the loader, that bound EditorWindow's own root to itself, so it was empty
     // and Edit mode showed nothing)
@@ -752,7 +775,7 @@ ShellRoot {
     LazyLoader { active: root.editing; EditorWindow { root: deskRoot } }
 
     // ---- dashboard (middle of the bar edge, SUPER + W for wallpapers)
-    // made when it is first opened, let go after 10 minutes closed (V4.84: it held every app's icon from the start)
+    // made when it is first opened, let go after 10 minutes closed (it held every app's icon from the start)
     LazyPanel { name: "launcher-open"; keep: 600000; Launcher { } }
     // SUPER + Tab: every workspace with its windows; ALT + Tab: the window switcher (rice-taskview)
     TaskView { }
@@ -761,7 +784,7 @@ ShellRoot {
     LazyPanel { name: "walls-open"; WallPicker { } }
     Bar { id: mainBar; nf: notifs }
     // the bar on the left or right edge (Settings > blvcksyxx bar > Position)
-    // V4.96: the side bar only while the bar is on the left or right (and a moment after, for its way out)
+    // the side bar only while the bar is on the left or right (and a moment after, for its way out)
     property bool vbAlive: false
     readonly property bool vbWant: mainBar.vertical && mainBar.bc.enabled !== false
     onVbWantChanged: { if (vbWant) { vbOff.stop(); vbAlive = true } else vbOff.restart() }
@@ -790,7 +813,7 @@ ShellRoot {
     LazyPanel { name: "snip-open"; Snip { } }
     // what the screenshot tool read (text, a translation, a color)
     LazyPanel { name: "snip-result"; SnipResult { } }
-    // V6.55: after a screenshot: the preview card, the editor, and pictures pinned on the screen
+    // after a screenshot: the preview card, the editor, and pictures pinned on the screen
     LazyPanel { name: "shot-card"; ShotCard { } }
     LazyPanel { name: "shot-edit"; ShotEditor { } }
     LazyPanel { name: "shot-pin"; keep: 600000; ShotPin { } }

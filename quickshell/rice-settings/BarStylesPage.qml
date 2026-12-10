@@ -3,7 +3,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Shapes
 
-// Settings > Bar & launcher > Bar styles (V6.60): every look of the bar as a small picture of your screen with your
+// Settings > Bar & launcher > Bar styles: every look of the bar as a small picture of your screen with your
 // wallpaper, every look of the workspaces moving as they do on the bar, and how they move. A click puts it on
 // (rice-bar set). The bar's size, transparency and the rest stay on blvcksyxx bar; what sits where on Bar layout.
 Item {
@@ -33,6 +33,7 @@ Item {
     onVisibleChanged: if (visible && !stateP.running) stateP.running = true
 
     readonly property string sty: { const s = v("style", "dynamic"); return s === "google" ? "dynamic" : s }
+    readonly property bool notchAll: v("notch_all", false) === true
     readonly property string wst: v("ws_style", "dots")
     readonly property string anim: v("ws_anim", "bouncy")
     readonly property int ease: anim === "bouncy" ? Easing.OutBack : (anim === "snappy" ? Easing.OutQuint : Easing.OutCubic)
@@ -61,7 +62,7 @@ Item {
     Timer { interval: 1300; running: page.visible; repeat: true; onTriggered: page.tick = (page.tick + 1) % 4 }
 
     // ---------- the workspaces of a style, drawn small (u: the bar's height in the picture) ----------
-    // V6.80: they move as on the bar: one marker slides (its front edge first), dots and number pills stretch,
+    // they move as on the bar: one marker slides (its front edge first), dots and number pills stretch,
     // Pac-Man runs and eats the dots
     component WsMini: Item {
         id: wm
@@ -212,7 +213,7 @@ Item {
         height: ms.tonal || ms.st === "islands" || ms.st === "notch" ? ms.u * (ms.st === "islands" || ms.st === "notch" ? 1 : 0.76) : ms.u
         anchors.verticalCenter: parent.verticalCenter
         radius: M3.sq ? 0 : height / 2
-        readonly property bool own: ms.st === "islands" || (ms.st === "notch" && (px < aw * 0.3 || px > aw * 0.65))
+        readonly property bool own: ms.st === "islands" || (ms.st === "notch" && !page.notchAll && (px < aw * 0.3 || px > aw * 0.65))
         color: own ? ms.barC : (ms.tonal ? ms.pillC : "transparent")
         border.width: own ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.1)
     }
@@ -291,7 +292,8 @@ Item {
             // notch / edge: the parts hanging from the edge
             Rectangle {
                 visible: ms.st === "notch" || ms.st === "edge"
-                x: parent.width * 0.32; y: -ms.g; width: parent.width * 0.36; height: ms.u + ms.g
+                readonly property bool wide: ms.st === "notch" && page.notchAll
+                x: parent.width * (wide ? 0.06 : 0.32); y: -ms.g; width: parent.width * (wide ? 0.88 : 0.36); height: ms.u + ms.g
                 radius: M3.sq ? 0 : ms.u * 0.42; color: ms.barC
                 Rectangle { anchors.top: parent.top; width: parent.width; height: parent.radius; color: parent.color }
             }
@@ -406,6 +408,13 @@ Item {
                 }
             }
         }
+        ToggleRow {
+            visible: page.sty === "notch"
+            label: I18n.t("Everything in the notch")
+            desc: I18n.t("Off: the notch holds the middle, the left and right modules are pills of their own. On: one wide notch with every module")
+            dflt: false; checked: page.v("notch_all", false) === true
+            onToggled: function(x) { page.setv("notch_all", x ? "on" : "off") }
+        }
         SliderRow {
             visible: page.sty === "frame"
             label: I18n.t("Frame width"); desc: I18n.t("How thick the frame round the screen is")
@@ -457,7 +466,7 @@ Item {
             onChosen: function(x) { page.setv("ws_anim", x) }
         }
 
-        // ---------- V6.80: what is on the bar (was Content on the blvcksyxx bar page) ----------
+        // ---------- what is on the bar (was Content on the blvcksyxx bar page) ----------
         SectionTitle { text: I18n.t("Content") }
         SegRow {
             label: I18n.t("Workspaces")

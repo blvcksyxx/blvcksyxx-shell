@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rice-preset: whole-desktop presets (Settings > Appearance > Presets), V5.04.
+"""rice-preset: whole-desktop presets (Settings > Appearance > Presets).
 
 A preset is the whole desktop at once: the wallpaper and its colors, corners and shapes, the bar (its style, its
 edge, its workspaces and modules), the launcher, the desktop clock, the dock, notifications, the lock screen, the
@@ -216,7 +216,15 @@ PRESETS = {
 }
 # a light wallpaper: the picture of the preset draws its desktop clock dark
 PRESETS["torii"]["clock_ink"] = "#262626"
-ORDER = ["shadow", "starfall", "fuji", "bluesakura", "plum", "evening", "cloudhill", "lavender", "nightsakura",
+# Christmas, built from the Onyx layout: its own wallpaper, red and pine colors, falling snow
+PRESETS["christmas"] = dict(PRESETS["shadow"], name="Christmas", wallpaper="christmas-night.jpg",
+                            desc="A snowy night: a cabin, a lit tree, falling snow, red and pine colors",
+                            tags=["Snow", "Christmas"],
+                            theme=T("christmas", 1.2, "flower", True, "expressive", 0.9, "islands", 0.6, "google", "glass", 20, 14, 5, 12, 1,
+                                    ["#0f1d17", "#e0464f", "#f6efe2"]),
+                            extra={"anim_style": "glide", "minimal": {"on": False, "frame": "double"}, "notify_colors": "shell",
+                                   "lock_style": "cards", "snow": True, "xmas": True})
+ORDER = ["shadow", "christmas", "starfall", "fuji", "bluesakura", "plum", "evening", "cloudhill", "lavender", "nightsakura",
          "street", "city", "forest", "blacksand", "manga", "torii"]
 
 

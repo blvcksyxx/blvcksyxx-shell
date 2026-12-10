@@ -227,7 +227,7 @@ PanelWindow {
         // island / flat: one background behind everything
         Rectangle {
             id: panel
-            Frame { }      // V4.98 Minimal mode
+            Frame { }      // Minimal mode
             anchors.fill: parent
             visible: vb.flat || vb.sty === "island"
             radius: Look.sq ? 0 : (vb.flat ? 0 : vb.barW / 2)

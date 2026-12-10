@@ -75,7 +75,7 @@ PanelWindow {
         vcolor = wc.color !== undefined ? wc.color : ""
         fit()
     }
-    // V4.95: always all on the screen. A widget saved near an edge that got bigger (another style, a bigger clock)
+    // always all on the screen. A widget saved near an edge that got bigger (another style, a bigger clock)
     // or a smaller screen put part of it off the screen (a clock cut at the top, a card cut at the left)
     function fit() {
         if (dragging || bw <= 0 || bh <= 0) return
@@ -88,7 +88,7 @@ PanelWindow {
     onBhChanged: fitT.restart()
     Timer { id: fitT; interval: 60; onTriggered: w.fit() }
     onWcChanged: adopt()
-    // V4.97: a moment later (a clock that changed its style changed its size, so its default place, which read its
+    // a moment later (a clock that changed its style changed its size, so its default place, which read its
     // style again in the same breath: a binding loop)
     onDefXChanged: Qt.callLater(adopt)
     onDefYChanged: Qt.callLater(adopt)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rice-backup: your whole setup in one file, and back (Settings > System > Care), V6.00.
+"""rice-backup: your whole setup in one file, and back (Settings > System > Care).
 
   rice-backup save [FOLDER]   a .dsbackup file (default folder: ~/blvcksyxx-backups); prints its path
   rice-backup list            JSON: the backups in that folder, the newest first
@@ -148,14 +148,14 @@ def restore(path, before=True, out=True):
     try:
         with tarfile.open(path, "r:gz") as t:
             members = safe_members(t)
-            # what is here now is kept first, so a restore can always be undone (a profile switch, V6.55, does not
+            # what is here now is kept first, so a restore can always be undone (a profile switch does not
             # need it: rice-profile keeps the profile you leave)
             if before:
                 keep = save(DEFAULT_DIR, True)
                 os.replace(keep, os.path.join(DEFAULT_DIR, "before-restore-" + time.strftime("%Y-%m-%d-%H%M%S") + ".dsbackup"))
             walls = HOME + "/Pictures/Wallpapers"
             for m in members:
-                # V6.55: the shell's own record of which version is installed (and where its repo is) stays as it is
+                # the shell's own record of which version is installed (and where its repo is) stays as it is
                 # here: an older backup or profile made the updater think an old version was back
                 if m.name in ("home/.config/rice/version", "home/.config/rice/repo"):
                     continue

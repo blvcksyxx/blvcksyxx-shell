@@ -6,7 +6,7 @@ import QtQuick
 //   music     the song, its lyrics, the progress and the buttons (MusicPop.qml)
 //   weather   now, how it feels, high / low and the next hours (rice-weather json)
 //   system    CPU, RAM, disk and swap, each in a tile with the numbers; CPU and RAM with a graph of the last two
-//             minutes (V6.55), disk and swap with a bar (rice-stats)
+// minutes, disk and swap with a bar (rice-stats)
 //   calendar  the month, this week with today, your to-do tasks (rice-todo) and how long the computer is up
 // It grows out of the bar under the module and closes with Esc, a click outside or the same module again.
 Item {
@@ -170,7 +170,7 @@ Item {
                 Column { x: 14; y: 42; width: parent.width - 28; spacing: 1
                     Text { text: md.n; color: bp.fg; font.family: Fonts.main; font.pixelSize: 13; font.weight: Font.DemiBold }
                     Text { width: parent.width; elide: Text.ElideRight; text: md.d; color: bp.dim; font.family: Fonts.main; font.pixelSize: 10 } }
-                // V6.55: CPU and RAM show the last two minutes as a graph; disk and swap keep their bar
+                // CPU and RAM show the last two minutes as a graph; disk and swap keep their bar
                 Sparkline {
                     visible: index < 2
                     x: 14; width: parent.width - 28; height: 26

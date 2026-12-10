@@ -3,7 +3,7 @@
 -- hl.is_key_down: rice-canvasd) and once as 0.56+ (RI_TEST_POLL=1: the pointer itself, and the warp at the edge).
 local path = arg[1]
 local POLL = os.getenv("RI_TEST_POLL") == "1"
-local moves, focuses, floatarr, events = {}, {}, {}, {}
+local moves, focuses, floatarr, events, anims = {}, {}, {}, {}, {}
 local keys, timers, warps = {}, {}, {}
 local timer
 local n = 0
@@ -25,8 +25,10 @@ local W = { win("0xa", 1, M1, 100, 100), win("0xb", 11, M2, 100, 100) }
 local active_ws, cursor = 1, { x = 100, y = 100 }
 local function at(t, fn) for _, w in ipairs(W) do if "address:" .. w.address == t.window then fn(w) end end end
 
+local handlers = {}
 hl = {
-    on = function() end, bind = function() end, unbind = function() end, exec_cmd = function() end,
+    on = function(name, fn) handlers[name] = fn end, bind = function() end, unbind = function() end, exec_cmd = function() end,
+    animation = function(t) anims[#anims + 1] = t end,
     get_windows = function() return W end,
     get_active_workspace = function() return { id = active_ws } end,
     get_active_window = function() return W[1] end,
@@ -107,6 +109,59 @@ check(floatarr[#floatarr] == "unset", "off tiles it again")
 check(focuses[#focuses].window == "address:0xc", "the new window was focused")
 check(not RiceInfinite.on, "it is off again")
 
+-- a window that got its canvas place while the view was panned: turning it off brings the window back on screen
+active_ws = 1
+RiceInfinite.cfg.screens = 1
+RiceInfinite.set(true)
+RiceInfinite.pan(5000, 0)
+local stray = win("0xe", 1, M1, 3000, 200, 400, 300)
+W[#W + 1] = stray
+RiceInfinite.opened(stray)
+RiceInfinite.set(false)
+check(stray.at.x >= M1.x and stray.at.x + stray.size.x <= M1.x + 1920
+      and stray.at.y >= M1.y and stray.at.y + stray.size.y <= M1.y + 1080,
+    "off brings a window placed on a panned canvas back on screen")
+
+-- a floating window that only stuck out of the screen came back half off and looked gone: off keeps the whole
+-- rectangle inside the monitor now (Settings is the usual one; a tiled Firefox was retiled and stayed visible)
+active_ws = 99
+local edge = win("0xf", 99, M1, -180, 120, 420, 300)
+W = { edge }
+RiceInfinite.cfg.screens = 1
+RiceInfinite.set(true)
+RiceInfinite.set(false)
+check(edge.at.x >= M1.x + 24 and edge.at.x + edge.size.x <= M1.x + 1920
+      and edge.at.y >= M1.y + 24 and edge.at.y + edge.size.y <= M1.y + 1080,
+    "off clamps a floating window that only stuck out of the screen")
+
+-- a floating app Infinite never put on the canvas (opened on a workspace no screen shows, so no world entry) is
+-- still pulled back on screen when it is turned off: otherwise it stayed at its canvas numbers and looked gone
+active_ws = 1
+M1.active_workspace = { id = 1 }
+local lost = win("0xfe", 2, M1, 5000, 5000, 400, 300)
+W = { lost }
+RiceInfinite.cfg.screens = 0
+RiceInfinite.set(true)
+RiceInfinite.set(false)
+check(lost.at.x >= M1.x and lost.at.x + lost.size.x <= M1.x + 1920
+      and lost.at.y >= M1.y and lost.at.y + lost.size.y <= M1.y + 1080,
+    "off rescues a floating window it never placed on the canvas")
+
+-- an odd window in the list (no place or size yet) must not abort the passing out of every other window
+active_ws = 1
+M1.active_workspace = { id = 1 }
+local managed = win("0x1a", 1, M1, 100, 100, 400, 300)
+local otherws = win("0x1b", 2, M1, -5000, -5000, 400, 300)   -- another workspace, off screen, never on the canvas
+local odd = { address = "0x1c", workspace = { id = 1 }, monitor = M1 }   -- no at / size
+W = { managed, otherws, odd }
+RiceInfinite.cfg.screens = 0
+RiceInfinite.set(true)
+RiceInfinite.set(false)
+check(managed.at.x >= M1.x and managed.at.x + managed.size.x <= M1.x + 1920,
+    "off still places a managed window when an odd one (no place) is in the list")
+check(otherws.at.x >= M1.x and otherws.at.x + otherws.size.x <= M1.x + 1920,
+    "off pulls a floating window from another workspace back on screen")
+
 -- 0.56+: the pointer itself, no input group (and the warp at the edge of the screen)
 local function tick() for _, f in ipairs(timers) do f() end end
 local function ticks() for _ = 1, 16 do tick() end end     -- 16 ms of the timer (16 ticks while held, one when idle)
@@ -125,9 +180,11 @@ if POLL then
     local ox = RiceInfinite.ox
     hold(500)                                     -- the hold starts: no move yet
     check(RiceInfinite.ox == ox, "holding the keys alone moves nothing")
-    check(timer.ms == 1, "while the keys are held the pointer is followed every millisecond")
+    check(timer.ms == 4, "while the keys are held the pointer is followed every 4 ms")
     move(540)
     check(math.abs(RiceInfinite.ox - ox - 40) < 0.001, "the pointer moves the canvas with it")
+    check(anims[#anims] and anims[#anims].leaf == "windowsMove" and anims[#anims].enabled == false,
+        "the window move animation is off while the canvas is dragged")
     local live = io.open(os.getenv("XDG_RUNTIME_DIR") .. "/rice-infinite.live")
     local t = live and live:read("a") or ""
     if live then live:close() end
@@ -161,6 +218,8 @@ if POLL then
 
     -- letting go writes the place down and tells the shell
     let_go()
+    check(anims[#anims] and anims[#anims].leaf == "windowsMove" and anims[#anims].enabled == true,
+        "the window move animation is back after the drag")
     local st = io.open(os.getenv("HOME") .. "/.config/rice/infinite.state")
     local stt = st and st:read("a") or ""
     if st then st:close() end
@@ -176,3 +235,121 @@ else
 end
 check((function() local f = io.open(os.getenv("XDG_RUNTIME_DIR") .. "/rice-infinite.poll"); if f then f:close() return true end return false end)() == POLL,
     "the marker for Settings follows the Hyprland")
+
+-- ---- real Hyprland hands a monitor as an object (userdata), not a Lua table. The table-only checks in shown() and
+-- visible_place() were skipped on a real monitor (a `type(m) == "table"` test is false): every screen took every
+-- workspace, and turning off never clamped a window. These use userdata monitors so it cannot regress. ----
+local function umon(name, x, y, aws)
+    local d = { name = name, x = x, y = y, width = 1920, height = 1080, scale = 1, transform = 0,
+        reserved = { left = 0, top = 0, right = 0, bottom = 0 } }
+    d.active_workspace = aws and { id = aws } or nil
+    local u = io.tmpfile()
+    debug.setmetatable(u, { __index = function(_, k) return d[k] end })
+    return u, d
+end
+local function fire(name, arg) local h = handlers[name]; if h then h(arg) end end
+
+local U1, D1 = umon("DP-1", 0, 0, 1)
+local U2, D2 = umon("HDMI-A-1", 1920, 0, 11)
+M1, M2 = U1, U2
+check(type(U1) == "userdata", "the fake monitor is a userdata object, as Hyprland gives it")
+
+-- every screen: only the workspace each screen shows moves, even with object monitors
+active_ws = 1
+local ua = win("0x21", 1, U1, 100, 100)
+local ub = win("0x22", 11, U2, 2000, 100)
+local uc = win("0x23", 3, U1, -3000, 100)     -- a workspace no screen shows
+W = { ua, ub, uc }
+RiceInfinite.cfg.screens = 0
+RiceInfinite.set(true)
+local b0 = #moves
+RiceInfinite.pan(100, 0)
+local na, nb, nc = 0, 0, 0
+for i = b0 + 1, #moves do
+    if moves[i].window == "address:0x21" then na = na + 1 end
+    if moves[i].window == "address:0x22" then nb = nb + 1 end
+    if moves[i].window == "address:0x23" then nc = nc + 1 end
+end
+check(na > 0 and nb > 0, "object monitors: the shown workspace of every screen moves")
+check(nc == 0, "object monitors: a window on a workspace no screen shows stays")
+
+-- off clamps a window whose canvas place is far outside the screen (object monitor)
+D1.active_workspace = { id = 1 }
+active_ws = 1
+local z1 = win("0x31", 1, U1, 100, 100, 400, 300)
+W = { z1 }
+RiceInfinite.cfg.screens = 1
+RiceInfinite.set(true)
+RiceInfinite.world["0x31"] = { x = 5000, y = 200, w = 400, h = 300 }   -- as on a far-panned canvas
+RiceInfinite.set(false)
+check(z1.at.x >= 0 and z1.at.x + z1.size.x <= 1920 and z1.at.y >= 0 and z1.at.y + z1.size.y <= 1080,
+    "object monitor: off clamps a window whose canvas place is far outside the screen")
+
+-- switching to another workspace while it is on: that workspace's windows join the canvas and the mouse moves them
+D1.active_workspace = { id = 1 }
+active_ws = 1
+local p1 = win("0x41", 1, U1, 100, 100, 400, 300)
+W = { p1 }
+RiceInfinite.cfg.screens = 0
+RiceInfinite.set(true)
+active_ws = 5
+D1.active_workspace = { id = 5 }
+local p2 = win("0x42", 5, U1, 300, 300, 400, 300)
+p2.floating = false
+W[#W + 1] = p2
+fire("workspace.active", { id = 5 })
+local b1 = #moves
+RiceInfinite.pan(100, 0)
+local n2 = 0
+for i = b1 + 1, #moves do if moves[i].window == "address:0x42" then n2 = n2 + 1 end end
+check(n2 > 0, "switching workspace: its window joins the canvas and moves")
+check(floatarr[#floatarr] == "set", "switching workspace floats it so the canvas can move it")
+RiceInfinite.set(false)
+
+-- six windows spread wider than a screen on the canvas come back side by side, not piled in one corner (they used
+-- to all clamp to bottom-right and cover a floating app like Mullvad)
+D1.active_workspace = { id = 1 }
+active_ws = 1
+local many = {}
+for i = 1, 6 do many[i] = win("0x5" .. i, 1, U1, 100 + (i - 1) * 500, 150, 400, 300) end
+local mull = win("0x5e", 1, U1, 1500, 720, 380, 300, true)   -- floating app already in place
+many[#many + 1] = mull
+W = many
+RiceInfinite.cfg.screens = 0
+RiceInfinite.layouts = {}     -- a clean turn-on (no remembered canvas from an earlier test)
+RiceInfinite.set(true)
+RiceInfinite.set(false)
+local rects, onscreen, ov = {}, true, 0
+for _, w in ipairs(W) do
+    if w.at.x < 0 or w.at.y < 0 or w.at.x + w.size.x > 1920 or w.at.y + w.size.y > 1080 then onscreen = false end
+    for _, r in ipairs(rects) do
+        if w.at.x < r.x + r.w and r.x < w.at.x + w.size.x and w.at.y < r.y + r.h and r.y < w.at.y + w.size.y then ov = ov + 1 end
+    end
+    rects[#rects + 1] = { x = w.at.x, y = w.at.y, w = w.size.x, h = w.size.y }
+end
+check(onscreen, "off lays windows that were spread off the screen back on it")
+check(ov == 0, "off does not pile those windows on each other")
+check(mull.at.x == 1500 and mull.at.y == 720, "off leaves a floating app that was in place where it was")
+
+-- turning on again puts every window back on the canvas exactly where it was, even past the right edge. Clamping
+-- each one to the nearest edge there piled Settings over Mullvad (they all slid right on top of each other)
+D1.active_workspace = { id = 1 }
+active_ws = 1
+local c1 = win("0x61", 1, U1, 100, 100, 500, 400)
+local c2 = win("0x62", 1, U1, 700, 300, 600, 450)
+local c3 = win("0x63", 1, U1, 1450, 760, 380, 280, true)
+W = { c1, c2, c3 }
+RiceInfinite.cfg.screens = 0
+RiceInfinite.layouts = {}
+RiceInfinite.set(true)
+RiceInfinite.pan(2000, 0)
+local want = {}
+for _, w in ipairs(W) do want[w.address] = { x = w.at.x, y = w.at.y, w = w.size.x, h = w.size.y } end
+RiceInfinite.set(false)
+RiceInfinite.set(true)
+for _, w in ipairs(W) do
+    local s = want[w.address]
+    check(w.at.x == s.x and w.at.y == s.y and w.size.x == s.w and w.size.y == s.h,
+        "on again puts " .. w.address .. " back on the canvas where it was")
+end
+RiceInfinite.set(false)

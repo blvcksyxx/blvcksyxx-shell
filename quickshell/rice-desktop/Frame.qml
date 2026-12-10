@@ -1,6 +1,6 @@
 import QtQuick
 
-// V4.98 Minimal mode (Look.sq): a plain frame round a panel, a menu, the bar, the dock or a widget, like the window
+// Minimal mode (Look.sq): a plain frame round a panel, a menu, the bar, the dock or a widget, like the window
 // frames of a classic floating window manager: "double" is a dark line with the theme color inside it, "single" the
 // color only, "thin" one quiet line. Put it inside the card: Frame { }
 Item {

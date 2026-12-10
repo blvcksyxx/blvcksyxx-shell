@@ -169,7 +169,7 @@ PanelWindow {
             property real vv: g.na ? 0 : g.v
             property real ph: 0
             Behavior on vv { NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
-            Timer { interval: 33; repeat: true; running: gp.open && !Look.lite && !g.na; onTriggered: rc.ph = (Date.now() % 2000) / 2000 * Math.PI * 2 }  // ~30 a second (V4.84)
+            Timer { interval: 33; repeat: true; running: gp.open && !Look.lite && !g.na; onTriggered: rc.ph = (Date.now() % 2000) / 2000 * Math.PI * 2 }  // ~30 a second
             onVvChanged: requestPaint(); onPhChanged: requestPaint()
             renderStrategy: Canvas.Cooperative
             onPaint: {
@@ -268,7 +268,7 @@ PanelWindow {
         on: Look.shadows && Look.shadowPanels }
     Rectangle {
         id: panel
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         width: 372
         x: 12 - 72 * (1 - gp.et)
         scale: 0.94 + 0.06 * gp.et

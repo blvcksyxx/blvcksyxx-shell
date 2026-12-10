@@ -379,7 +379,7 @@ Item {
         }
     }
 
-    // ---------- keep it? (V6.80) ----------
+    // ---------- keep it? ----------
     // A card over the page, at the bottom, wherever you scrolled to (it was a row at the top of the page, easy to
     // miss: the screen then went back by itself and it looked like the setting did not stay). The ring runs out with
     // the seconds left.

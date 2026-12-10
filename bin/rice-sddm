@@ -15,7 +15,7 @@
 # change the wallpaper and colors there without a password; SDDM only reads it.
 set -u
 NAME=blvcksyxx-shell
-THEME="/usr/share/sddm/themes/$NAME"
+THEME="${RICE_SDDM_THEME:-/usr/share/sddm/themes/$NAME}"   # RICE_SDDM_THEME: the tests' copy
 CONFD=/etc/sddm.conf.d
 CONF="$CONFD/99-blvcksyxx-shell.conf"
 OLDCONF="$CONFD/10-blvcksyxx-shell.conf"   # an older location of the same config
@@ -67,9 +67,13 @@ state() {
   cur="$(theme_now)"; [ "$cur" = "$NAME" ] && in_use=true
   [ -w "$U" ] && w=true
   # the update brought a newer theme than the one in /usr/share (putting it in again needs the password)
-  local r out=false; r="$(repo)"
+  local r out=false f; r="$(repo)"
   if [ "$inst" = true ] && [ -n "$r" ] && [ "$U" != "$NIXU" ]; then
-    for f in "$r/sddm/$NAME"/*.qml; do cmp -s "$f" "$THEME/${f##*/}" || out=true; done
+    # every file root-install puts in, not only the .qml ones: a new clock in theme.conf is a new theme too
+    for f in "$r/sddm/$NAME"/*.qml "$r/sddm/$NAME"/*.desktop "$r/sddm/$NAME"/theme.conf "$r/sddm/$NAME"/*.png; do
+      [ -f "$f" ] || continue
+      cmp -s "$f" "$THEME/${f##*/}" || out=true
+    done
   fi
   printf '{"sddm": %s, "installed": %s, "outdated": '"$out"', "in_use": %s, "theme": "%s", "dm": "%s", "writable": %s, "nixos": %s, "repo": %s, "pkg": "%s"}\n' \
     "$(have_sddm && echo true || echo false)" "$inst" "$in_use" "$cur" "$(dm_now)" "$w" \
@@ -106,6 +110,19 @@ root_install() {   # root-install SRC USER [use-sddm]
   if [ "${3:-}" = use-sddm ]; then
     if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
       systemctl enable --force sddm.service && echo "SDDM starts at the next boot"
+    elif [ -x /etc/init.d/display-manager ] && [ ! -x /etc/init.d/sddm ]; then
+      # Gentoo (OpenRC): one display-manager service, and the program it starts is set in its conf.d file
+      # (xdm when nothing was chosen). Before, the service was turned on and started with xdm, so no SDDM
+      # came at boot, and starting it right away took the screen from the running session
+      local dmf=/etc/conf.d/display-manager
+      [ -f "$dmf" ] && [ ! -f "$dmf.bak-blvcksyxx" ] && cp -f "$dmf" "$dmf.bak-blvcksyxx"
+      if grep -qE '^[[:space:]]*DISPLAYMANAGER=' "$dmf" 2>/dev/null; then
+        sed -i -E 's/^[[:space:]]*DISPLAYMANAGER=.*/DISPLAYMANAGER="sddm"/' "$dmf"
+      else
+        printf 'DISPLAYMANAGER="sddm"\n' >>"$dmf"
+      fi
+      rc-update add display-manager default >/dev/null 2>&1 || rc-update show default 2>/dev/null | grep -qw display-manager
+      echo "SDDM starts at the next boot"
     elif [ -x "$(dirname "$0")/rice-sys" ]; then
       # no systemd (Artix: OpenRC, runit, s6, dinit): needs Artix's sddm-<init> package, the installer puts it in
       "$(dirname "$0")/rice-sys" service-enable "sddm|display-manager|xdm" && echo "SDDM starts at the next boot"
@@ -156,7 +173,7 @@ face_sync() {
   for f in "$HOME/.face" "$HOME/.face.icon" "/var/lib/AccountsService/icons/$(id -un)"; do [ -s "$f" ] && { face="$f"; break; }; done
   if [ -z "$face" ]; then rm -f "$out"; return 0; fi
   # written next to it and swapped in, so the login screen never reads half a picture
-  if [ -n "$im" ] && $im "$face[0]" -auto-orient -resize '256x256^' -gravity center -extent 256x256 "PNG:$out.tmp" 2>/dev/null; then
+  if [ -n "$im" ] && $im "${face}[0]" -auto-orient -resize '256x256^' -gravity center -extent 256x256 "PNG:$out.tmp" 2>/dev/null; then
     mv -f "$out.tmp" "$out"
   else
     rm -f "$out.tmp"; cp -f "$face" "$out"
@@ -201,8 +218,8 @@ sync() {
   if [ -n "$w" ]; then
     if [ -n "$im" ]; then
       # a sharp one at screen size, and a blurred one (made small first: fast)
-      $im "$w[0]" -resize '2560x1440^' -quality 90 "$U/bg.jpg.tmp.jpg" 2>/dev/null && mv -f "$U/bg.jpg.tmp.jpg" "$U/bg.jpg"
-      $im "$w[0]" -resize '640x360^' -blur 0x10 -resize '1920x1080^' -quality 85 "$U/blur.jpg.tmp.jpg" 2>/dev/null && mv -f "$U/blur.jpg.tmp.jpg" "$U/blur.jpg"
+      $im "${w}[0]" -resize '2560x1440^' -quality 90 "$U/bg.jpg.tmp.jpg" 2>/dev/null && mv -f "$U/bg.jpg.tmp.jpg" "$U/bg.jpg"
+      $im "${w}[0]" -resize '640x360^' -blur 0x10 -resize '1920x1080^' -quality 85 "$U/blur.jpg.tmp.jpg" 2>/dev/null && mv -f "$U/blur.jpg.tmp.jpg" "$U/blur.jpg"
     else
       cp -f "$w" "$U/bg.jpg"; rm -f "$U/blur.jpg"
     fi

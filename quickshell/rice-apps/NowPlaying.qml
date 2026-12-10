@@ -60,7 +60,7 @@ Rectangle {
                                 radius: Theme.sq ? 0 : (parent.radius); color: Qt.rgba(0, 0, 0, 0.35); z: -1 }
                     Ic { anchors.centerIn: parent; name: np.pl.isVideo ? "movie" : "music_note"; size: parent.width * 0.32; color: Theme.inkVar; visible: art.status !== Image.Ready }
                     Pic { id: art; anchors.fill: parent; radius: Theme.sq ? 0 : (parent.radius); res: 640; source: Theme.url(np.t.cover || "")
-                        // V4.93: a new song: the cover springs in
+                        // a new song: the cover springs in
                         onSourceChanged: coverIn.restart() }
                     property real bump: 1
                     transform: Scale { origin.x: cover.width / 2; origin.y: cover.height / 2; xScale: cover.bump; yScale: cover.bump }

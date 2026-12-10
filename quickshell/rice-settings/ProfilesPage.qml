@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// Settings > System > Profiles (V6.55): your whole setup under a name, and one click to switch (rice-profile).
+// Settings > System > Profiles: your whole setup under a name, and one click to switch (rice-profile).
 // Gaming, Work, Study ...: every setting, the theme, the bar, the widgets and the wallpaper. Switching keeps the
 // profile you leave with its changes, then the desktop starts again in the other one.
 Item {

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 
-// V6.55: a small graph of the last readings (Stats.hist), filled softly under its line. values: 0..100 each.
+// a small graph of the last readings (Stats.hist), filled softly under its line. values: 0..100 each.
 Item {
     id: sk
     property var values: []

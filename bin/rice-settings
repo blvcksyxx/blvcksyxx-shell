@@ -16,7 +16,7 @@ wake() {
   return 1
 }
 # rice-settings lazy on|off|state: do not keep Settings ready in the background (it takes about 300 MB of memory);
-# it then starts when you open it (a second or two slower). Since V4.84 that is the default: keeping it ready is
+# it then starts when you open it (a second or two slower). Since that is the default: keeping it ready is
 # your choice (~/.config/rice/settings-keep, "lazy off")
 KEEP="$HOME/.config/rice/settings-keep"
 lazy() { [ ! -e "$KEEP" ]; }

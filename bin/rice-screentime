@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rice-screentime: how long you use each app (Settings > System > Screen time), V6.55.
+"""rice-screentime: how long you use each app (Settings > System > Screen time).
 
   rice-screentime watch          counts (rice-desktop starts it; only one runs): every 10 seconds, the app of the
                                  window you are in gets 10 seconds, unless the screen is locked or you are away

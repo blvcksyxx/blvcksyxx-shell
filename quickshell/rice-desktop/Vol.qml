@@ -6,7 +6,7 @@ import QtQuick
 // The volume curve (Settings > Sound > Volume, rice-sound): every slider and wheel of the shell shows and sets the
 // volume through it, so 20 % is still easy to hear (gentle) and the top can be louder than 100 % (max).
 // PipeWire's (and Quickshell's) volume v is the cube root of the loudness; the slider value d gives the loudness
-// max^3 * d^p:  v = max * d^(p/3),  d = (v / max)^(3/p).  p: 3 natural (as before V4.84), 1.8 gentle
+// max^3 * d^p: v = max * d^(p/3), d = (v / max)^(3/p). p: 3 natural (as before), 1.8 gentle
 Singleton {
     id: vo
     property string curve: "gentle"

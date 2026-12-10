@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// V5.07: "Make it yours", the quick setup after the welcome intro. Four short steps over the night, which thins
+// "Make it yours", the quick setup after the welcome intro. Four short steps over the night, which thins
 // out so the desktop behind it can be seen changing: a look (a preset, or keep yours), the dock, the bar, done.
 // Every choice is made at once with the same commands Settings uses, so nothing here is special.
 Item {
@@ -40,7 +40,7 @@ Item {
             else su.busy = false
         }
     }
-    // V6.00: a backup in ~/blvcksyxx-backups (a new install): the first card puts it back
+    // a backup in ~/blvcksyxx-backups (a new install): the first card puts it back
     property var backup: null
     Process {
         command: [su.bin + "rice-backup", "list"]

@@ -135,6 +135,11 @@ Item {
         Quickshell.execDetached([page.bin, "gui"])
         startGuard.restart()
     }
+    // a command in your terminal, which stays open at the end so you can read what happened
+    function inTerminal(cmd) {
+        Quickshell.execDetached(["bash", "-c", "t=\"$HOME/.local/bin/rice-term\"; [ -x \"$t\" ] || t=\"${TERMINAL:-kitty}\"; exec \"$t\" -e bash -c "
+            + JSON.stringify(cmd + "; echo; read -r -p 'Press Enter to close ' _")])
+    }
     Timer { id: startGuard; interval: 15000; onTriggered: page.starting = false }
 
     PageScroll {
@@ -166,7 +171,7 @@ Item {
                     name: page.running ? "sync" : (page.failed ? (M3.sq ? "priority_high" : "error") : (page.finished && !page.hasUpdate ? (M3.sq ? "check" : "check_circle") : (page.hasUpdate ? "system_update_alt" : (M3.sq ? "done_all" : "verified"))))
                     glyph: page.running ? "" : (page.failed ? "" : (page.hasUpdate ? "" : ""))
                     color: M3.inkPrimary
-                    // V6.01: when it stops it finishes its turn and stands upright again (it used to stay tilted)
+                    // when it stops it finishes its turn and stands upright again (it used to stay tilted)
                     RotationAnimation on rotation { running: page.running; from: 0; to: -360; duration: 1400; loops: Animation.Infinite
                         onRunningChanged: if (running) upSettle.stop(); else upSettle.go() }
                     NumberAnimation { id: upSettle; target: upIcon; property: "rotation"; to: 0; duration: 520; easing.type: Easing.OutCubic
@@ -354,7 +359,7 @@ Item {
             Btn { text: I18n.t("All changes on GitHub"); sym: "open_in_new"; icon: ""; variant: "text"
                 onClicked: Quickshell.execDetached(["xdg-open", "https://github.com/blvcksyxx/blvcksyxx-shell/blob/main/CHANGELOG.md"]) }
         }
-        // V5.03: the version you have, in the What's new dialog
+        // the version you have, in the What's new dialog
         Btn { text: I18n.t("What's new in my version"); sym: "new_releases"; icon: ""; variant: "tonal"
             onClicked: if (page.ctl && page.ctl.showWhatsNew) page.ctl.showWhatsNew() }
 
@@ -376,6 +381,35 @@ Item {
             }
             Btn { id: pkgBtn; anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
                 enabled: !page.running; text: I18n.t("Open"); sym: "open_in_new"; icon: ""; onClicked: page.update(true) }
+        }
+        // reinstall and uninstall, each in a terminal (they ask before they change anything)
+        Repeater {
+            model: [
+                { k: "reinstall", icon: "restart_alt", t: I18n.t("Reinstall"), d: I18n.t("Every file fresh, also the ones you changed (they are backed up first).") },
+                { k: "uninstall", icon: "delete_sweep", t: I18n.t("Uninstall"), d: I18n.t("Takes the shell off and puts your old files back. Nothing is deleted: it all goes to one folder.") }
+            ]
+            delegate: Rectangle {
+                width: parent.width
+                height: 70
+                radius: M3.sq ? 0 : (M3.rM)
+                color: M3.surfaceC
+                Rectangle { x: 14; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 40; radius: M3.sq ? 0 : (20)
+                    color: modelData.k === "uninstall" ? M3.errorContainer : M3.secondaryContainer
+                    Icon { anchors.centerIn: parent; name: modelData.icon; glyph: ""; size: 18
+                        color: modelData.k === "uninstall" ? M3.inkErrorC : M3.inkSecondaryC } }
+                Column {
+                    x: 68; anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - 68 - rBtn.width - 28
+                    spacing: 2
+                    T { text: modelData.t; font.pixelSize: 14; font.weight: Font.Medium }
+                    T { text: modelData.d; font.pixelSize: 11; color: M3.inkDim; width: parent.width; elide: Text.ElideRight }
+                }
+                Btn { id: rBtn; anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
+                    enabled: !page.running; text: I18n.t("Open"); sym: "open_in_new"; icon: ""
+                    onClicked: page.inTerminal(modelData.k === "uninstall"
+                        ? "\"$HOME/.local/bin/rice-uninstall\""
+                        : "r=\"$(cat \"$HOME/.config/rice/repo\")\"; cd \"$r\" && ./install.sh --reinstall") }
+            }
         }
     }
 }

@@ -12,10 +12,10 @@ export const site = {
   installDocs:
     'https://github.com/blvcksyxx/blvcksyxx-shell/blob/main/docs/INSTALL.md',
   releases:
-    'https://github.com/blvcksyxx/blvcksyxx-shell/releases/tag/v3.0.0',
+    'https://github.com/blvcksyxx/blvcksyxx-shell/releases/tag/v3.1.0',
   releaseNotes:
-    'https://github.com/blvcksyxx/blvcksyxx-shell/blob/main/docs/releases/v3.0.0.md',
-  version: 'v3.0.0',
+    'https://github.com/blvcksyxx/blvcksyxx-shell/blob/main/docs/releases/v3.1.0.md',
+  version: 'v3.1.0',
   description:
     'blvcksyxx shell is a Linux desktop shell for Hyprland and niri: Files, Photos, Music and Videos, a Material 3 launcher and Settings app, Presets, Profiles, 17 styles, 9 bar styles, Vibe, Care, screen time, focus mode, a screenshot editor and signed updates.',
 } as const;
@@ -32,9 +32,9 @@ export const nav = [
 export const whatsNew = [
   {
     num: '00',
-    title: 'One release, V4.85 to V6.82',
-    body: 'v3.0.0 folds the whole upstream V4.85–V6.82 line into blvcksyxx shell: new apps, a new launcher, a rebuilt Settings app, Presets and Profiles, 17 styles, 9 bar styles, Vibe, Care, screen time, focus mode and a new lock screen. The fork keeps its Edge bar, Onyx widget style, clipboard widget and bottom-right control-centre corner.',
-    tags: ['26 upstream releases', 'one upgrade', 'fork kept'],
+    title: 'v3.1.0, one upgrade',
+    body: 'v3.1.0 brings uninstall and reinstall, the installer’s extras, the Notch bar style, a visualizer on any screen edge, performance profiles and the Christmas theme. The fork keeps its Edge bar, Onyx widget style, clipboard widget and bottom-right control-centre corner.',
+    tags: ['v3.1.0', 'uninstall', 'profiles', 'Christmas'],
   },
   {
     num: '01',
@@ -69,7 +69,7 @@ export const whatsNew = [
   {
     num: '06',
     title: 'Lighter, safer, and the Toolbox is gone',
-    body: 'As upstream removed the Toolbox in V4.92, SUPER + X, the top-right corner, the games library and the local chat leave; rice-find takes over file search and currency rates. The shell restarts after a crash, rice-doctor explains what is wrong, Gentoo is supported, and updates still come only from github.com and a signed commit.',
+    body: 'The Toolbox is gone: SUPER + X, the top-right corner, the games library and the local chat leave; rice-find takes over file search and currency rates. The shell restarts after a crash, rice-doctor explains what is wrong, Gentoo is supported, and updates still come only from github.com and a signed commit.',
     tags: ['rice-find', 'rice-doctor', 'Gentoo', 'signed'],
   },
 ] as const;
@@ -154,8 +154,8 @@ export const previews = [
   },
   {
     src: '/screenshots/settings-update.webp',
-    alt: 'blvcksyxx shell Update Center showing V3.0.0 is up to date',
-    title: 'Update Center · v3.0.0',
+    alt: 'blvcksyxx shell Update Center showing v3.1.0 is up to date',
+    title: 'Update Center · v3.1.0',
     caption: 'You are up to date. Signed updates, local changes kept aside.',
     wide: true,
   },

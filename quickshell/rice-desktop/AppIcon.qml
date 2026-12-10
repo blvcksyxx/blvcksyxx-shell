@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 
-// One app icon, drawn the way Edit mode > Icons says (V4.89). Used by the dock, its app menu and Edit mode.
+// One app icon, drawn the way Edit mode > Icons says. Used by the dock, its app menu and Edit mode.
 //   look   original  the app's own picture
 //          tinted    its picture in a shade of your wallpaper
 //          grey      its picture in grey (the old Tint switch of Settings > Dock)
@@ -47,7 +47,7 @@ Item {
         Behavior on rotation { NumberAnimation { duration: 460; easing.type: Easing.OutBack } }
     }
 
-    // the sign (themed looks, a known app). V5.05: centered on what the glyph really draws, at one size for every
+    // the sign (themed looks, a known app). Centered on what the glyph really draws, at one size for every
     // sign: icon fonts put their glyphs a little high, low or wide, so the signs of a row did not line up
     TextMetrics { id: tm; font.family: Fonts.icons; font.pixelSize: 100; text: ai.sign }
     readonly property rect ink: tm.tightBoundingRect

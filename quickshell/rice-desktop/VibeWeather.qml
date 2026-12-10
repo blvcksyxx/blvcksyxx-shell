@@ -4,10 +4,10 @@ import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Shapes
 
-// V6.10 Vibe > Weather on the desktop: when it rains outside it rains on your desktop, and so on with snow, a storm
+// Vibe > Weather on the desktop: when it rains outside it rains on your desktop, and so on with snow, a storm
 // (rain with lightning now and then) and fog. On the desktop under your windows, slow and soft, drawn by the
 // graphics card. The weather comes from rice-weather (Settings > Language & region > the place).
-// V6.11: it goes on under windows (you see it through see-through ones; it used to vanish as soon as a terminal
+// it goes on under windows (you see it through see-through ones; it used to vanish as soon as a terminal
 // was open) and rests only for a full-screen window and in Light mode. It can also always rain, snow ..., and two
 // more: cherry petals and fireflies (they glow with the beat while music plays).
 PanelWindow {

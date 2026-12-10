@@ -78,7 +78,7 @@ PanelWindow {
     Shadow { anchors.fill: card; radius: Look.sq ? 0 : (card.radius); opacity: card.opacity; on: Look.shadows }
     Rectangle {
         id: card
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         x: 20; width: 420
         y: 20 + (1 - sr.t) * 24
         height: col.height + 32

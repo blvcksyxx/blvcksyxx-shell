@@ -10,7 +10,7 @@ Item {
     required property var fileSize
     required property var fileModified
     property var fv
-    // V4.93: it slides in when a folder opens (one after another)
+    // it slides in when a folder opens (one after another)
     property real pop: 1
     SequentialAnimation {
         id: popA

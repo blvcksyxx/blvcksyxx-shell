@@ -44,7 +44,7 @@ Item {
     }
     Timer { id: refresh; interval: 500; onTriggered: stateProc.running = true }
 
-    // ---------- more fonts (V5.02): font-set catalog / get / use / remove ----------
+    // ---------- more fonts: font-set catalog / get / use / remove ----------
     property var more: []
     property string moreKind: "all"
     property string busyFont: ""        // the one downloading now

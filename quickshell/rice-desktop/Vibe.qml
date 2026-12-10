@@ -2,7 +2,7 @@ pragma Singleton
 import Quickshell
 import QtQuick
 
-// V6.10 Vibe (Settings > Appearance > Vibe; ~/.config/rice/vibe.json, rice-vibe): the desktop goes with your music.
+// Vibe (Settings > Appearance > Vibe; ~/.config/rice/vibe.json, rice-vibe): the desktop goes with your music.
 //   cover   while music plays, the shell takes its colors from the cover (VibeCover.qml finds them); a pause of
 //           more than a few seconds gives your theme back
 //   borders the window borders take them too (Hyprland; not when you picked your own border colors)
@@ -12,8 +12,8 @@ import QtQuick
 //   beat    the moving wallpapers move with the music (rice-scene reads vibe.json itself)
 //   lock    a ring around the cover on the lock screen (the lock screen reads vibe.json itself)
 //   weather rain, snow, a storm or fog on the desktop when it is like that outside (VibeWeather.qml);
-//           weatherMode (V6.11): live (the weather outside) or always rain | snow | storm | fog | petals | fireflies
-//   lyrics  (V6.11) the line being sung, big, low on the desktop (VibeLyrics.qml), lyricsSize small|medium|large
+// weatherMode: live (the weather outside) or always rain | snow | storm | fog | petals | fireflies
+// lyrics the line being sung, big, low on the desktop (VibeLyrics.qml), lyricsSize small|medium|large
 // level: the beat (the low notes), 0..1, rises at once and falls softly; only worked out while something
 // shows it (need > 0) and music plays.
 Singleton {

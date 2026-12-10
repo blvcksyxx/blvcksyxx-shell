@@ -8,12 +8,16 @@ fp_add() { case ":${XDG_DATA_DIRS}:" in *":$1:"*) ;; *) [ -d "$1" ] && XDG_DATA_
 fp_add "${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/exports/share"
 fp_add "/var/lib/flatpak/exports/share"
 export XDG_DATA_DIRS
-# only a real Quickshell process running this config counts (a shell command line can contain the path too)
+# only a real Quickshell process running this config counts (a shell command line can contain the path too);
+# "qs list" still knows the config after Quickshell restarted itself without its arguments
 pids() {
   local p
-  { pgrep -x qs 2>/dev/null; pgrep -x quickshell 2>/dev/null; } | sort -u | while IFS= read -r p; do
-    tr '\0' ' ' <"/proc/$p/cmdline" 2>/dev/null | grep -qF -- "$dir" && echo "$p"
-  done
+  {
+    command -v qs >/dev/null 2>&1 && qs list -p "$dir" 2>/dev/null | sed -n 's/.*Process ID: *\([0-9][0-9]*\).*/\1/p'
+    { pgrep -x qs 2>/dev/null; pgrep -x quickshell 2>/dev/null; } | sort -u | while IFS= read -r p; do
+      tr '\0' ' ' <"/proc/$p/cmdline" 2>/dev/null | grep -qF -- "$dir" && echo "$p"
+    done
+  } | sort -u
 }
 running() { [ -n "$(pids)" ]; }
 stop() { local p; while IFS= read -r p; do kill "$p" 2>/dev/null; done < <(pids); }
@@ -99,7 +103,7 @@ case "$1" in
     [ -x "$HOME/.local/bin/rice-screentime" ] && setsid -f "$HOME/.local/bin/rice-screentime" watch >/dev/null 2>&1
     for _ in 1 2 3 4 5 6 7 8 9 10; do running || break; sleep 0.2; done
     setsid -f "$HOME/.local/bin/rice-desktop" keep >/dev/null 2>&1
-    # V6.10: a moving wallpaper that runs starts again too, so an update reaches it (it is drawn by its own
+    # a moving wallpaper that runs starts again too, so an update reaches it (it is drawn by its own
     # Quickshell); the still picture under it stays, so nothing flashes
     if pgrep -f "quickshell/rice-scene" >/dev/null 2>&1; then
       pkill -f "quickshell/rice-scene"; sleep 0.3
@@ -108,7 +112,7 @@ case "$1" in
     fi
     ;;
   status) running && echo running || { echo stopped; exit 1; } ;;
-  # V4.94: the shell runs under this: after a crash it starts again by itself (at most 4 times in 2 minutes; a stop
+  # the shell runs under this: after a crash it starts again by itself (at most 4 times in 2 minutes; a stop
   # or a restart ends it normally, so nothing comes back then). What it says goes to ~/.cache/rice/desktop.log
   keep)
     log="$HOME/.cache/rice/desktop.log"

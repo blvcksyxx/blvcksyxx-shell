@@ -10,7 +10,7 @@ Singleton {
     id: svc
     property bool shown: false          // the top bar is on screen
     property bool sideShown: false      // the side bar (VBar) is on screen; only while one of them is, anything is asked
-    property bool dockShown: false      // V4.92: the dock shows Wi-Fi, Bluetooth or notifications (its modules)
+    property bool dockShown: false      // the dock shows Wi-Fi, Bluetooth or notifications (its modules)
     property var state: ({})            // rice-services state
     property var wx: null               // rice-weather json
     property bool recOn: false          // screen recording (shared: every bar shows the same island)
@@ -22,7 +22,7 @@ Singleton {
     function refreshWx() { if (!wxProc.running) wxProc.running = true }
     Process {
         id: svcProc
-        // V4.96: only what the bars and the dock show (Wi-Fi, Bluetooth, Do not disturb): 2 small asks instead of ~18 programs
+        // only what the bars and the dock show (Wi-Fi, Bluetooth, Do not disturb): 2 small asks instead of ~18 programs
         command: [Quickshell.env("HOME") + "/.local/bin/rice-services", "bar"]
         stdout: StdioCollector { onStreamFinished: { try { svc.state = JSON.parse(text) } catch (e) { } } }
     }

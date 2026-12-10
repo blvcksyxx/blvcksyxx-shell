@@ -4,7 +4,7 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import QtQuick
 
-// One module of the dock (V4.92; Edit mode > Dock > Modules), like the icons on a phone's status bar:
+// One module of the dock (Edit mode > Dock > Modules), like the icons on a phone's status bar:
 //   clock, battery, volume, network, bluetooth, weather, sysmon (CPU and memory), search (opens the launcher),
 //   notifications (the control center; right click: do not disturb), power (the session menu), control (the control
 //   center). The song that plays ("music") is the dock's own media pill (Dock.qml).
@@ -25,7 +25,7 @@ Item {
     function run(c) { Quickshell.execDetached(["bash", "-c", c]) }
     // where the module is on the screen (the Wi-Fi, Bluetooth and session menus open there)
     function sx() { const p = mapToItem(null, width / 2, 0); return Math.round(p.x) }
-    // V4.95: the menus open above a dock at the bottom (they opened up by the bar before)
+    // the menus open above a dock at the bottom (they opened up by the bar before)
     function at() { return host && host.edge === "bottom" ? " dock:" + Math.round(host.thick + 22) : "" }
 
     // ---------- what the modules show ----------

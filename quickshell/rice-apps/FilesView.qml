@@ -29,7 +29,7 @@ FocusScope {
         })
         if (want.length > 0) thumbT.restart()
     }
-    // V4.93: a new folder slides in (deeper: from the right, back up: from the left) and its files pop in one after
+    // a new folder slides in (deeper: from the right, back up: from the left) and its files pop in one after
     // another, from the top left
     property int navTick: 0
     property int dir: 1
@@ -97,7 +97,7 @@ FocusScope {
         highlightFollowsCurrentItem: false
         cacheBuffer: 400
         bottomMargin: 88
-        // V5.00: no reused delegates and no add transition: with both, files of the folder you left stayed on
+        // no reused delegates and no add transition: with both, files of the folder you left stayed on
         // screen under the new ones (two names in one place); the pop-in of each file is its own animation
         reuseItems: false
         flickDeceleration: 4000
@@ -126,7 +126,7 @@ FocusScope {
         highlightFollowsCurrentItem: false
         cacheBuffer: 400
         bottomMargin: 88
-        // V5.00: no reused delegates and no add transition: with both, files of the folder you left stayed on
+        // no reused delegates and no add transition: with both, files of the folder you left stayed on
         // screen under the new ones (two names in one place); the pop-in of each file is its own animation
         reuseItems: false
         headerPositioning: ListView.OverlayHeader

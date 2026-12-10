@@ -3,7 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 
-// The desktop menu: right-click the desktop (where no window is). It opens where you clicked (V4.93: smaller):
+// The desktop menu: right-click the desktop (where no window is). It opens where you clicked (smaller):
 //   your wallpapers in a row on top (All opens all of them), five quick switches (next wallpaper, night light,
 //   Do Not Disturb, gaming mode, lock), then Shortcuts: Files, Terminal, Browser, Music, Photos, a screenshot,
 //   Edit widgets and Settings.
@@ -255,7 +255,7 @@ Scope {
             on: Look.shadows && Look.shadowPanels; size: Look.shadowSize; strength: Look.shadowStrength }
         Rectangle {
             id: card
-            Frame { }      // V4.98 Minimal mode
+            Frame { }      // Minimal mode
             readonly property real w: 316
             readonly property real fullH: col.implicitHeight + 24
             // it opens where you clicked, and always stays on the screen; near the bottom it opens upwards

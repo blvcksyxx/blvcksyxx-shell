@@ -10,7 +10,7 @@ import QtQuick
 PanelWindow {
     screen: Mon.screen
     id: vm
-    // Minimal mode: the bar's own tinted surface, so the menu matches the bar (V5.02: it was near black)
+    // Minimal mode: the bar's own tinted surface, so the menu matches the bar (it was near black)
     NPal { id: sqPal; theme: "shell"; alpha: 0.94 }
     property bool open: false
     property real t: 0
@@ -27,7 +27,7 @@ PanelWindow {
     readonly property color acc: Look.accentHi
     readonly property color bg: Look.sq ? sqPal.minSurface : Qt.rgba(0.05, 0.05, 0.05, Look.flat ? 1 : 0.62)
     property var bc: ({})
-    // V4.95: opened from the dock ("dock:SPACE" after the place): it opens above the dock, not by the bar
+    // opened from the dock ("dock:SPACE" after the place): it opens above the dock, not by the bar
     property real dockSpace: -1
     readonly property bool fromDock: dockSpace >= 0
     readonly property bool atBottom: fromDock || bc.position === "bottom"
@@ -149,7 +149,7 @@ PanelWindow {
 
     Rectangle {
         id: card
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         width: 380
         height: Math.min(col.implicitHeight + 28, vm.height - (vm.side ? 24 : vm.barSpace + 20))
         x: vm.side ? (vm.atRight ? vm.width - vm.sideSpace - width : vm.sideSpace)

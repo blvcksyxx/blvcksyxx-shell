@@ -41,6 +41,9 @@ RK.actions = {
     stack_prev= { "SUPER + CTRL + left", exec(BIN .. "rice-win stack-prev"), true },
     join_left = { "SUPER + CTRL + SHIFT + left", exec(BIN .. "rice-win join left"), true },
     join_right= { "SUPER + CTRL + SHIFT + right", exec(BIN .. "rice-win join right"), true },
+    fullscreen= { "SUPER + SHIFT + F", function() return hl.dsp.window.fullscreen({ mode = "fullscreen" }) end, true },
+    maximize  = { "SUPER + CTRL + F",  function() return hl.dsp.window.fullscreen({ mode = "maximized" }) end, true },
+    browser   = { "SUPER + B",         exec(BIN .. "rice-browser open"), true },
     infinite  = { "SUPER + F",         function() return function() if RiceInfinite then RiceInfinite.toggle() end end end },
 }
 
@@ -67,15 +70,16 @@ function RK.apply()
         if a[3] and not RK.own[id] then
             RK.own[id] = true
             local ok, d = pcall(a[2])
-            if ok and d then pcall(hl.bind, want[id] or a[1], d) end
+            -- OFF: another action took this key in Settings; this one has none
+            if ok and d and want[id] ~= "OFF" then pcall(hl.bind, want[id] or a[1], d) end
             if want[id] and want[id] ~= a[1] then RK.cur[id] = want[id] end
         end
         local now = RK.cur[id] or a[1]
         local new = want[id] or a[1]
         if now ~= new then
-            pcall(hl.unbind, now)
+            if now ~= "OFF" then pcall(hl.unbind, now) end
             local ok, d = pcall(a[2])
-            if ok and d then pcall(hl.bind, new, d) end
+            if ok and d and new ~= "OFF" then pcall(hl.bind, new, d) end
             -- back to the default: the default key was taken away above when it was changed, give it back
             RK.cur[id] = (new ~= a[1]) and new or nil
         end

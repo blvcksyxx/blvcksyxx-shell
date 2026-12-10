@@ -11,7 +11,7 @@ Item {
     property string fallbackGlyph: ""
     property color fallbackColor: "#8a8a8f"
     property string loaded: ""
-    // V4.96: the picture's shape from a tiny decode (createImageData made a full copy of the picture on every paint)
+    // the picture's shape from a tiny decode (createImageData made a full copy of the picture on every paint)
     property real ratio: 1
     Image {
         id: probe
@@ -26,7 +26,7 @@ Item {
         kind: si.kind
         color: si.empty
         visible: si.loaded === "" || si.loaded !== si.source
-        onSqrChanged: cv.requestPaint()      // V4.98 Minimal mode: the picture turns square too
+        onSqrChanged: cv.requestPaint()      // Minimal mode: the picture turns square too
         MIcon { anchors.centerIn: parent; size: parent.width * 0.3; name: si.fallbackIcon; glyph: si.fallbackGlyph; color: si.fallbackColor }
     }
     Canvas {
@@ -47,7 +47,7 @@ Item {
         }
         onWidthChanged: requestPaint()
     }
-    // V4.96: the art of every song you played stayed loaded (a leak that grew all day); the last one is dropped now
+    // the art of every song you played stayed loaded (a leak that grew all day); the last one is dropped now
     property string held: ""
     onSourceChanged: {
         if (held !== "" && held !== source) cv.unloadImage(held)

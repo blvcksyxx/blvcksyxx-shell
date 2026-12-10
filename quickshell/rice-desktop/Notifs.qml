@@ -14,7 +14,7 @@ Scope {
     readonly property int count: list.length
     // the lock screen shows how many wait and from which apps (rice-lock notif-count / notif-apps.json)
     onCountChanged: appsT.restart()
-    // V5.03: which apps they are from (the Glance lock screen shows their icons): names and counts only, never text
+    // which apps they are from (the Glance lock screen shows their icons): names and counts only, never text
     Timer {
         id: appsT
         interval: 400
@@ -88,7 +88,7 @@ Scope {
             }
         }
     }
-    // V4.96: once a minute (it was every 15 s, three programs each time, for as long as the shell ran)
+    // once a minute (it was every 15 s, three programs each time, for as long as the shell ran)
     Timer { interval: 60000; repeat: true; running: nfy.srvOn; onTriggered: if (!ownerProc.running) ownerProc.running = true }
     Loader {
         id: srvLoader
@@ -108,7 +108,7 @@ Scope {
     property var drops: []             // keys to dismiss for good once they are gone
     signal showed(var n)               // the Dynamic bar's island shows it
     property bool islandTakes: false   // the island shows notifications, so only urgent ones pop up
-    // V6.80: a volume or brightness pop-up (rice-media, swayosd-like: one that replaces itself) takes the place of
+    // a volume or brightness pop-up (rice-media, swayosd-like: one that replaces itself) takes the place of
     // the last one instead of piling up, and is not kept in the list: holding a key made dozens of them
     function osdLike(n) { const a = String(n.appName || ""); return a === "rice-media" || a === "swayosd" }
     function arrive(n) {

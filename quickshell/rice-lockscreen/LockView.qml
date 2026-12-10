@@ -19,7 +19,7 @@ FocusScope {
     // the first screen shows the music and reads the numbers (the others only the clock and the password)
     readonly property bool first: !scr || Quickshell.screens.length === 0 || scr === Quickshell.screens[0]
     readonly property bool atLeft: v("layout", "center") === "left"
-    // Style: Cards (the month, the time and the music on tall cards, a bar at the bottom), Glance (V5.03: a big
+    // Style: Cards (the month, the time and the music on tall cards, a bar at the bottom), Glance (a big
     // Material 3 clock on the left, the music and the week on the right) or Classic (one column)
     readonly property bool cards: v("style", "cards") === "cards"
     readonly property bool glance: v("style", "cards") === "glance"

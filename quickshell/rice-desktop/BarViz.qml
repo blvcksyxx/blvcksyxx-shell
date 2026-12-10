@@ -5,7 +5,7 @@ import QtQuick
 // The visualizer on the bar (Bar layout > Visualizer): a few soft bars that move with the music your speakers
 // play (rice-cava). It only listens while music plays; quiet, it rests as small dots.
 // vertical: for a bar on the left or right edge (the bars grow sideways from the middle).
-// V6.10 Vibe (Settings > Appearance > Vibe): style bars | liquid (one soft shape that swells from the middle, the
+// Vibe (Settings > Appearance > Vibe): style bars | liquid (one soft shape that swells from the middle, the
 // low notes in the middle) | dots (a row of your theme's dots that grow), size small | medium | wide.
 Item {
     id: bv
@@ -21,7 +21,7 @@ Item {
     readonly property real liquidW: size === "small" ? 56 : size === "wide" ? 150 : 96
     property real thick: 22              // the room across the bar the bars may use
     property var levels: []
-    // V5.01: not in Lite mode (it was off with "no blur & transparency" too, so Minimal mode with solid windows lost it)
+    // not in Lite mode (it was off with "no blur & transparency" too, so Minimal mode with solid windows lost it)
     readonly property bool listening: active && !Look.lite && Mpris.players.values.some(function(p) { return p.isPlaying })
     implicitWidth: vertical ? thick : (sty === "liquid" ? liquidW : sty === "dots" ? count * 10 - 1 : count * 4 + (count - 1) * 2)
     implicitHeight: vertical ? (sty === "dots" ? count * 10 - 1 : count * 4 + (count - 1) * 2) : thick
@@ -40,7 +40,7 @@ Item {
             const n = bv.count, use = Math.floor(p.length * 0.75), out = []
             let loud = 0
             for (let i = 0; i < n; i++) {
-                // V6.10: more room for the low notes (as in the liquid style), so every bar moves
+                // more room for the low notes (as in the liquid style), so every bar moves
                 const a = Math.floor(use * Math.pow(i / n, 1.5)), b = Math.max(a + 1, Math.floor(use * Math.pow((i + 1) / n, 1.5)))
                 let s = 0
                 for (let j = a; j < b; j++) s += p[j]

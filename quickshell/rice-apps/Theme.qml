@@ -10,7 +10,7 @@ Singleton {
     id: t
     property var p: ({})
     property string dyn: ""
-    // V4.98 Minimal mode (Settings > Look & Feel; rice-minimal): every corner square
+    // Minimal mode (Settings > Look & Feel; rice-minimal): every corner square
     property bool sq: false
     property string frame: "double"
     FileView {

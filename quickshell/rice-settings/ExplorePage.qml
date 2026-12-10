@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// Settings > Appearance > Explore (V5.07): themes made by people who use blvcksyxx shell. The list comes from
+// Settings > Appearance > Explore: themes made by people who use blvcksyxx shell. The list comes from
 // the repo on GitHub (rice-explore checks every file against it). Get keeps one as your own theme, Use puts it on.
 // Share my setup turns your desktop into a theme file and opens the page to send it in.
 Item {

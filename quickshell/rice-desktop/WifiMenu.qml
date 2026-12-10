@@ -8,7 +8,7 @@ import QtQuick
 PanelWindow {
     screen: Mon.screen
     id: wm
-    // Minimal mode: the bar's own tinted surface, so the menu matches the bar (V5.02: it was near black)
+    // Minimal mode: the bar's own tinted surface, so the menu matches the bar (it was near black)
     NPal { id: sqPal; theme: "shell"; alpha: 0.94 }
     property bool open: false
     property real t: 0
@@ -26,7 +26,7 @@ PanelWindow {
     readonly property real alpha: Look.flat ? 1 : 0.62
     readonly property color bg: Look.sq ? sqPal.minSurface : Qt.rgba(0.05, 0.05, 0.05, alpha)
     property var bc: ({})
-    // V4.95: opened from the dock ("dock:SPACE" after the place): it opens above the dock, not by the bar
+    // opened from the dock ("dock:SPACE" after the place): it opens above the dock, not by the bar
     property real dockSpace: -1
     readonly property bool fromDock: dockSpace >= 0
     readonly property bool atBottom: fromDock || bc.position === "bottom"
@@ -87,7 +87,7 @@ PanelWindow {
         // for a few reads instead of showing "no networks" (that was the list that sometimes went blank)
         if (list.length === 0 && nets.length > 0 && radio && emptyN < 3) { emptyN++; return }
         emptyN = 0
-        // V4.94: the list is made again only when something in it changed, and never while you type a password:
+        // the list is made again only when something in it changed, and never while you type a password:
         // every read (each 5 s) made all the rows again, which emptied the password field while you typed
         if (askFor !== "") return
         const js = JSON.stringify(list)
@@ -188,7 +188,7 @@ PanelWindow {
     readonly property real listH: shown * rowH + (askFor !== "" && nets.length <= maxRows ? 52 : 0)
     Rectangle {
         id: card
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         width: wm.cardW
         height: head.height + 14 + wm.listH + (wm.msg !== "" ? 34 : 0) + 14
         Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }

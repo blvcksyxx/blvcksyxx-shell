@@ -2,7 +2,7 @@
 """rice-perf: how much memory and processor the shell's parts use right now, and what would make it lighter.
 
   rice-perf          a short table (the biggest first) and tips
-  rice-perf json     the same as JSON, with "fixes": what one click can make lighter (V6.00: Settings > System > Care)
+  rice-perf json     the same as JSON, with "fixes": what one click can make lighter (Settings > System > Care)
 
 Memory is PSS (each shared page counted once, split between the programs that share it): the honest number. The
 graphics driver's own memory (NVIDIA most of all) is not in it, and on some drivers it shows up in RSS instead.

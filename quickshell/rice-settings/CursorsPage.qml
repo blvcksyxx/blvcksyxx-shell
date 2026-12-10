@@ -195,7 +195,7 @@ Item {
                     T { text: modelData.name; font.pixelSize: 14; font.bold: true; width: parent.width; elide: Text.ElideRight }
                     T { kind: "reading"; text: modelData.installed ? modelData.themes.join(", ") : modelData.desc; font.pixelSize: 11; color: M3.inkDim; width: parent.width; elide: Text.ElideRight }
                 }
-                // installed: a quiet mark (V5.02: an Update button sat on every installed pack)
+                // installed: a quiet mark (an Update button sat on every installed pack)
                 Btn {
                     visible: !modelData.installed
                     anchors.right: parent.right; anchors.rightMargin: 14

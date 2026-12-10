@@ -3,7 +3,7 @@ import Quickshell.Io
 import QtQuick
 
 // The music card the bar's Music module opens (inside BarPop.qml): the cover in a turning halo of your shape,
-// the song, its lyrics running with it (rice-lyrics, LRCLIB; fetched only while the card is open; V6.11: one big
+// the song, its lyrics running with it (rice-lyrics, LRCLIB; fetched only while the card is open; one big
 // line at a time, its words rising in and filling as they are sung), a wavy
 // progress line you can drag, the buttons and the volume. Everything comes in one after another as the card opens.
 Item {
@@ -28,7 +28,7 @@ Item {
     function st(i) { const p = Math.max(0, Math.min(1, (e - i * 0.09) / 0.55)); return 1 - Math.pow(1 - p, 3) }
 
     // ---------- the lyrics ----------
-    // V6.11: from Lyrics (one lookup per song for the whole shell), while the card is open
+    // from Lyrics (one lookup per song for the whole shell), while the card is open
     LyricsUser { active: mp.on }
     readonly property var lines: Lyrics.lines
     readonly property string plain: Lyrics.plain
@@ -67,11 +67,8 @@ Item {
                     Row { anchors.centerIn: parent; spacing: 1.5
                         Repeater { model: 3
                             Rectangle { width: 2.5; radius: Look.sq ? 0 : (1.25); anchors.bottom: parent.bottom; color: mp.acc
-                                property real h: 4
-                                height: h
-                                SequentialAnimation on h { running: mp.on && Player.playing && !Look.lite; loops: Animation.Infinite
-                                    NumberAnimation { to: 12; duration: 260 + index * 90; easing.type: Easing.InOutSine }
-                                    NumberAnimation { to: 3; duration: 300 + index * 70; easing.type: Easing.InOutSine } } } } } }
+                                height: 3 + 9 * (Look.lite ? 0.3 : mpPulse.lv(index))
+                                Pulse { id: mpPulse; running: mp.on && Player.playing && !Look.lite } } } } }
                 Text { id: idt; anchors.verticalCenter: parent.verticalCenter; text: Player.p ? (Player.p.identity || "Music") : ""; color: mp.acc
                     font.family: Fonts.main; font.pixelSize: 11; font.weight: Font.DemiBold } }
         }
@@ -88,7 +85,7 @@ Item {
         radius: Look.sq ? 0 : (22); color: mp.chip; clip: true
         opacity: mp.st(2)
         transform: Translate { y: (1 - mp.st(2)) * 22 }
-        // V6.11: only the line being sung, big; its words rise in and fill as they are sung
+        // only the line being sung, big; its words rise in and fill as they are sung
         LyricLine {
             anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; anchors.topMargin: 8; anchors.bottomMargin: 8
             visible: mp.hasSong && mp.lines.length > 0

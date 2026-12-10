@@ -13,7 +13,7 @@ for d in "${dd[@]}" /run/current-system/sw/share "$HOME/.nix-profile/share" /usr
   [ -n "$d" ] && roots+=("$d/icons")
 done
 themes=()
-# Edit mode > Icons > Icon pack (V4.89): that pack first, then the system's
+# Edit mode > Icons > Icon pack: that pack first, then the system's
 [ -n "${RICE_ICON_THEME:-}" ] && themes+=("$RICE_ICON_THEME")
 # RICE_ICON_ONLY=1: only that pack (its preview in Edit mode), nothing else
 if [ "${RICE_ICON_ONLY:-}" = 1 ]; then only=1; else only=0; fi
@@ -33,7 +33,7 @@ find_one() {
     f="$(find -L "$own" -maxdepth 5 \( -name "$n.png" -o -name "$n.svg" -o -name "$n.xpm" \) 2>/dev/null | sort -r | head -1)"
     [ -n "$f" ] && { echo "$f"; return 0; }
   fi
-  # V4.92: the pack comes first, whatever its files are (before, a PNG of the app's own hicolor icon beat the SVGs of
+  # the pack comes first, whatever its files are (before, a PNG of the app's own hicolor icon beat the SVGs of
   # the pack you chose, so most packs never showed): pack by pack, then PNG before SVG inside one pack
   for t in "${themes[@]}"; do
     for r in "${roots[@]}"; do

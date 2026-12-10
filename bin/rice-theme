@@ -15,7 +15,7 @@ Equicord, BetterDiscord), every time the colors change (a new wallpaper, another
   rice-theme app vscode|discord on|off
   rice-theme sync              color the apps again from your colors now (matugen calls it)
 
-V5.03, sharing:
+Sharing:
   rice-theme export KEY [DIR]  one theme as a file to share (NAME.dstheme: its settings and its wallpaper;
                                ~/blvcksyxx-themes by default); prints the file
   rice-theme import FILE       a .dstheme (or .json) file becomes one of your own themes; prints its key
@@ -63,6 +63,13 @@ THEMES = {
         "bar": "islands", "bar_opacity": 0.45, "widgets": "shadow", "notify": "glass", "notify_radius": 24,
         "rounding": 16, "gaps_in": 6, "gaps_out": 14, "border": 1, "font": UI_FONT,
         "preview": ["#1b2230", "#9fc4ff", "#eef3ff"]},
+    "christmas": {
+        "name": "Christmas", "desc": "A snowy night: red and pine, falling snow, a cabin and a lit tree on the wallpaper",
+        "colors": "christmas", "corners": 1.2, "shape": "flower", "wavy": True, "motion": "expressive", "bounce": 0.9,
+        "bar": "islands", "bar_opacity": 0.6, "widgets": "shadow", "notify": "glass", "notify_radius": 20,
+        "rounding": 14, "gaps_in": 5, "gaps_out": 12, "border": 1, "font": UI_FONT,
+        "extra": {"snow": True, "xmas": True}, "wallpaper_name": "christmas-night.jpg",
+        "preview": ["#0f1d17", "#e0464f", "#f6efe2"]},
     "neon": {
         "name": "Neon", "desc": "Outlines that glow in violet, angled shapes, pills on the bar",
         "colors": "orchid", "corners": 0.6, "shape": "diamond", "wavy": False, "motion": "expressive", "bounce": 0.6,
@@ -81,7 +88,7 @@ THEMES = {
         "bar": "dynamic", "bar_opacity": 0.6, "widgets": "shadow", "notify": "glass", "notify_radius": 20,
         "rounding": 12, "gaps_in": 5, "gaps_out": 10, "border": 1, "font": UI_FONT,
         "preview": ["#101518", "#8fa8b8", "#e2eaf0"]},
-    # ---------- V6.55: more complete styles ----------
+    # ---------- more complete styles ----------
     "luxe": {
         "name": "Luxe", "desc": "Gold on black, thin lines, slow and calm: a watch, not a toy",
         "colors": "gold", "corners": 0.7, "shape": "gem", "wavy": False, "motion": "standard", "bounce": 0.2,
@@ -152,14 +159,15 @@ THEMES = {
         "rounding": 8, "gaps_in": 4, "gaps_out": 9, "border": 2, "font": UI_FONT,
         "preview": ["#1f1f28", "#7e9cd8", "#dcd7ba"]},
 }
-ORDER = ["blvcksyxx", "terminal", "glass", "neon", "ember", "frost", "luxe", "oled", "brutal", "sakura",
+ORDER = ["blvcksyxx", "christmas", "terminal", "glass", "neon", "ember", "frost", "luxe", "oled", "brutal", "sakura",
          "catppuccin", "rosepine", "tokyonight", "gruvbox", "nord", "everforest", "kanagawa"]
 THEMES_DIR = DIR + "/themes"
 PRESETS = THEMES_DIR + "/presets.json"
 OLD_PRESETS = DIR + "/presets.json"
 # what a style changes beyond its own keys (Minimal mode, the notification colors, the lock screen style) goes
 # back to how you had it when the next style does not set it, so leaving Brutal gives your round corners back
-EXTRA_KEYS = ("minimal", "notify_colors", "lock_style")
+EXTRA_KEYS = ("minimal", "notify_colors", "lock_style", "snow", "xmas")
+PRESETS = DIR + "/presets.json"
 
 
 def jread(path):
@@ -212,7 +220,7 @@ def user_themes():
     return out
 
 
-# ---------------- V5.03: more of the look in a theme ----------------
+# ---------------- more of the look in a theme ----------------
 # What a theme saved from your desktop also keeps (each one optional; an old theme simply has none of them):
 # the window animations, Minimal mode, the fonts, the cursor, the notification colors and the lock screen style.
 ANIMS = ["calm", "emphasized", "expressive", "glide", "pop"]
@@ -247,6 +255,9 @@ def clean_extra(e):
         out["notify_colors"] = e["notify_colors"]
     if e.get("lock_style") in LOCK_STYLES:
         out["lock_style"] = e["lock_style"]
+    for bk in ("snow", "xmas"):
+        if isinstance(e.get(bk), bool):
+            out[bk] = e[bk]
     return out
 
 
@@ -293,6 +304,12 @@ def apply_extra(ex):
         tool("rice-notify", "set", "colors", ex["notify_colors"])
     if ex.get("lock_style"):
         tool("rice-lock", "set", "style", ex["lock_style"])
+    if "xmas" in ex:      # the Christmas look: lights on the bar and cards, festive icons (desktop.json "xmas")
+        tool("desktop-set", "xmas", "on" if ex["xmas"] else "off")
+    if "snow" in ex:      # falling snow on the desktop (the weather effect), off again when the next style has none
+        if ex["snow"]:
+            tool("rice-vibe", "set", "weather_mode", "snow")
+        tool("rice-vibe", "set", "weather", "on" if ex["snow"] else "off")
 
 
 def current_extra(k):
@@ -306,6 +323,10 @@ def current_extra(k):
     if k == "lock_style":
         v = jread(DIR + "/lock.json").get("style", "cards")
         return v if v in LOCK_STYLES else "cards"
+    if k == "xmas":
+        return jread(DIR + "/desktop.json").get("xmas") is True
+    if k == "snow":
+        return jread(DIR + "/vibe.json").get("weather") is True
     return None
 
 
@@ -808,7 +829,10 @@ def apply(key):
     # the colors last: the wallpaper's colors are made again, and the apps follow (sync)
     # your own theme: its wallpaper too (that makes the colors as well)
     w = t.get("wallpaper", "")
-    if t.get("user") and w and os.path.isfile(w):
+    if t.get("wallpaper_name"):
+        w = repo_wallpaper(t["wallpaper_name"]) or ""
+    if (t.get("user") or t.get("wallpaper_name")) and w and os.path.isfile(w):
+        hp = HOME + "/.config/quickshell/hyprquickpaper/commands.sh"
         # the color mode first without making colors (the wallpaper below makes them, once)
         try:
             open(DIR + "/color-mode", "w").write(t["colors"] + "\n")
@@ -824,7 +848,7 @@ def apply(key):
 
 
 def wave(key):
-    """V6.55: the desktop shows the new style coming in (ThemeWave.qml)"""
+    """The desktop shows the new style coming in (ThemeWave.qml)"""
     try:
         os.makedirs(HOME + "/.cache/rice", exist_ok=True)
         with open(HOME + "/.cache/rice/theme-wave", "w") as f:
@@ -850,7 +874,7 @@ def state():
                       "palette": palette()}))
 
 
-# ---------------- V5.03: sharing themes ----------------
+# ---------------- sharing themes ----------------
 SHARE_DIR = HOME + "/blvcksyxx-themes"
 WALLS = HOME + "/.local/share/rice/theme-walls"
 PIC_EXT = (".jpg", ".jpeg", ".png", ".webp")
@@ -944,7 +968,17 @@ def repo_wallpaper(name):
         pics = subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True, timeout=3).stdout.strip()
     except Exception:
         pics = ""
-    d = (pics if pics and pics != HOME else HOME + "/Pictures") + "/Wallpapers"
+    pics = pics if pics and pics != HOME else HOME + "/Pictures"
+    # the same folder rice-walls and the wallpaper picker use: the first one that exists, in their order. A new
+    # folder is made only when none exists, so the theme can never start a second Wallpapers folder next to yours
+    d = ""
+    for c in (os.environ.get("WALLPAPER_DIR", ""), HOME + "/Pictures/Wallpapers", HOME + "/Wallpapers", pics + "/Wallpapers"):
+        if c and os.path.isdir(c):
+            d = c.rstrip("/")
+            break
+    # no Wallpapers folder yet: keep it in our own cache. A new ~/Pictures/Wallpapers made here would take over from
+    # the folder your pictures are really in, and the picker would show only this one
+    d = d or HOME + "/.cache/rice/wallpapers"
     f = os.path.join(d, name)
     if os.path.isfile(f):
         return f

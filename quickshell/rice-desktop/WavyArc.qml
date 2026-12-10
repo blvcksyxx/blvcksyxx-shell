@@ -13,9 +13,9 @@ Item {
     property real waves: 14
     property real phase: 0
     // the wave moves about 30 times a second, not once every frame of the screen (on a 144 or 240 Hz screen that
-    // was a picture drawn by the processor up to 240 times a second for every moving wave: V4.84)
+    // was a picture drawn by the processor up to 240 times a second for every moving wave)
     Timer {
-        interval: 50; repeat: true      // V4.96: 20 a second (a canvas drawn by the processor)
+        interval: 50; repeat: true      // 20 a second (a canvas drawn by the processor)
         running: wa.visible && wa.moving && wa.wavy && !Look.lite
         onTriggered: wa.phase = (Date.now() % 2200) / 2200 * Math.PI * 2
     }

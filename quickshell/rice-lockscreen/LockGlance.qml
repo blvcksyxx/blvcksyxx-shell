@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// The "Glance" lock screen (V5.03), in the Material 3 Expressive look: a very large clock on the left (the hours in
+// The "Glance" lock screen, in the Material 3 Expressive look: a very large clock on the left (the hours in
 // your accent over the minutes, each digit rolls up when it changes) with your shape turning slowly behind it, the
 // day and the weather above it and the apps that left notifications under it (their icons, never what they say).
 // On the right the music on a wide card and the week. Your picture, the password (and the finger) at the bottom.
@@ -167,7 +167,7 @@ Item {
                 gradient: Gradient { orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: Qt.rgba(gl.acc.r, gl.acc.g, gl.acc.b, 0.45) }
                     GradientStop { position: 0.6; color: "transparent" } } }
-            // V6.10 Vibe: a liquid ring around the cover moves with the music
+            // Vibe: a liquid ring around the cover moves with the music
             LockBeat {
                 x: cover.x + cover.width / 2 - width / 2; y: cover.y + cover.height / 2 - height / 2
                 width: cover.width + 40; height: width

@@ -261,7 +261,7 @@ Item {
             onToggled: function(x) { page.setv("keep_clicked", x ? "on" : "off") }
         }
 
-        // ---------- the sound (V5.02: here too, with its volume) ----------
+        // ---------- the sound (here too, with its volume) ----------
         SectionTitle { text: I18n.t("Sound"); sym: "notifications_active"; sub: I18n.t("For new notifications. Click one to hear it.") }
         Flow {
             width: parent.width

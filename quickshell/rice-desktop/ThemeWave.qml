@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 
-// V6.55: a new style (Settings > Appearance > Themes): a ring of the new key color sweeps out from the middle of
+// a new style (Settings > Appearance > Themes): a ring of the new key color sweeps out from the middle of
 // the screen while the desktop takes its new look. It takes no input and is gone after a second.
 // rice-theme writes "TIME KEY" to ~/.cache/rice/theme-wave when a style has been put on.
 PanelWindow {

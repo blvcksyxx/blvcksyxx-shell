@@ -79,7 +79,7 @@ Item {
         }
     }
     // power-profiles-daemon is installed but not running: turn it on now and at every start (asks for your password).
-    // V4.95: rice-services pp start unmasks it, starts a password agent when none runs, waits until the modes are
+    // rice-services pp start unmasks it, starts a password agent when none runs, waits until the modes are
     // there and says why not (tlp / auto-cpufreq / tuned take its place); before, it often said nothing and did nothing
     property bool ppBusy: false
     property string ppWhy: ""

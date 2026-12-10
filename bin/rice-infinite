@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # MIT License: see LICENSE.
 # rice-infinite: Infinite Desktop (Settings > Desktop > Infinite Desktop). On Hyprland the work is done inside
-# Hyprland by ~/.config/hypr/rice-infinite.lua. Hyprland only (on niri it was rice-canvasd; gone in V4.23).
+# Hyprland by ~/.config/hypr/rice-infinite.lua. Hyprland only (on niri it was rice-canvasd; gone).
 # The mouse needs no permission on Hyprland 0.56+ (the Lua config follows the pointer). rice-canvasd reads the mouse
 # directly only for the push at the edge of the screen (and for all of it on 0.55), which needs the input group.
 #   rice-infinite on | off | toggle
@@ -109,7 +109,7 @@ case "$1" in
     poll=false; polling && poll=true
     printf '{'"$keys"'"hypr":%s,"on":%s,"zoom":%s,"step":%s,"min":%s,"pan":%s,"speed":%s,"dir":%s,"push":%s,"screens":%s,"poll":%s,"input":%s,"group":%s,"loaded":%s,"nixos":%s,"daemon":%s,"devices":%s}\n' \
       "$(hypr && echo true || echo false)" "$([ "$on" = 1 ] && echo true || echo false)" "${z:-1}" \
-      "$(val step "$conf" | grep . || echo 0.12)" "$(val min "$conf" | grep . || echo 0.2)" "$(val pan "$conf" | grep . || echo 180)" "$(val speed "$conf" | grep . || echo 1.0)" "$(val dir "$conf" | grep . || echo 1)" "$(val push "$conf" | grep . || echo 1)" "$(val screens "$conf" | grep -x 0 || echo 1)" "$poll" \
+      "$(val step "$conf" | grep . || echo 0.12)" "$(val min "$conf" | grep . || echo 0.2)" "$(val pan "$conf" | grep . || echo 180)" "$(val speed "$conf" | grep . || echo 1.0)" "$(val dir "$conf" | grep . || echo 1)" "$(val push "$conf" | grep . || echo 1)" "$(val screens "$conf" | grep -x 1 || echo 0)" "$poll" \
       "$(for e in /dev/input/event*; do [ -r "$e" ] && { echo true; exit 0; }; done; echo false)" \
       "$(id -nG 2>/dev/null | tr ' ' '\n' | grep -qx input && echo true || echo false)" \
       "$([ -f "$HOME/.config/hypr/rice-infinite.lua" ] && echo true || echo false)" \

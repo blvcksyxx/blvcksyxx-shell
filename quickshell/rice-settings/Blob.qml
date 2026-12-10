@@ -15,7 +15,7 @@ Canvas {
     property color color: "#33363a"
     property color line: "transparent"
     property real lineWidth: 0
-    // V4.98 Minimal mode: every shape is a plain square (keepShape: a preview of the shapes themselves)
+    // Minimal mode: every shape is a plain square (keepShape: a preview of the shapes themselves)
     property bool keepShape: false
     readonly property bool sqr: M3.sq && !keepShape
     onSqrChanged: requestPaint()

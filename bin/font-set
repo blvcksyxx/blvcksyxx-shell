@@ -139,7 +139,7 @@ def cmd_set(key, val):
     print("Font set: %s" % fam)
 
 
-# ---------------------------------------------------------------- more fonts (V5.02: Settings > Appearance > Fonts >
+# ---------------------------------------------------------------- more fonts (Settings > Appearance > Fonts >
 # Get more fonts). All from Google Fonts (SIL Open Font License), straight from github.com/google/fonts, into
 # ~/.local/share/fonts/blvcksyxx-shell/more/<name>/. name, kind (sans, display, mono), files under google/fonts/main
 GF = "https://raw.githubusercontent.com/google/fonts/main/"

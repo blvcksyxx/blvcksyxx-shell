@@ -12,7 +12,7 @@ ok() { n=$((n + 1)); printf 'ok %d - %s\n' "$n" "$1"; }
 bad() { printf 'not ok %d - %s\n' "$n" "$1"; exit 1; }
 
 # it keeps room only while it stays out: no hover-to-reveal, or held open with its pin (the pin and Pinned on startup
-# stay: Settings > Dock, since V4.95)
+# stay: Settings > Dock)
 grep -q 'readonly property bool reserve: on && dc.reserve !== false && (!autoHide || pinned)' "$dock" \
   && ok "a dock that hides on hover reserves no room" || bad "the dock still reserves room while it hides"
 grep -q 'reveal: on && !Infinite.hideUi && (!autoHide || pinned ||' "$dock" \
@@ -35,3 +35,7 @@ if ! out="$(HOME="$t/home" XDG_DATA_DIRS="$t/a:$t/b" XDG_DATA_HOME="$t/none" "$r
 fi
 out="$(printf '%s' "$out" | python3 -c 'import json, sys; print(" ".join(json.load(sys.stdin)["dock"]["apps"]))')"
 [ "$out" = "kitty steam" ] && ok "a default pin needs its .desktop file" || bad "the default pins are: $out"
+# Settings > Dock > Show pin button: off until it is turned on
+grep -q 'dc.pinButton === true' "$dock" && ok "the pin button is off until it is turned on" || bad "the pin button still shows by default"
+grep -q '"pinButton": false' "$root/settings/rice/desktop.json" && ok "the shipped settings keep the pin button off" || bad "the shipped settings show the pin button"
+grep -q '"pinButton": False' "$root/bin/desktop-set" && ok "a config made by desktop-set keeps the pin button off" || bad "desktop-set turns the pin button on"

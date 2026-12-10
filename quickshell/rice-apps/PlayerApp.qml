@@ -20,7 +20,7 @@ Item {
     property string tab: "home"           // home, songs, albums, artists, videos
     property string albumKey: ""
     property string artist: ""
-    // V4.93: a new page (a tab, an album, an artist) comes in from a little below while it fades in, and its rows and
+    // a new page (a tab, an album, an artist) comes in from a little below while it fades in, and its rows and
     // covers pop in one after another (viewTick tells them)
     property real viewK: 1
     property int viewTick: 0
@@ -286,7 +286,7 @@ Item {
                 if (score > bs) { bs = score; best = [r, g, b] }
             }
             if (best) Theme.dyn = Qt.rgba(best[0], best[1], best[2], 1).toString()
-            unloadImage(src)      // V4.96: every cover stayed in memory after its color was taken
+            unloadImage(src)      // every cover stayed in memory after its color was taken
         }
     }
     onDynColorChanged: { if (!dynColor) Theme.dyn = ""; else if (cur) { coverColor.src = ""; coverColor.take(cur.cover || "") } saveT.restart() }

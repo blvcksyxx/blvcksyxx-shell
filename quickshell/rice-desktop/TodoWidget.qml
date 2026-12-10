@@ -52,7 +52,7 @@ Item {
             }
         }
     }
-    // V4.95: read when todo.json changes (inotify) instead of starting Python every 2.5 seconds
+    // read when todo.json changes (inotify) instead of starting Python every 2.5 seconds
     Trigger { path: td.running ? Quickshell.env("HOME") + "/.config/rice/todo.json" : ""; every: 20000
         onContent: function(t) { if (!td.quiet && !proc.running) proc.running = true } }
     Component.onCompleted: proc.running = true

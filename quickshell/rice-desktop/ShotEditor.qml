@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 
-// V6.55: the shell's own screenshot editor (Snip: E, or Edit on the preview card). Pen, highlighter, arrow, box,
+// the shell's own screenshot editor (Snip: E, or Edit on the preview card). Pen, highlighter, arrow, box,
 // blur (pixels), numbered steps and text, in five colors and three sizes; Ctrl+Z takes the last one back.
 // Save (Enter or Ctrl+S) writes the picture at its full size over the file and copies it; Esc closes.
 // rice-hotcorner writes "TIME PATH" to ~/.cache/rice/shot-edit.

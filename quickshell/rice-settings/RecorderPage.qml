@@ -269,7 +269,7 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: Quickshell.execDetached(["bash", "-c", "\"$HOME/.local/bin/rice-hotcorner\" show \"$1\"", "_", modelData.path])
                     }
-                    // V5.07: a GIF of it (next to the video, copied when it is ready)
+                    // a GIF of it (next to the video, copied when it is ready)
                     Rectangle {
                         anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
                         visible: rcMouse.containsMouse || gifMouse.containsMouse

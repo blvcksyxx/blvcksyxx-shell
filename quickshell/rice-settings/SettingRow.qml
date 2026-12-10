@@ -17,7 +17,7 @@ Item {
     readonly property bool joinable: true
     readonly property bool hasIcon: icon.length > 0 || sym.length > 0
     readonly property real textX: hasIcon ? 70 : 20
-    // V6.55: a setting changed from its default shows a dot by its name and a reset button (↺) beside the control.
+    // a setting changed from its default shows a dot by its name and a reset button (↺) beside the control.
     // ToggleRow, SegRow and SliderRow work it out from their `dflt` (none set: nothing shows)
     property bool changed: false
     signal resetAsked()

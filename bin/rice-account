@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Your account and the other accounts of this computer, for Settings > System > Account (V4.87).
+"""Your account and the other accounts of this computer, for Settings > System > Account.
 
 As you:
   rice-account info                 JSON: you (name, user name, admin ...) and the accounts of this computer

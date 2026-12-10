@@ -65,6 +65,10 @@ PanelWindow {
         NumberAnimation { target: bar; property: "swap"; to: 0; duration: 520; easing.type: Easing.BezierSpline; easing.bezierCurve: Look.decel }
     }
     readonly property bool notch: sty === "notch"
+    // the notch holds the middle (the island and the center modules); the left and right modules are pills
+    // of their own beside it, as Settings shows it. notch_all puts every module in one wide notch (as before)
+    readonly property bool notchAll: notch && bc.notch_all === true
+    readonly property bool notchSides: notch && !notchAll
     // edge: the Dynamic style's look and island, but every side of the bar is one piece with the screen edge
     // (HugShape.qml): the left part reaches the screen's left side, the right part its right side, the middle hangs
     // from the edge with soft curves; the modules sit on tonal pills inside them
@@ -75,7 +79,7 @@ PanelWindow {
     // edge: the dark frame along the edge can be turned off (Settings > Bar > Frame along the edge): then the pills
     // keep their places, without anything behind them
     readonly property bool hugFrame: hug && bc.edge_frame !== false
-    // V6.60 (Settings > Bar styles): frame = the Dynamic look on a bar that is one piece with a frame round the whole
+    // Settings > Bar styles: frame = the Dynamic look on a bar that is one piece with a frame round the whole
     // screen (ScreenFrame.qml); floating = the Dynamic look on one rounded card that floats below the edge
     readonly property bool framed: sty === "frame"
     readonly property bool card: sty === "floating"
@@ -85,7 +89,7 @@ PanelWindow {
     readonly property bool islandNotifs: hasIsland && bc.island_dynamic !== false && bc.island_notifs !== false
     readonly property bool islandVolume: hasIsland && bc.island_dynamic !== false && bc.island_volume !== false
     // the Google style's colors: tonal, made from your theme color (the same as the control center)
-    // (the bar's Transparency is its own now: before V4.83 it was made 0.14 more solid here, so with the default the
+    // (the bar's Transparency is its own now: before it was made 0.14 more solid here, so with the default the
     // bar was nearly solid and its blur could hardly be seen)
     NPal { id: gp; theme: "shell"; alpha: Math.min(1, bar.alpha + 0.04) }
     readonly property var gpal: gp
@@ -119,7 +123,7 @@ PanelWindow {
     readonly property int traySize: Math.min(barH - 8, bc.tray_size ? bc.tray_size : 18)
     readonly property int nws: bc.workspaces ? bc.workspaces : 5
     readonly property string wsStyle: ["pacman", "letters", "numbers", "lines", "squares", "rings", "bubbles", "numpills"].indexOf(bc.ws_style) >= 0 ? bc.ws_style : "dots"
-    // V6.60: how the workspaces move when you switch (Settings > Bar styles > Animation): bouncy (as before), smooth,
+    // how the workspaces move when you switch (Settings > Bar styles > Animation): bouncy (as before), smooth,
     // snappy
     readonly property string wsAnim: ["smooth", "snappy"].indexOf(bc.ws_anim) >= 0 ? bc.ws_anim : "bouncy"
     readonly property int wsEase: wsAnim === "bouncy" ? Easing.OutBack : (wsAnim === "snappy" ? Easing.OutQuint : Easing.OutCubic)
@@ -170,6 +174,7 @@ PanelWindow {
     readonly property color bg: Look.sq ? gp.minSurface : (goo ? gp.surface : Qt.rgba(0.05, 0.05, 0.05, alpha))
     readonly property real gap: hug ? 3 : (floating ? 8 : 0)
     property string cfgText: ""
+    property bool cfgReady: false
     readonly property string home: Quickshell.env("HOME")
 
     Trigger {
@@ -177,9 +182,10 @@ PanelWindow {
         every: 2000
         onContent: function(t) {
             const x = t.trim()
-            if (x === bar.cfgText) return
+            if (x === bar.cfgText && bar.cfgReady) return
             bar.cfgText = x
             try { bar.bc = x === "" ? ({}) : JSON.parse(x) } catch (e) { }
+            bar.cfgReady = true
         }
     }
 
@@ -189,14 +195,15 @@ PanelWindow {
     anchors { top: !atBottom; bottom: atBottom; left: true; right: true }
     // room below for the recording island; windows only keep away from the bar itself
     implicitHeight: barH + gap * 2 + 460      // room for the island's cards (the bar lets the pointer through there)
-    // V6.80: with the frame the bar takes the whole edge, ignoring the room the frame keeps at the sides (its
+    // with the frame the bar takes the whole edge, ignoring the room the frame keeps at the sides (its
     // strips were placed first, so the bar was 8 px short at both ends and the wallpaper showed in its corners);
     // the frame keeps the bar's room for it instead (ScreenFrame.qml).
-    // V6.82: that is exclusiveZone -1 itself. Quickshell turns the mode back to Normal whenever exclusiveZone is
+    // that is exclusiveZone -1 itself. Quickshell turns the mode back to Normal whenever exclusiveZone is
     // set, so "Ignore" with a zone of 0 became "Normal, 0": the bar then kept clear of the frame's strip for it and
     // sat a whole bar higher, with the wallpaper under it
-    exclusionMode: hideOn || !on || framed ? ExclusionMode.Ignore : ExclusionMode.Normal
-    exclusiveZone: framed && !hideOn && on ? -1 : (hideOn || !on ? 0 : barH + gap * 2)
+    readonly property bool ignoreZone: !cfgReady || hideOn || !on || framed
+    exclusionMode: ignoreZone ? ExclusionMode.Ignore : ExclusionMode.Normal
+    exclusiveZone: ignoreZone ? -1 : barH + gap * 2
     // only the bar (and the recording island) take the pointer; auto-hide: only a thin strip at the edge
     mask: Region { item: !bar.on ? hitNone : (bar.shownBar ? hitBar : hitStrip); Region { item: hitRec } Region { item: hitIsl } Region { item: hitMenu } Region { item: hitPop } }
     Item { id: hitMenu; x: bar.gap + trayMenu.x; y: body.y + trayMenu.y; width: trayMenu.visible ? trayMenu.width : 0; height: trayMenu.height }
@@ -227,7 +234,10 @@ PanelWindow {
             const pill = bar.barH / 2
             if (!bar.on) { }
             else if (bar.sty === "island" || bar.sty === "flat" || bar.framed || bar.card) { l.push(bodyBg); r.push(bar.sty === "island" ? pill : (bar.card ? 18 : 0)) }
-            else if (bar.notch) { l.push(notchBody); r.push(notchBg.corner) }
+            else if (bar.notch) {
+                if (notchBg.visible) { l.push(notchBody); r.push(notchBg.corner) }
+                if (bar.notchSides) for (const z of [zl, zr]) if (z.any && !z.onlyIsland) { l.push(z); r.push(pill) }
+            }
             else if (bar.hugFrame) { for (const z of [hl, hc, hr]) if (z.visible) { l.push(z); r.push(18) } }
             else if (bar.hug) { for (const z of [zl, zc, zr]) if (z.any && !z.onlyIsland) { l.push(z); r.push(pill) } }
             else if (body.soft) {
@@ -402,7 +412,7 @@ PanelWindow {
 
     // the window's title, then its app's icon at the end.
     // The icon is found as a file (Icons.qml) and drawn by a plain Image that loads in the background.
-    // V4.02 and before drew it through the icon theme (Quickshell.iconPath + IconImage) right when the window
+    // and before drew it through the icon theme (Quickshell.iconPath + IconImage) right when the window
     // changed: Qt 6.12's SVG icon engine can crash there, and it took the bar and the widgets down with it.
     Component { id: mTitle
         Item {
@@ -618,7 +628,7 @@ PanelWindow {
             HoverLine { on: wm2.containsMouse; color: bar.fg }
         }
     }
-    // ---------- V6.60 focus mode (rice-focus): the time left of your work or your break ----------
+    // ---------- focus mode (rice-focus): the time left of your work or your break ----------
     property var fc: ({ phase: "idle" })
     property real fcNow: Date.now() / 1000
     readonly property bool focusLaid: laid(lay, "focus")
@@ -746,11 +756,8 @@ PanelWindow {
                     Row { visible: mu.playing; anchors.verticalCenter: parent.verticalCenter; spacing: 2; height: 12
                         Repeater { model: 3
                             Rectangle { width: 3; radius: Look.sq ? 0 : (1.5); anchors.bottom: parent.bottom; color: mu.ic
-                                property real h: 4
-                                height: h
-                                SequentialAnimation on h { running: mu.playing && !Look.lite; loops: Animation.Infinite
-                                    NumberAnimation { to: 12; duration: 280 + index * 80; easing.type: Easing.InOutSine }
-                                    NumberAnimation { to: 3; duration: 320 + index * 60; easing.type: Easing.InOutSine } } } } }
+                                height: 3 + 9 * (Look.lite ? 0.3 : muPulse.lv(index))
+                                Pulse { id: muPulse; running: mu.playing && !Look.lite } } } }
                 }
             }
             MouseArea { id: mum; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Sfx.play("click"); bar.popAt(parent, "music") } }
@@ -795,7 +802,7 @@ PanelWindow {
         Behavior on color { ColorAnimation { duration: 300 } }
         border.width: soft && !onlyIsland ? 1 : 0
         border.color: bar.line
-        Frame { visible: Look.sq && Look.frameIn > 0 && zone.soft && !zone.onlyIsland && !bar.hug }      // V4.98 Minimal mode
+        Frame { visible: Look.sq && Look.frameIn > 0 && zone.soft && !zone.onlyIsland && !bar.hug }      // Minimal mode
         Row {
             id: row
             x: Math.round((parent.width - width) / 2); y: Math.round((parent.height - height) / 2)
@@ -829,7 +836,7 @@ PanelWindow {
                         Behavior on opacity { NumberAnimation { duration: 160 } } }
                     Rectangle { visible: slot.pill; anchors.centerIn: parent; width: slot.full; height: bar.barH
                         radius: Look.sq ? 0 : (height / 2); color: bar.bg; border.width: 1; border.color: bar.line
-                        Frame { } }      // V4.98 Minimal mode
+                        Frame { } }      // Minimal mode
                     Loader { id: ld; anchors.centerIn: parent; sourceComponent: bar.compFor(modelData) }
                 }
             }
@@ -850,10 +857,13 @@ PanelWindow {
             Behavior on y { NumberAnimation { duration: 360; easing.type: bar.shownBar ? Easing.OutBack : Easing.InCubic; easing.overshoot: 0.8 } }
         }]
 
+        // Christmas: lights along the bar (Look.xmas)
+        Garland { z: 20; x: 28; y: bar.atBottom ? body.height - height + 1 : -1; width: body.width - 56; sag: 3; bulb: 5; spacing: 30; flip: bar.atBottom; opacity: 0.95 }
+
         // island / flat: one background behind everything
         Rectangle {
             id: bodyBg
-            Frame { }      // V4.98 Minimal mode
+            Frame { }      // Minimal mode
             anchors.fill: parent
             visible: (bar.sty === "island" || bar.sty === "flat" || bar.framed || bar.card) && bar.barK > 0.01
             opacity: bar.barK
@@ -872,14 +882,16 @@ PanelWindow {
         readonly property color frameFill: Look.sq ? gp.minSurface : Qt.rgba(body.hbase.r, body.hbase.g, body.hbase.b, Look.flat ? 1 : Math.min(1, bar.alpha + 0.12))
         // notch: every zone sits inside one notch in the middle of the edge
         readonly property real ngap: 22
-        readonly property real nW: (zl.any ? zl.width : 0) + (zc.any ? zc.width : 0) + (zr.any ? zr.width : 0)
-                                   + ngap * Math.max(0, (zl.any ? 1 : 0) + (zc.any ? 1 : 0) + (zr.any ? 1 : 0) - 1)
+        readonly property real nW: !bar.notchAll ? (zc.any ? zc.width : 0)
+            : (zl.any ? zl.width : 0) + (zc.any ? zc.width : 0) + (zr.any ? zr.width : 0)
+              + ngap * Math.max(0, (zl.any ? 1 : 0) + (zc.any ? 1 : 0) + (zr.any ? 1 : 0) - 1)
         // with the island in the notch, the island sits exactly in the middle of the screen and the notch
         // reaches as far to both sides (the shorter side gets a little more room)
         readonly property string islZone: !bar.notch || !bar.islSlot ? ""
             : ((bar.lay.left || []).indexOf("island") >= 0 ? "left" : ((bar.lay.center || []).indexOf("island") >= 0 ? "center"
             : ((bar.lay.right || []).indexOf("island") >= 0 ? "right" : "")))
-        readonly property real islRel: islZone === "" ? -1
+        readonly property real islRel: islZone === "" || (bar.notchSides && islZone !== "center") ? -1
+            : bar.notchSides ? bar.islSlot.inZone + bar.islSlot.width / 2
             : (islZone === "left" ? 0 : (islZone === "center" ? (zl.any ? zl.width + ngap : 0) : nW - zr.width)) + bar.islSlot.inZone + bar.islSlot.width / 2
         readonly property bool islMid: islRel >= 0
         readonly property real nX: islMid ? Math.round(width / 2 - islRel) : Math.round((width - nW) / 2)
@@ -905,12 +917,14 @@ PanelWindow {
         // ---------- notch background (and its shadow) ----------
         NotchShape {
             id: notchBg
-            visible: bar.notch && bar.barK > 0.01
+            visible: bar.notch && bar.barK > 0.01 && body.nW > 0
             opacity: bar.barK
             flip: bar.atBottom
-            width: Math.round(2 * body.nHalf) + 2 * ear + 40
+            // a little more room round the middle alone, so it reads as a notch and not a tight sleeve
+            readonly property real pad: bar.notchSides ? 34 : 20
+            width: Math.round(2 * body.nHalf) + 2 * ear + 2 * pad
             height: bar.barH + bar.gap
-            x: Math.round(body.width / 2 - body.nHalf) - ear - 20
+            x: Math.round(body.width / 2 - body.nHalf) - ear - pad
             y: bar.atBottom ? 0 : -bar.gap
             fill: Look.sq ? gp.minSurface : Qt.rgba(0.02, 0.02, 0.025, Look.flat ? 1 : bar.alpha)
             shadow: bar.shadowOn
@@ -926,7 +940,7 @@ PanelWindow {
         readonly property color hpill: Qt.rgba(hcard.r, hcard.g, hcard.b, Look.flat ? 1 : Math.min(1, bar.alpha + (bar.hugFrame ? 0.16 : 0.1)))
         // where a part is: its zone, and the island too when it sits there (the island grows on its own, for the
         // player, a notification, a recording; the part grows with it in the same frame). No animation of its own:
-        // V4.82 eased these after the zones and the island, so the parts lagged and swung when they changed
+        // eased these after the zones and the island, so the parts lagged and swung when they changed
         function spanOf(z) {
             let a = z.x, b = z.x + z.width
             if (bar.islSlot && isl.visible && !isl.ghost && z.mods.indexOf("island") >= 0) {
@@ -949,14 +963,14 @@ PanelWindow {
         Hug { id: hc; zn: zc; x: Math.round(sp[0] - body.hpad - ear); width: Math.round(sp[1] - sp[0] + 2 * (body.hpad + ear)) }
         Hug { id: hr; zn: zr; openR: true; x: Math.round(sp[0] - body.hpad - ear); width: body.width - x + bar.gap }
 
-        Zone { id: zl; mods: bar.lay.left || []; soft: body.soft; opacity: bar.barK; visible: bar.barK > 0.01
-            x: bar.notch ? body.nX : (bar.hug ? 8 : body.edge) }
+        Zone { id: zl; mods: bar.lay.left || []; soft: body.soft || bar.notchSides; opacity: bar.barK; visible: bar.barK > 0.01
+            x: bar.notchAll ? body.nX : (bar.hug ? 8 : body.edge) }
         Zone { id: zc; mods: bar.lay.center || []; soft: body.soft; opacity: bar.barK; visible: bar.barK > 0.01
-            x: Math.round(bar.notch ? body.nX + (zl.any ? zl.width + body.ngap : 0) : (body.width - width) / 2) }
-        Zone { id: zr; mods: bar.lay.right || []; soft: body.soft; opacity: bar.barK; visible: bar.barK > 0.01
-            x: bar.notch ? body.nX + body.nW - width : body.width - width - (bar.hug ? 8 : body.edge) }
+            x: Math.round(bar.notch ? body.nX + (bar.notchAll && zl.any ? zl.width + body.ngap : 0) : (body.width - width) / 2) }
+        Zone { id: zr; mods: bar.lay.right || []; soft: body.soft || bar.notchSides; opacity: bar.barK; visible: bar.barK > 0.01
+            x: bar.notchAll ? body.nX + body.nW - width : body.width - width - (bar.hug ? 8 : body.edge) }
 
-        // ---------- V6.60 frame: the other three sides of the screen ----------
+        // ---------- frame: the other three sides of the screen ----------
         ScreenFrame {
             screen: bar.screen
             shown: bar.framed && bar.on && bar.shownBar && bar.swap < 0.5
@@ -983,11 +997,13 @@ PanelWindow {
             areaW: body.width
             fill: bar.notch ? notchBg.fill : (bar.hug ? body.hpill : (bar.goo ? gp.surface : Qt.rgba(bar.bg.r, bar.bg.g, bar.bg.b, Math.min(1, bar.alpha + 0.14))))
             // at rest it only casts a shadow when it stands alone (not inside the notch or a pill with modules)
-            flatRest: bar.notch || !bar.islAlone
+            // Issue #43: a bar that is one background (Island, Flat, Frame, Floating) holds the island like the
+            // notch does: no darker pill of its own, which stood as tall as the bar and over its outline
+            flatRest: bar.notch || bar.sty === "island" || bar.sty === "flat" || bar.framed || bar.card || !bar.islAlone
             readonly property real cx: bar.islSlot ? bar.islSlot.bx + bar.islSlot.width / 2 : body.width / 2
             x: Math.round(Math.max(0, Math.min(body.width - width, cx - width / 2)))
             y: bar.atBottom ? bar.barH - height : 0
-            // V6.01: the part of the bar it sits in (its zone, or the zone with the island in the Edge style)
+            // the part of the bar it sits in (its zone, or the zone with the island in the Edge style)
             readonly property Item part: !bar.islSlot ? null
                 : ((bar.lay.left || []).indexOf("island") >= 0 ? zl : ((bar.lay.center || []).indexOf("island") >= 0 ? zc
                 : ((bar.lay.right || []).indexOf("island") >= 0 ? zr : null)))

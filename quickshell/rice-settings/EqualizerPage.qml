@@ -3,7 +3,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Shapes
 
-// Settings > Sound & language > Equalizer (V6.60): how your music, games and calls sound, through EasyEffects
+// Settings > Sound & language > Equalizer: how your music, games and calls sound, through EasyEffects
 // (rice-eq). The curve shows the preset: the low notes on the left, the high ones on the right; it glides from one
 // preset to the next.
 Item {

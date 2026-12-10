@@ -5,8 +5,7 @@
 <p align="center">
   <b>A Hyprland and niri rice with its own Quickshell settings app, bar, launcher, desktop widgets and a dock.</b><br>
   Everything is set with sliders and switches in one app. No config editing.<br>
-  A fork of the original shell by
-  <a href="https://github.com/shadowww-dev">shadoww.dev</a>, maintained by
+  A fork of the original shell, maintained by
   <a href="https://github.com/blvcksyxx">blvcksyxx</a>.
 </p>
 
@@ -28,7 +27,7 @@
   <a href="https://github.com/blvcksyxx/blvcksyxx-shell/stargazers"><img src="https://img.shields.io/github/stars/blvcksyxx/blvcksyxx-shell?style=for-the-badge&labelColor=11111b&logo=starship&logoColor=f5c542&color=f5c542" alt="Stars"></a>
   <a href="https://github.com/blvcksyxx/blvcksyxx-shell/commits"><img src="https://img.shields.io/github/last-commit/blvcksyxx/blvcksyxx-shell?style=for-the-badge&labelColor=11111b&logo=git&logoColor=white&color=4c566a&label=updated" alt="Last commit"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea043?style=for-the-badge&labelColor=11111b&logo=opensourceinitiative&logoColor=white" alt="MIT license"></a>
-  <a href="https://www.tiktok.com/@shadoww.dev"><img src="https://img.shields.io/badge/TikTok-shadoww.dev-ff0050?style=for-the-badge&labelColor=11111b&logo=tiktok&logoColor=white" alt="TikTok"></a>
+  <a href="https://shell.blvcksyxx.xyz"><img src="https://img.shields.io/badge/website-shell.blvcksyxx.xyz-8B7BFF?style=for-the-badge&labelColor=11111b&logo=firefox&logoColor=white" alt="Website"></a>
 </p>
 
 <p align="center">
@@ -46,27 +45,29 @@
 Screenshots of the running shell. More on the [website](https://shell.blvcksyxx.xyz/#previews).
 
 <p align="center">
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/desktop-1080.webp?v=3.0.0-1" alt="blvcksyxx shell desktop" width="100%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/desktop-1080.webp?v=3.1.0-1" alt="blvcksyxx shell desktop" width="100%"></a>
 </p>
 <p align="center">
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-home.webp?v=3.0.0-1" alt="blvcksyxx shell Settings home" width="100%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-home.webp?v=3.1.0-1" alt="blvcksyxx shell Settings home" width="100%"></a>
 </p>
 <p align="center">
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-bar-styles.webp?v=3.0.0-1" alt="blvcksyxx shell bar styles" width="49%"></a>
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-themes.webp?v=3.0.0-1" alt="blvcksyxx shell themes" width="49%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-bar-styles.webp?v=3.1.0-1" alt="blvcksyxx shell bar styles" width="49%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-themes.webp?v=3.1.0-1" alt="blvcksyxx shell themes" width="49%"></a>
 </p>
 <p align="center">
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-launcher.webp?v=3.0.0-1" alt="blvcksyxx shell launcher" width="49%"></a>
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-keybinds.webp?v=3.0.0-1" alt="blvcksyxx shell keybinds" width="49%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-launcher.webp?v=3.1.0-1" alt="blvcksyxx shell launcher" width="49%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-keybinds.webp?v=3.1.0-1" alt="blvcksyxx shell keybinds" width="49%"></a>
 </p>
 <p align="center">
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-screen-time.webp?v=3.0.0-1" alt="blvcksyxx shell Screen time" width="49%"></a>
-  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-update.webp?v=3.0.0-1" alt="blvcksyxx shell Update Center up to date on v3.0.0" width="49%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-screen-time.webp?v=3.1.0-1" alt="blvcksyxx shell Screen time" width="49%"></a>
+  <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-update.webp?v=3.1.0-1" alt="blvcksyxx shell Update Center up to date on v3.1.0" width="49%"></a>
 </p>
 
-**v3.0.0** brings the whole upstream V4.85–V6.82 update into blvcksyxx shell: Files, Photos, Music and Videos, Presets, Profiles, Care, Vibe, Screen time, Focus mode, the Equalizer, 17 styles, 9 bar styles and the new Material 3 launcher. The Toolbox is gone, as upstream removed it in V4.92; `rice-find` takes over its file search and currency rates. The fork keeps its Edge bar default, the Onyx widget style, the clipboard widget, the bottom-right control-centre corner, the crescent-moon welcome logo and the fast launcher toggle. [release notes](docs/releases/v3.0.0.md).
+**v3.1.0** brings uninstall and reinstall, the installer's extras, the Notch bar style, a visualizer on any screen edge, the stability pass, performance profiles and the Christmas theme. The fork keeps the Edge bar and the Onyx widget style as defaults, the input group stays off, and every new path and string says blvcksyxx. [release notes](docs/releases/v3.1.0.md).
 
-**v2.1.1** added the Toolbox opening from the top-right screen corner. **v2.1.0** brought the whole upstream V4.84 update and the fork's game library, Markdown notes, clipboard widget, privacy panel and local text work. [release notes](docs/releases/v2.1.0.md).
+**v3.0.0** brought Files, Photos, Music and Videos, Presets, Profiles, Care, Vibe, Screen time, Focus mode, the Equalizer, 17 styles, 9 bar styles and the Material 3 launcher. The Toolbox is gone; `rice-find` takes over its file search and currency rates.
+
+**v2.1.1** added the Toolbox opening from the top-right screen corner. **v2.1.0** brought the game library, Markdown notes, clipboard widget, privacy panel and local text work. [release notes](docs/releases/v2.1.0.md).
 
 **v2.0 highlights:** the Edge bar, the Toolbox (`SUPER + X`), screenshot text / translation / colour picking, the record menu, the key sheet, your own themes with export and import, files in the launcher and live wallpapers on the login screen. Full list in the [release notes](docs/releases/v2.0.0.md).
 
@@ -81,7 +82,7 @@ The bar, the welcome window and Settings show **your distro's logo** automatical
 | **EndeavourOS, Garuda** | Arch route | `./install.sh` |
 | **Artix Linux** | supported | `./install.sh` (OpenRC, runit, s6 or dinit: Arch's repos turned on, services with your init, a login session with D-Bus) |
 | **Fedora, Nobara** | new in V2.60 | `./install.sh` (COPR for Hyprland and Quickshell) |
-| **Gentoo** | new in V6.70 | `./install.sh` (OpenRC or systemd: GURU and hyproverlay turned on, everything emerged with `install/gentoo.sh`) |
+| **Gentoo** | new in V3.0.0 | `./install.sh` (OpenRC or systemd: GURU and hyproverlay turned on, everything emerged with `install/gentoo.sh`) |
 | **Bazzite, Silverblue** | commands only | the installer prints the `rpm-ostree` steps |
 | **Manjaro** | may not work | its packages are held back, Hyprland can be older than 0.55 |
 
@@ -141,6 +142,13 @@ The installer asks which window manager you want (Hyprland, niri or both), insta
 | `--no-packages` | skip the package step |
 | `--dry-run` | show what would happen, change nothing |
 | `--restore` | put back the files from the last backup |
+| `--skip=kitty,fish,...` / `--minimal` | leave out extras you do not want (Waybar, kitty, fish, Nautilus, fastfetch, btop, cava, terminal toys, GNOME Calendar, pavucontrol, live wallpapers); `--all-extras` brings them back. **Choose what to install** in the menu asks one by one |
+| `--reinstall` | every file written again, your own edits too (they are backed up first) |
+| `--uninstall` | take the shell off this computer (same as `rice-uninstall`) |
+
+**No installer?** [docs/MANUAL.md](docs/MANUAL.md) installs the shell by hand on any distro (Chimera, Void, Alpine, Debian ...), piece by piece, with only the parts you want.
+
+**Uninstall:** `rice-uninstall` (or `./install.sh --uninstall`). It stops the shell, puts back the files you had before the first install and moves everything the shell added to `~/blvcksyxx-shell-removed-<time>/`, so nothing is lost until you delete that folder. `--keep-settings` keeps your Settings for later, `--packages` also offers to remove the shell's programs (your package manager shows the list and asks), `-n` only shows what it would do.
 
 **Updating:** Settings > **Update Center** > Update now (the steps show live, no terminal), the update notification, or `rice-update` in a terminal.
 
@@ -160,11 +168,11 @@ The installer asks which window manager you want (Hyprland, niri or both), insta
 | **Wallpaper picker** | SUPER + W: your wallpapers in a sheet with search, shuffle and keys; colors follow (a black, white or grey wallpaper gives grey colors) |
 | **Wallpapers** | animations when one comes in (Ripple from your pointer, Wave, Wipe, Portal, Fade, Slide, Dissolve), a slideshow, **live wallpapers** (videos, with mpvpaper), **moving wallpapers drawn by the shell** (Aurora, Starfall, Orbit, Mesh: no video needed, still in Gaming and Light mode), your Waypaper folders, space wallpapers in the Material style |
 | **Desktop menu** | right-click the desktop: your wallpapers in a row, quick switches (next wallpaper, night light, Do Not Disturb, gaming mode, lock) and the places you change most in Settings, in Material 3 with frosted glass |
-| **Themes** | a whole look in one click (blvcksyxx, Terminal, Glass, Neon, Ember, Frost, Luxe, OLED, Brutal, Sakura, Catppuccin, Rosé Pine, Tokyo Night, Gruvbox, Nord, Everforest, Kanagawa), a custom key colour from any `#RRGGBB` in Settings > Appearance > Colors (`rice-colors custom #8B7BFF`), and your colors in VSCodium / VS Code and Discord (Vesktop, Vencord, Equicord, BetterDiscord). Save the look you have now under a name; your themes live in `~/.config/rice/themes/presets.json`, survive updates and backups, and export / import as plain JSON |
+| **Themes** | a whole look in one click (blvcksyxx, Christmas, Terminal, Glass, Neon, Ember, Frost, Luxe, OLED, Brutal, Sakura, Catppuccin, Rosé Pine, Tokyo Night, Gruvbox, Nord, Everforest, Kanagawa), a custom key colour from any `#RRGGBB` in Settings > Appearance > Colors (`rice-colors custom #8B7BFF`), and your colors in VSCodium / VS Code and Discord (Vesktop, Vencord, Equicord, BetterDiscord). Save the look you have now under a name; your themes live in `~/.config/rice/themes/presets.json`, survive updates and backups, and export / import as plain JSON |
 | **Care** | Settings > System > Care: what the shell uses part by part with one-click fixes, updates for the whole system (a snapshot first with snapper or timeshift), cleaning up, and **your whole setup in one backup file** to put back anywhere |
 | **Vibe** | Settings > Appearance > Vibe: the desktop moves with your music. The shell takes the colors of the cover while a song plays, a Liquid or Dots visualizer on the bar, a glow along the bottom of the screen, the island breathes with the beat, moving wallpapers dance, a ring around the cover on the lock screen, the lyrics big on the desktop line by line, and rain, snow, fog, cherry petals or fireflies on the desktop |
 | **Styles** | Settings > Appearance > Themes: 17 styles, among them Catppuccin, Rosé Pine, Tokyo Night, Gruvbox, Nord, Everforest, Kanagawa, Luxe, OLED, Brutal and Sakura. One click sets the colors, shapes, bar, fonts, notifications and lock screen together |
-| **Presets** | Settings > Appearance > Presets: a whole desktop in one click (blvcksyxx, Starfall, Fuji, Manga, Torii, Blue Sakura, Plum Blossom, Black Sand, City Lights, Evening, Cloud Hill, Dark Forest, Lavender, Night Sakura and Teal Street), each shown as a picture of its wallpaper, bar, launcher, lock screen and login screen. The first one you use keeps **My setup** so you can go back |
+| **Presets** | Settings > Appearance > Presets: a whole desktop in one click (blvcksyxx, Christmas, Starfall, Fuji, Manga, Torii, Blue Sakura, Plum Blossom, Black Sand, City Lights, Evening, Cloud Hill, Dark Forest, Lavender, Night Sakura and Teal Street), each shown as a picture of its wallpaper, bar, launcher, lock screen and login screen. The first one you use keeps **My setup** so you can go back |
 | **Profiles** | Settings > System > Profiles: keep whole looks under a name and switch with one click (`rice-profile use NAME`) |
 | **Screenshots** | A card after each shot (edit, copy, pin, delete), a built-in editor with arrows, boxes, blur, steps and text, screenshots pinned over your windows, and QR codes read to the clipboard |
 | **Screenshot extras** | in the screenshot tool, `T` reads the text in the region with `tesseract` and copies it, `L` translates it (with `translate-shell`; Google's endpoint only when you press Translate), `G` searches with the picture, and the Color mode copies the colour of the pixel you click; the result card keeps the text or colour on the clipboard |
@@ -196,7 +204,7 @@ The installer asks which window manager you want (Hyprland, niri or both), insta
 | **Welcome intro** | once after installing: night falls over the desktop, a few words, the crescent-moon logo draws itself in, then **Make it yours**: pick a look, the dock and the bar while you watch your desktop change behind the night. "Take a look" opens it up again and Settings starts a short tour (it lights up one part at a time). Play it again with `rice-welcome show`, only the tour: `rice-welcome tour` |
 | **Performance & gaming** | one switch turns off all blur and transparency (Hyprland, kitty, bar, launcher, notifications, dock, widgets); Gaming mode with options to keep blur, animations, shadows or gaps, Do Not Disturb (Settings > Services) |
 | **Your settings everywhere** | `./sync.sh` saves your Settings choices to `settings/`, `./install.sh` puts them on your other computers (files you changed there are kept) |
-| **Languages** | Settings in 20 languages (English, Polish, Portuguese, Spanish, French, German, Italian, Dutch, Russian, Ukrainian, Turkish, Czech, Swedish, Romanian, Hungarian, Japanese, Korean, Chinese, Indonesian, Vietnamese); the desktop in many of them. The new v3.0.0 pages are complete in English; the Russian translation follows, and a missing line falls back to English instead of showing an empty label |
+| **Languages** | Settings in 20 languages (English, Polish, Portuguese, Spanish, French, German, Italian, Dutch, Russian, Ukrainian, Turkish, Czech, Swedish, Romanian, Hungarian, Japanese, Korean, Chinese, Indonesian, Vietnamese); the desktop in many of them. The new v3.1.0 strings are translated to Russian too, and a missing line falls back to English instead of showing an empty label |
 | **Installer** | interactive (Install, Update, Choose, Restore), backs up everything, supports Arch, CachyOS, Artix, Fedora, Gentoo and NixOS, warns when Hyprland is too old; a wallpaper is put on right after installing |
 
 ## Keybinds
@@ -222,6 +230,7 @@ The installer asks which window manager you want (Hyprland, niri or both), insta
 | `SUPER + CTRL + ←/→` | previous / next window in the stack |
 | `SUPER + CTRL + SHIFT + ←/→` | put the window into the stack next to it |
 | `SUPER + M` | exit Hyprland |
+| `SUPER + L` | lock the screen |
 | `SUPER + ←/→/↑/↓` | move focus |
 | `SUPER + 1 … 0` | go to workspace |
 | `SUPER + SHIFT + 1 … 0` | move window to workspace |
@@ -230,6 +239,10 @@ The installer asks which window manager you want (Hyprland, niri or both), insta
 | `SUPER + scroll` | next/previous workspace |
 | `SUPER + left mouse` | drag window |
 | `SUPER + right mouse` | resize window |
+| `SUPER + F` | Infinite Desktop |
+| `SUPER + SHIFT + F` / `SUPER + CTRL + F` | fullscreen / maximize (keep the bar) |
+| `SUPER + B` | web browser (pick it in Settings > Look & Feel) |
+| `SUPER + /` | all the keys |
 | `ALT + ]` / `ALT + [` | volume up / down |
 | `SUPER + F12` / `F11` / `F10` | volume up / down / mute (with on-screen display) |
 | media keys | play/pause, next, previous |
@@ -257,6 +270,9 @@ The installer asks which window manager you want (Hyprland, niri or both), insta
 | `nix/`, `flake.nix` | NixOS module |
 | `.github/` | CI (shellcheck, dry-run install) and issue template |
 
+## Contributing
+Bug fixes and small improvements are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md), and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the shell is put together. Report a problem with `rice-report` (or Settings > About > Report a problem).
+
 ## Maintainers
 `./sync.sh` copies your current setup from this machine into the repo (paths become `@HOME@`, no username is stored) and scans for secrets. Your choices in Settings go to `settings/`; `./install.sh` applies them on other computers, keeps files you changed there, and `./install.sh --update --use-saved-settings` takes the saved ones anyway.
 
@@ -268,6 +284,8 @@ To release a new version, put the new number in `VERSION` (for example `2.03`) a
 - The redesign of Settings and the shell in V3.23 was inspired by his **Iridium** shell.
 
 Thank you for the time and work you put into them. Please check out and star his projects.
+
+**notwafel** for the audits, fixes and tests (#15, #25, #26, #28, #36, #38, #42, #44), and **M4rtwy**, **Patrick-M3ndes** and everyone who sent a fix or a report.
 
 The idea of the Dynamic bar's island, a clock that grows into the player, notifications and more, comes from [hyprdots](https://github.com/fedyaqq34356/hyprdots) by fedyaqq34356. The island here is written from scratch.
 

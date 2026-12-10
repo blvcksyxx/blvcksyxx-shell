@@ -18,7 +18,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.surfaceHighest
         Pic { anchors.fill: parent; radius: Theme.sq ? 0 : (14); res: 96; source: Theme.url(m.t.cover || ""); onSourceChanged: miniIn.restart() }
-        // V4.93: a new song: the cover turns and springs in
+        // a new song: the cover turns and springs in
         SequentialAnimation { id: miniIn
             ParallelAnimation { NumberAnimation { target: c; property: "scale"; to: 0.7; duration: Theme.d(110) }
                                 NumberAnimation { target: c; property: "rotation"; to: -10; duration: Theme.d(110) } }

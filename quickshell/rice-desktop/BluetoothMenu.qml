@@ -8,7 +8,7 @@ import QtQuick
 PanelWindow {
     screen: Mon.screen
     id: wm
-    // Minimal mode: the bar's own tinted surface, so the menu matches the bar (V5.02: it was near black)
+    // Minimal mode: the bar's own tinted surface, so the menu matches the bar (it was near black)
     NPal { id: sqPal; theme: "shell"; alpha: 0.94 }
     property bool open: false
     property real t: 0
@@ -26,7 +26,7 @@ PanelWindow {
     readonly property real alpha: Look.flat ? 1 : 0.62
     readonly property color bg: Look.sq ? sqPal.minSurface : Qt.rgba(0.05, 0.05, 0.05, alpha)
     property var bc: ({})
-    // V4.95: opened from the dock ("dock:SPACE" after the place): it opens above the dock, not by the bar
+    // opened from the dock ("dock:SPACE" after the place): it opens above the dock, not by the bar
     property real dockSpace: -1
     readonly property bool fromDock: dockSpace >= 0
     readonly property bool atBottom: fromDock || bc.position === "bottom"
@@ -61,7 +61,7 @@ PanelWindow {
             list.push({ mac: f[0], name: f[1], active: conn, paired: paired, icon: f[4].trim(), batt: parseInt(f[5]) })
         }
         list.sort(function(a, b) { return a.active !== b.active ? (a.active ? -1 : 1) : (a.paired !== b.paired ? (a.paired ? -1 : 1) : a.name.localeCompare(b.name)) })
-        // V4.94: only when something changed (every read made all the rows again: they flashed in every 4 s)
+        // only when something changed (every read made all the rows again: they flashed in every 4 s)
         const js = JSON.stringify(list)
         if (js === netsJs) return
         netsJs = js
@@ -158,7 +158,7 @@ PanelWindow {
     readonly property real listH: shown * rowH + (nets.length === 0 && radio && scanning ? 52 : 0)
     Rectangle {
         id: card
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         width: wm.cardW
         height: head.height + 14 + wm.listH + (wm.msg !== "" ? (wm.msg.length > 52 ? 48 : 34) : 0) + 14
         Behavior on height { NumberAnimation { duration: 360; easing.type: Easing.BezierSpline; easing.bezierCurve: Look.emph } }

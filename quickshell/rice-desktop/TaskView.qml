@@ -78,7 +78,7 @@ PanelWindow {
     // ---------- what it shows ----------
     readonly property real aspect: d ? Math.max(0.3, d.w / Math.max(1, d.h)) : 16 / 9
     // only while it is on the screen: closed, every card and every live picture of a window is let go. (Before
-    // V4.84 they stayed after the first use, and each window kept being captured, every frame, behind everything:
+    // they stayed after the first use, and each window kept being captured, every frame, behind everything:
     // lag and a lot of memory)
     readonly property bool alive: open || t > 0.01
     readonly property var wins: d && alive ? d.wins : []
@@ -226,7 +226,7 @@ PanelWindow {
     // the sheet with the workspaces
     Rectangle {
         id: sheet
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         visible: tv.mode === "overview"
         width: grid.width + 32; height: grid.height + 32
         anchors.horizontalCenter: parent.horizontalCenter
@@ -410,7 +410,7 @@ PanelWindow {
     readonly property real tileW: Math.min(250, (width * 0.9 - 24 - 10 * Math.max(0, mru.length - 1)) / Math.max(1, mru.length))
     Rectangle {
         id: strip
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         visible: tv.mode !== "overview"
         anchors.centerIn: parent
         width: srow.width + 24; height: srow.height + 24

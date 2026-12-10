@@ -37,6 +37,7 @@ SCHEMES = [
     ("ash",    "Ash",     "mono",   "scheme-neutral",    "#8a8a8a", G, ["#141414", "#a8a8a8", "#ececec"]),
     ("ink",    "Ink",     "mono",   "scheme-neutral",    "#202020", G, ["#050505", "#707070", "#d0d0d0"]),
     # colors
+    ("christmas", "Christmas", "color", "scheme-fidelity", "#c8343f", A, ["#0f1d17", "#e0464f", "#f6efe2"]),
     ("ocean",  "Ocean",   "color",  "scheme-tonal-spot", "#0a84c8", A, ["#08121c", "#4db5f0", "#e4f2fb"]),
     ("sky",    "Sky",     "color",  "scheme-tonal-spot", "#4aa8ff", A, ["#0b1420", "#7fc0ff", "#e6f1ff"]),
     ("teal",   "Teal",    "color",  "scheme-tonal-spot", "#00897b", A, ["#08171a", "#3cc7b6", "#dff5f2"]),
@@ -49,7 +50,7 @@ SCHEMES = [
     ("rose",   "Rose",    "color",  "scheme-tonal-spot", "#ec6a8c", A, ["#1a0e12", "#f48fa8", "#ffe4ea"]),
     ("orchid", "Orchid",  "color",  "scheme-tonal-spot", "#9b8cff", A, ["#100e1c", "#b5a9ff", "#ece9ff"]),
     ("violet", "Violet",  "color",  "scheme-tonal-spot", "#7e57c2", A, ["#120d1c", "#a58bdc", "#ece4f7"]),
-    # V5.02: more colors
+    # more colors
     ("arctic",   "Arctic",   "color", "scheme-tonal-spot", "#88c0d0", A, ["#0e1418", "#9fd3e3", "#e6f4f8"]),
     ("cobalt",   "Cobalt",   "color", "scheme-fidelity",   "#2f5bea", A, ["#0a0f20", "#7f9cff", "#e5eaff"]),
     ("indigo",   "Indigo",   "color", "scheme-tonal-spot", "#3f51b5", A, ["#0e1020", "#9aa5f0", "#e7e9fb"]),
@@ -68,7 +69,7 @@ SCHEMES = [
     ("aqua",     "Aqua",     "color", "scheme-fidelity",   "#00bcd4", A, ["#06161a", "#5fe0f0", "#dcf8fc"]),
     ("neon",     "Neon",     "color", "scheme-fruit-salad", "#c51162", A, ["#14091a", "#ff7ad9", "#ffe3f6"]),
     ("rainbow",  "Rainbow",  "color", "scheme-rainbow",    "#5c6bc0", A, ["#0f1018", "#ffb86b", "#e9eaff"]),
-    # V6.55: the palettes people love on GitHub (their key colors, made into a full scheme by matugen)
+    # the palettes people love on GitHub (their key colors, made into a full scheme by matugen)
     ("catppuccin", "Catppuccin", "color", "scheme-tonal-spot", "#cba6f7", A, ["#1e1e2e", "#cba6f7", "#cdd6f4"]),
     ("rosepine",   "Rosé Pine",  "color", "scheme-tonal-spot", "#c4a7e7", A, ["#191724", "#ebbcba", "#e0def4"]),
     ("tokyonight", "Tokyo Night", "color", "scheme-fidelity",  "#7aa2f7", A, ["#1a1b26", "#7aa2f7", "#c0caf5"]),

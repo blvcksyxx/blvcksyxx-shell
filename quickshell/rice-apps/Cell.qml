@@ -19,7 +19,7 @@ Item {
     readonly property bool dropOn: da.containsDrag && !(selected && da.drag.source)
     readonly property real tileW: width - 28
     function want() { if (kind === "video" || kind === "pdf") fv.needThumb(filePath) }
-    // V4.93: it pops in when a folder opens (one after another, from the top left of what you see)
+    // it pops in when a folder opens (one after another, from the top left of what you see)
     property real pop: 1
     SequentialAnimation {
         id: popA
@@ -30,7 +30,7 @@ Item {
     Connections { target: c.fv; function onNavTickChanged() { popA.restart() } }
     opacity: pop
     scale: 0.86 + 0.14 * pop
-    // V4.93: the picture lifts a little under the pointer
+    // the picture lifts a little under the pointer
     property real lift: ma.pressed ? 0.95 : (ma.containsMouse ? 1.04 : 1)
     Behavior on lift { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutBack; easing.overshoot: 1.6 } }
     onFilePathChanged: want()

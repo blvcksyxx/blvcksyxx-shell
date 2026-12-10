@@ -3,7 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 
-// V6.60: a screen recording was saved. Its card comes up in the corner (not going away while the pointer is on it):
+// a screen recording was saved. Its card comes up in the corner (not going away while the pointer is on it):
 // play it, Trim (a strip of its frames with two handles: keep the part between them as a new file, or make a GIF
 // of just that part), a GIF of all of it, copy the file, the folder, delete (to the trash; ask twice).
 // rice-hotcorner writes "TIME PATH" to ~/.cache/rice/rec-card; rec-strip gives the length and the frames.

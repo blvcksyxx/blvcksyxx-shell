@@ -14,11 +14,11 @@ Singleton {
     property int rev: 0               // goes up when new files are known: bindings that use get() look again
     property var pending: []
     property var asked: ({})
-    // Edit mode > Icons > Icon pack (V4.89): an icon theme of this computer drawn before the system's one ("" = the system's)
+    // Edit mode > Icons > Icon pack: an icon theme of this computer drawn before the system's one ("" = the system's)
     property string theme: ""
     onThemeChanged: { ic.files = ({}); ic.asked = ({}); ic.pending = []; ic.rev++ }
 
-    // V4.89: the themed looks (Edit mode > Icons): an app drawn as one plain sign in your theme's colors, like the
+    // the themed looks (Edit mode > Icons): an app drawn as one plain sign in your theme's colors, like the
     // themed icons of Android. Known apps get their own sign (Nerd Font glyphs); others keep their picture, recolored.
     readonly property var glyphRules: [
         [/libreoffice.*writer|writer$/, 0xF37C], [/libreoffice.*calc/, 0xF378], [/libreoffice.*impress/, 0xF37A], [/libreoffice/, 0xF376],

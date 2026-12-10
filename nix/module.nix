@@ -3,7 +3,7 @@
 #
 #   imports = [ /path/to/blvcksyxx-shell/nix/module.nix ];      (or the flake: inputs.blvcksyxx-shell.nixosModules.default)
 #   programs.blvcksyxx-shell.user = "shadow";                   your user (login screen wallpaper follows it)
-#   programs.blvcksyxx-shell.inputGroup = true;                 Infinite Desktop: the push at the edge (see the option)
+#   programs.blvcksyxx-shell.inputGroup = true;                 Infinite Desktop: the push at the edge (off by default; see the option)
 #
 # Options (all optional): enable (true), user (null), niri (true), extras (true: live wallpapers, video previews),
 # sddm (false: the shell's login screen; it follows your wallpaper when user is set).

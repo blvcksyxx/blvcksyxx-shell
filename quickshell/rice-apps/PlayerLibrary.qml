@@ -47,7 +47,7 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         bottomMargin: 16
-        reuseItems: false      // V5.00: like Files (a reused row could stay on screen from the list before)
+        reuseItems: false      // like Files (a reused row could stay on screen from the list before)
         cacheBuffer: 400
         delegate: TrackRow { required property var modelData; required property int index; width: songs.width; pl: lb.pl; t: modelData; list: lb.pl.songs; idx: index }
     }
@@ -300,7 +300,7 @@ Item {
             width: c.width - 16; height: width
             radius: Theme.sq ? 0 : (c.round ? width / 2 : Theme.rXL)
             color: Theme.surfaceHigh
-            // V4.93: it lifts a little under the pointer, and pops in when the page opens
+            // it lifts a little under the pointer, and pops in when the page opens
             scale: (cm.pressed ? 0.95 : (cm.containsMouse ? 1.04 : 1)) * (0.8 + 0.2 * c.pop)
             Behavior on scale { NumberAnimation { duration: Theme.d(240); easing.type: Easing.OutBack; easing.overshoot: 1.5 } }
             Ic { anchors.centerIn: parent; name: c.round ? "artist" : "album"; size: parent.width * 0.3; color: Theme.inkVar }

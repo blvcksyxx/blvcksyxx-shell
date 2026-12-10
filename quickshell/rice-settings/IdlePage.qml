@@ -21,7 +21,7 @@ Item {
     }
     readonly property bool classic: v("style", "cards") === "classic"
     readonly property bool glance: v("style", "cards") === "glance"
-    // V5.03: unlock with a finger (rice-lock fingerprint: is there a reader with a finger enrolled)
+    // unlock with a finger (rice-lock fingerprint: is there a reader with a finger enrolled)
     property var fpInfo: ({ ok: false, why: "" })
     Process {
         running: true

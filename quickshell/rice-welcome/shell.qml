@@ -288,7 +288,7 @@ ShellRoot {
             }
         }
 
-        // ---------- V5.07: Make it yours (a preset, the dock, the bar) ----------
+        // ---------- Make it yours (a preset, the dock, the bar) ----------
         Setup {
             id: setup
             anchors.fill: parent

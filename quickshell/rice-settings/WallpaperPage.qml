@@ -294,7 +294,7 @@ Item {
                 onClicked: { page.walls(["next"], I18n.t("Next wallpaper")); again.restart() } }
         }
 
-        // ---------- V5.07: moving wallpapers drawn by the shell (no video, no mpvpaper) ----------
+        // ---------- moving wallpapers drawn by the shell (no video, no mpvpaper) ----------
         SectionTitle { text: I18n.t("Moving wallpapers"); sub: I18n.t("Drawn by the shell itself, no video needed: they stand still in Gaming mode and Light mode. Pick another wallpaper to stop one.") }
         Flow {
             width: parent.width

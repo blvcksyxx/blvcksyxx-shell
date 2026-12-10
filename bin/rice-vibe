@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""rice-vibe: the desktop goes with your music (Settings > Appearance > Vibe), V6.10.
+"""rice-vibe: the desktop goes with your music (Settings > Appearance > Vibe).
 
   rice-vibe state                 the settings as JSON (~/.config/rice/vibe.json, with the defaults filled in)
   rice-vibe set KEY VALUE         cover | borders | edge | island | beat | lock | weather   on|off
                                   bar bars|liquid|dots   bar_size small|medium|wide
                                   edge_style glow|liquid   edge_height 0.06..0.4
-                                  weather_mode live|rain|snow|storm|fog|petals|fireflies   (V6.11)
-                                  lyrics on|off   lyrics_size small|medium|large   (V6.11)
+                                  weather_mode live|rain|snow|storm|fog|petals|fireflies
+                                  lyrics on|off   lyrics_size small|medium|large
   rice-vibe try rain|snow|storm|fog|petals|fireflies   that on the desktop for a minute, to see it
   rice-vibe border HEX HEX        the window borders in the cover's colors (Hyprland; the desktop shell runs this
                                   once per song). Not when you picked your own border colors, not on niri

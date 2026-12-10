@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rice-eq: the sound's equalizer through EasyEffects (Settings > Sound & language > Equalizer, V6.60).
+"""rice-eq: the sound's equalizer through EasyEffects (Settings > Sound & language > Equalizer).
 
   rice-eq state          JSON: is EasyEffects there, the preset in use, and every preset with its 10 bands (dB)
   rice-eq use NAME       put a preset on (it writes the preset for EasyEffects and loads it)

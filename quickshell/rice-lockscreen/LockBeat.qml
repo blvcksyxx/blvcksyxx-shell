@@ -1,6 +1,6 @@
 import QtQuick
 
-// V6.10 Vibe: the music on the lock screen, around or under the cover. kind "ring": a liquid ring that swells
+// Vibe: the music on the lock screen, around or under the cover. kind "ring": a liquid ring that swells
 // around a circle of `inner` px (the cover sits on top of it); "strip": a liquid line through the middle.
 // It listens (the shared cava) only while `on` and the setting (LockCtx.ring) is on.
 Item {

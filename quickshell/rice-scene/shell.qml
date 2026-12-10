@@ -6,11 +6,11 @@ import Quickshell.Services.Mpris
 import QtQuick
 import QtQuick.Shapes
 
-// V5.07: moving wallpapers drawn by the shell itself (no video): Aurora, Starfall, Orbit and Mesh.
+// moving wallpapers drawn by the shell itself (no video): Aurora, Starfall, Orbit and Mesh.
 // rice-walls scene NAME starts this; under it the still picture of the scene stays set as the wallpaper, so the
-// colors, the lock screen and the blur all have a picture. It stops moving in Gaming mode and Light mode, and (V6.00)
+// colors, the lock screen and the blur all have a picture. It stops moving in Gaming mode and Light mode, and
 // on a screen whose workspace has windows on it: what nobody sees costs nothing.
-// V6.10 Vibe: with music playing they move with it (Settings > Appearance > Vibe > Moving wallpapers dance;
+// Vibe: with music playing they move with it (Settings > Appearance > Vibe > Moving wallpapers dance;
 // vibe.json "beat"): the aurora flares on the low notes, shooting stars fall on the beat, the ring of the orbit
 // pulses, the mesh breathes. Its own small cava (rice-cava small: 12 levels, 30 a second) runs only then.
 ShellRoot {
@@ -21,7 +21,7 @@ ShellRoot {
     property bool paused: false
     property string still: ""
 
-    // ---------- the beat (V6.10) ----------
+    // ---------- the beat ----------
     property bool beatOn: true
     FileView {
         path: root.home + "/.config/rice/vibe.json"
@@ -158,7 +158,7 @@ ShellRoot {
                     }
                 }
             }
-            // V6.10: the lights flare up with the low notes
+            // the lights flare up with the low notes
             Pic { source: "file://" + root.here + "/aurora.jpg"; opacity: hold ? 0 : root.beat * 0.4
                 transform: Scale { origin.y: parent ? parent.height * 0.3 : 0; yScale: 1 + 0.05 * root.beat }
                 Behavior on opacity { NumberAnimation { duration: 90 } } }
@@ -201,7 +201,7 @@ ShellRoot {
                     }
                 }
             }
-            // V6.10: a shooting star on a strong beat (three take turns)
+            // a shooting star on a strong beat (three take turns)
             Repeater {
                 model: 3
                 delegate: Item {
@@ -251,7 +251,7 @@ ShellRoot {
                     NumberAnimation { to: 0.06; duration: 4200; easing.type: Easing.InOutSine }
                 }
             }
-            // V6.10: the ring pulses with the low notes
+            // the ring pulses with the low notes
             Rectangle {
                 x: ob.width / 2 - width / 2; y: ob.height / 2 - height / 2
                 width: 2 * ob.r + 70 + 30 * root.beat; height: width; radius: width / 2
@@ -308,7 +308,7 @@ ShellRoot {
                     x: (modelData.x + modelData.dx * Math.sin(t * Math.PI * 2)) * ms.width - rr
                     y: (modelData.y + modelData.dy * Math.cos(t * Math.PI * 2)) * ms.height - rr
                     width: 2 * rr; height: 2 * rr
-                    // V6.10: they breathe with the music
+                    // they breathe with the music
                     scale: 1 + 0.16 * root.beat * (index % 2 === 0 ? 1 : 0.6)
                     opacity: 0.55 + 0.25 * root.beat
                     NumberAnimation on t { running: !hold; loops: Animation.Infinite; from: 0; to: 1; duration: bl.modelData.d }

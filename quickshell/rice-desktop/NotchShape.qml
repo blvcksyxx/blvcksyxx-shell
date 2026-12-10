@@ -30,7 +30,7 @@ Item {
         onPaint: {
             const c = getContext("2d"); c.reset()
             const W = width, H = n.height, e = n.ear, r = Math.min(n.corner, (H - e) / 1.2)
-            // V4.98 Minimal mode: a plain square block (no ears, no round corners, no soft shadow) with the frame
+            // Minimal mode: a plain square block (no ears, no round corners, no soft shadow) with the frame
             if (Look.sq) {
                 const x0 = e, x1 = W - e, fo = Look.frameOut, fi = Look.frameIn
                 c.fillStyle = n.fill

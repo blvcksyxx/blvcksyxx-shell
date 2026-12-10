@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// Settings > System > Screen time (V6.55): how long you used your computer today and this week, which apps, and
+// Settings > System > Screen time: how long you used your computer today and this week, which apps, and
 // at what hours. Counted by rice-screentime (the app of the window you are in, every 10 seconds; not while the
 // screen is locked). It stays on this computer.
 Item {
@@ -11,7 +11,7 @@ Item {
     property var td: ({ total: 0, apps: [], hours: [], off: false })
     property var wk: ({ days: [], avg: 0, off: false })
     property bool askClear: false
-    // V6.60 focus mode (rice-focus): its lengths and today's focus minutes
+    // focus mode (rice-focus): its lengths and today's focus minutes
     property var fo: ({ phase: "idle", work: 25, "break": 5, long: 15, rounds: 4, dnd: true, today: 0 })
     Process {
         id: foP
@@ -159,7 +159,7 @@ Item {
             }
         }
 
-        // ---------- V6.60 focus mode ----------
+        // ---------- focus mode ----------
         SectionTitle { text: I18n.t("Focus mode"); sub: I18n.t("Work, then a short break, again and again; every few rounds a long one. Add Focus to your bar (Bar layout) to see the time left: click starts or pauses, right click stops.") }
         SettingRow {
             label: page.fo.phase === "idle" ? I18n.t("Start focusing") : (page.fo.phase === "work" ? I18n.t("Focusing now") : I18n.t("On a break"))

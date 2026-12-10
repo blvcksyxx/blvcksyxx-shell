@@ -12,7 +12,7 @@ PanelWindow {
     screen: Mon.screen
     id: cc
     property var nf: null                      // Notifs.qml
-    // V5.03: the notifications in groups (one per app, the app with the newest first); the groups you opened
+    // the notifications in groups (one per app, the app with the newest first); the groups you opened
     property var openGroups: ({})
     readonly property var groups: {
         if (!nf || !nf.shellMode) return []
@@ -231,7 +231,7 @@ PanelWindow {
         on: Look.shadows && Look.shadowPanels }
     Rectangle {
         id: panel
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         width: 440
         x: parent.width - width - 12 + 64 * (1 - cc.et)
         scale: 0.94 + 0.06 * cc.et
@@ -243,6 +243,7 @@ PanelWindow {
         opacity: Math.min(1, cc.et * 1.5)
         clip: true
         MouseArea { anchors.fill: parent }
+        Garland { z: 20; x: 34; y: 0; width: parent.width - 68; spacing: 34 }
 
         // header: close, the two tabs, Settings
         Item {
@@ -470,7 +471,7 @@ PanelWindow {
                         MouseArea { id: cam; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Sfx.play("remove"); cc.nf.clearAll() } }
                     }
                 }
-                // V5.03: one group per app, newest first. A group of more than one shows its newest card on a stack
+                // one group per app, newest first. A group of more than one shows its newest card on a stack
                 // (the others peek out under it) and a header: how many, Show all, and an X that clears the group.
                 Repeater {
                     model: cc.groups

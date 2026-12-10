@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rice-care: keeping the computer itself up to date and clean (Settings > System > Care), V6.00 (V6.01).
+"""rice-care: keeping the computer itself up to date and clean (Settings > System > Care).
 
   rice-care updates           JSON: the updates waiting for the system, by package manager (nothing is changed)
   rice-care update            the update in a terminal: a snapshot first when snapper or timeshift is there,
@@ -11,7 +11,7 @@
                               again), or was closed
 
 Nothing runs as root without the terminal and your password. Package caches keep the last two versions of every
-package, so going back one version still works offline. V6.01: the old package files are worked out here, by name
+package, so going back one version still works offline. The old package files are worked out here, by name
 and version (pacman-contrib is not needed any more), and pacman's own leftover download folders go too (pacman -Sc
 stopped on those with "could not open file ... download-XXXX").
 """
@@ -114,7 +114,7 @@ def updates():
         out.append({"id": "dnf", "name": "Fedora packages",
                     "items": pkg_lines(so, lambda l: {"name": l.split()[0], "from": "", "to": l.split()[1] if len(l.split()) > 1 else ""}), "note": ""})
     elif has("emerge"):
-        # Gentoo (V6.70): what an update of @world would bring, from the last sync (the check computes, it compiles nothing)
+        # Gentoo: what an update of @world would bring, from the last sync (the check computes, it compiles nothing)
         def ebuild_line(l):
             m = re.match(r'^\[(?:ebuild|binary)[^\]]*\]\s+(\S+?)-(\d\S*?)(?:::\S+)?(?:\s+\[([^\]]+)\])?(?:\s|$)', l)
             return {"name": m.group(1), "from": m.group(3) or "", "to": m.group(2).split(":")[0]} if m else None

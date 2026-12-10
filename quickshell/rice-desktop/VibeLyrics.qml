@@ -4,7 +4,7 @@ import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Effects
 
-// V6.11 Vibe > Lyrics on the desktop: the line being sung, big, low on the desktop like a music video's words.
+// Vibe > Lyrics on the desktop: the line being sung, big, low on the desktop like a music video's words.
 // Its words rise in one after another and fill with color as they are sung (LyricLine). On the desktop under your
 // windows (you see it through see-through ones); it goes away for a full-screen window, in Light mode, and while
 // nothing plays.

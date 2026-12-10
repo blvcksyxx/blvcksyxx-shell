@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rice-report: a problem report for blvcksyxx shell (Settings > About > Report a problem), V5.03.
+"""rice-report: a problem report for blvcksyxx shell (Settings > About > Report a problem).
 
   rice-report             write the report (~/.cache/rice/report.md), put it on the clipboard and print where it is
   rice-report --open      the same, then open a new issue on GitHub in the browser (paste the report there)

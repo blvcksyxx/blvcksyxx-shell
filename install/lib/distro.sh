@@ -13,7 +13,7 @@ case " $DISTRO_ID $DISTRO_LIKE " in
   *" nixos "*) FAMILY=nixos ;;
   *" arch "*|*" archlinux "*|*" artix "*|*" cachyos "*|*" endeavouros "*|*" manjaro "*|*" garuda "*) FAMILY=arch ;;
   *" fedora "*|*" nobara "*|*" ultramarine "*) FAMILY=fedora ;;
-  # V6.70: Gentoo and the distros built on it (Calculate, Redcore, Funtoo ...): Portage, install/gentoo.sh
+  # Gentoo and the distros built on it (Calculate, Redcore, Funtoo...): Portage, install/gentoo.sh
   *" gentoo "*|*" funtoo "*|*" calculate "*|*" redcore "*) FAMILY=gentoo ;;
 esac
 # the flavour inside a family, for messages (CachyOS, EndeavourOS, Manjaro, Nobara, Bazzite ...)
@@ -81,7 +81,7 @@ FEDORA_NIRI_COPR=yalter/niri
 FEDORA_COPRS=(nett00n/hyprland errornointernet/quickshell scottames/awww)
 FPKG_DESKTOP=(hyprland hyprlock hypridle hyprsunset hyprpolkitagent xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
               qt5-qtwayland qt6-qtwayland)
-FPKG_SHELL=(quickshell qt6-qtmultimedia waybar SwayNotificationCenter awww cava kitty fish fastfetch nautilus matugen)
+FPKG_SHELL=(quickshell qt6-qtmultimedia waybar SwayNotificationCenter "awww|swww" cava kitty fish fastfetch nautilus matugen)
 FPKG_TOOLS=(wf-recorder grim slurp wl-clipboard cliphist wtype libnotify xdg-user-dirs jq curl python3 playerctl brightnessctl pamixer
             ImageMagick "ffmpeg-free|ffmpeg" mpvpaper zenity NetworkManager bluez pipewire pipewire-pulseaudio wireplumber
             btop cmatrix pavucontrol gnome-calendar upower power-profiles-daemon tar xz unzip
@@ -89,3 +89,43 @@ FPKG_TOOLS=(wf-recorder grim slurp wl-clipboard cliphist wtype libnotify xdg-use
 FPKG_FONTS=(rsms-inter-fonts google-noto-sans-fonts google-noto-emoji-fonts)
 FPKG_LOOK=(papirus-icon-theme adw-gtk3-theme adwaita-cursor-theme)
 FEDORA_PKGS=("${FPKG_DESKTOP[@]}" "${FPKG_SHELL[@]}" "${FPKG_TOOLS[@]}" "${FPKG_FONTS[@]}" "${FPKG_LOOK[@]}")
+# the extras. The shell runs without each of these; "Choose what to install" (or --skip=, --minimal) leaves
+# them out, and an update remembers it (~/.config/rice/skip, one name per line).
+# NAME|label|what it is|Arch packages|Fedora packages|Gentoo packages|commands|config folders
+EXTRAS=(
+  "waybar|Waybar|the old bar, used only when the blvcksyxx bar is off|waybar|waybar|gui-apps/waybar|waybar|waybar waybar-presets"
+  "kitty|Kitty terminal|keep another terminal (foot, alacritty ...) if you leave it out|kitty|kitty|x11-terms/kitty||kitty"
+  "fish|Fish shell|the terminal configs are made for it|fish|fish|app-shells/fish||fish"
+  "nautilus|Nautilus|the shell has its own Files app|nautilus|nautilus|gnome-base/nautilus||"
+  "fastfetch|Fastfetch|system info in the terminal|fastfetch|fastfetch|app-misc/fastfetch||fastfetch"
+  "btop|btop|system monitor|btop|btop|sys-process/btop||btop"
+  "cava|Cava|the audio visualizer of the bar and widgets|cava|cava|media-sound/cava|cava|"
+  "toys|Terminal toys|cmatrix and peaclock|cmatrix peaclock|cmatrix|app-misc/cmatrix||"
+  "calendar|GNOME Calendar|the calendar app the clock opens|gnome-calendar|gnome-calendar|gnome-extra/gnome-calendar||"
+  "pavucontrol|Pavucontrol|the volume mixer window|pavucontrol|pavucontrol|media-sound/pavucontrol||"
+  "mpvpaper|Live wallpapers|video wallpapers (mpvpaper)|mpvpaper|mpvpaper|gui-apps/mpvpaper||"
+)
+extra_field() { local IFS='|' a; read -r -a a <<<"$1"; printf '%s' "${a[$2]:-}"; }
+# drop_extras NAME...: the packages, commands and config folders of these extras are left out
+SKIP_CONF=()
+drop_extras() {
+  local e n x drop=() keep p alt hit
+  for e in "${EXTRAS[@]}"; do
+    n="$(extra_field "$e" 0)"
+    for x in "$@"; do [ "$x" = "$n" ] || continue
+      # shellcheck disable=SC2207
+      drop+=($(extra_field "$e" 3) $(extra_field "$e" 4) $(extra_field "$e" 5) $(extra_field "$e" 6))
+      # shellcheck disable=SC2207
+      SKIP_CONF+=($(extra_field "$e" 7))
+    done
+  done
+  [ "${#drop[@]}" -gt 0 ] || return 0
+  _in_drop() { local d; for d in "${drop[@]}"; do [ "$1" = "$d" ] && return 0; done; return 1; }
+  keep=(); for p in "${ARCH_PKGS[@]}"; do _in_drop "$p" || keep+=("$p"); done; ARCH_PKGS=("${keep[@]}")
+  keep=(); for p in "${FEDORA_PKGS[@]}"; do hit=0; IFS='|' read -r -a alt <<<"$p"; for x in "${alt[@]}"; do _in_drop "$x" && hit=1; done; [ "$hit" = 1 ] || keep+=("$p"); done; FEDORA_PKGS=("${keep[@]}")
+  keep=(); for p in "${NEED_CMDS[@]}"; do _in_drop "$p" || keep+=("$p"); done; NEED_CMDS=("${keep[@]}")
+  GENTOO_DROP=("${drop[@]}")
+  return 0
+}
+GENTOO_DROP=()
+skip_conf() { local c; for c in "${SKIP_CONF[@]}"; do [ "$1" = "$c" ] && return 0; done; return 1; }

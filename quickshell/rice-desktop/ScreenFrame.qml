@@ -3,10 +3,10 @@ import Quickshell.Wayland
 import QtQuick
 import QtQuick.Shapes
 
-// V6.60: the frame round the screen of the bar's Frame style (Settings > Bar styles). The bar is its top (or bottom)
+// the frame round the screen of the bar's Frame style (Settings > Bar styles). The bar is its top (or bottom)
 // side; this draws the other three sides and the round inner corners, in the bar's own color. It takes no input,
 // and three thin invisible strips keep the windows inside the frame.
-// V6.80: the frame never covers the bar. It drew the whole screen minus the hole, so its fill lay over the bar's
+// the frame never covers the bar. It drew the whole screen minus the hole, so its fill lay over the bar's
 // strip too: on the same layer, above the bar, the modules were hidden under it (a dark empty strip you could still
 // click). Now it leaves the bar's strip out, and sits on the Bottom layer, under the bar whatever opens first.
 Scope {
@@ -61,7 +61,7 @@ Scope {
             }
         }
     }
-    // the room the windows keep from the edges. V6.80: the bar's room too (the bar ignores the others' room, so
+    // the room the windows keep from the edges. The bar's room too (the bar ignores the others' room, so
     // it reaches both corners; it would be pushed in by these strips otherwise)
     property real barKeep: barH
     component Keep: PanelWindow {

@@ -168,7 +168,7 @@ CORES = os.cpu_count() or 1
 rx0, tx0 = net_bytes()
 t0 = time.time()
 idle0, tot0 = cpu_times()
-# V4.95: nvidia-smi is a heavy program (and wakes the card): with NVIDIA it is asked every third time only
+# nvidia-smi is a heavy program (and wakes the card): with NVIDIA it is asked every third time only
 tick, g, gt = 0, 0, 0
 while True:
     time.sleep(every)

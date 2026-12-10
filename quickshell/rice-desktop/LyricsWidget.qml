@@ -3,14 +3,14 @@ import Quickshell.Io
 import QtQuick
 
 // Desktop widget "Lyrics": the song with its cover, and its words line by line in time with the music
-// (synced lyrics from LRCLIB through rice-lyrics). V6.11: only the line being sung, big, filling word by word.
+// (synced lyrics from LRCLIB through rice-lyrics). only the line being sung, big, filling word by word.
 Item {
     id: ly
     property var pal: null
     property real bg: 1
     property bool running: true
     readonly property color ink: pal ? pal.fg : "#F6F5F4"
-    // V6.11: the words come from Lyrics (one lookup per song for the whole shell)
+    // the words come from Lyrics (one lookup per song for the whole shell)
     LyricsUser { active: ly.running }
     readonly property var lines: Lyrics.lines
     readonly property string plain: Lyrics.plain
@@ -37,7 +37,7 @@ Item {
         x: 16; width: parent.width - 32
         clip: true
         // synced: the current line in the middle, the others around it
-        // V6.11: only the line being sung, big; its words rise in and fill as they are sung
+        // only the line being sung, big; its words rise in and fill as they are sung
         LyricLine {
             anchors.fill: parent
             visible: ly.lines.length > 0

@@ -4,7 +4,7 @@ import QtQuick
 
 // Settings > Appearance > Themes: a whole look in one click (colors, corners, shapes, the bar, widgets, notifications,
 // window corners and gaps, motion, the font), and your colors in your apps (VSCodium / VS Code, Discord). rice-theme.
-// V5.03: a theme to share (Export: one .dstheme file with its wallpaper) and Import one. Whole desktops are Presets.
+// a theme to share (Export: one.dstheme file with its wallpaper) and Import one. Whole desktops are Presets.
 Item {
     id: page
     property var ctl
@@ -24,7 +24,7 @@ Item {
         stdout: StdioCollector { onStreamFinished: { try { page.st = JSON.parse(text) } catch (e) { } } }
     }
     onVisibleChanged: if (visible) { listP.running = true; stP.running = true; filesP.running = true }
-    // ---------- V5.03: files to import ----------
+    // ---------- files to import ----------
     property var files: []
     Process {
         id: filesP
@@ -242,7 +242,7 @@ Item {
             }
         }
 
-        // ---------- V5.03: share and import ----------
+        // ---------- share and import ----------
         SectionTitle { text: I18n.t("Share a theme"); sub: I18n.t("The share button on a theme (point at it) makes one file with everything in it, its wallpaper too: ~/blvcksyxx-themes/NAME.dstheme. Send it to someone, or move it to another computer.") }
         SettingRow {
             label: I18n.t("Import a theme")

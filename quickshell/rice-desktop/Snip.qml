@@ -11,7 +11,7 @@ import QtQuick
 // editor (satty or swappy, when you have one), Esc cancels. 1 / 2 / 3 (or R / W / S) switch the mode.
 // More than a picture: T reads the text in the box (tesseract) and copies it, L translates that text to your language,
 // G looks the picture up on the web, and the Color mode (4 or C) copies the color of the pixel you click.
-// V6.55: Q reads a QR code (zbarimg), P pins the picture on top of everything (ShotPin.qml), E opens the shell's own
+// Q reads a QR code (zbarimg), P pins the picture on top of everything (ShotPin.qml), E opens the shell's own
 // editor (ShotEditor.qml), and a saved one shows a preview card in the corner (ShotCard.qml).
 // The same tool is the record menu (SUPER + SHIFT + R, purpose "rec"): nothing is frozen, you choose a region, a
 // window or the screen, sound and microphone, and Record starts it (rice-hotcorner record geo).
@@ -109,7 +109,7 @@ PanelWindow {
     Process {
         id: editProc
         command: ["bash", "-c", "command -v satty >/dev/null || command -v swappy >/dev/null"]
-        // V6.55: the shell has its own editor (ShotEditor.qml), so Edit is always there
+        // the shell has its own editor (ShotEditor.qml), so Edit is always there
         onExited: function(code) { sn.canEdit = true }
     }
     // the record menu: sound and microphone as they are set (Settings > Dashboard > Recorder)
@@ -357,7 +357,7 @@ PanelWindow {
         width: size; height: size
         // the few pixels around the pointer: the frozen picture again (the same texture, nothing is loaded twice),
         // drawn six times bigger and cut to the frame. Plain clipping, which every graphics driver does the same way
-        // (V4.75 used a shader mask here, which could come out empty)
+        // (used a shader mask here, which could come out empty)
         Rectangle { anchors.fill: parent; radius: Look.sq ? 0 : (12); color: "black" }
         Item {
             anchors.fill: parent; anchors.margins: 3

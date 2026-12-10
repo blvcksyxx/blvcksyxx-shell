@@ -7,8 +7,8 @@ import QtQuick
 //   Quick settings  blur, transparency, colors from the wallpaper, hiding, grid, the interface font
 //   Bar             style, edge, auto-hide and which modules it shows
 //   Visualizer      on or off, edge, style, colors and height (cava)
-//   Dock            where, its style, when it shows, sizes, the pinned apps (add, move, remove)   (V4.89)
-//   Icons           how app icons look: their style, the shape they sit on, the icon pack        (V4.89)
+//   Dock            where, its style, when it shows, sizes, the pinned apps (add, move, remove)
+//   Icons           how app icons look: their style, the shape they sit on, the icon pack
 // The dock's own menu (right click on the dock) opens it right on the Dock or Icons tab.
 // It slides in from the left, its parts one after another (Material 3 emphasized-decelerate).
 Item {
@@ -77,7 +77,7 @@ Item {
     function pinnedId(e) { return !!dk && (dk.dc.apps || []).indexOf(entryId(e)) >= 0 }
     function pinEntry(e) { const id = entryId(e); if (!dk || id === "" || pinnedId(e)) return; dk.setApps((dk.dc.apps || []).concat([id])) }
     function unpinApp(id) { if (dk) dk.setApps((dk.dc.apps || []).filter(function(x) { return x !== id })) }
-    // the dock's order (V4.94): a part one step to the left or right; past your apps it lands on their other side
+    // the dock's order: a part one step to the left or right; past your apps it lands on their other side
     function moveMod(i, d) {
         const l = (dk.order || []).slice(), j = i + d
         if (j < 0 || j >= l.length) return
@@ -113,7 +113,7 @@ Item {
             const x = it[i]
             if (seen[x.key]) continue
             seen[x.key] = true
-            out.push({ n: x.entry ? (x.entry.icon || x.key) : x.key, k: [x.key, x.entry ? x.entry.id : ""] })
+            out.push({ n: x.eid ? (x.icon || x.key) : x.key, k: [x.key, x.eid] })
         }
         const def = ["firefox", "org.gnome.Nautilus", "kitty", "spotify", "discord"]
         for (let j = 0; j < def.length && out.length < 5; j++) if (!seen[def[j]]) out.push({ n: def[j], k: [def[j]] })
@@ -451,7 +451,7 @@ Item {
                     for (let i = 0; i < c.length; i++) if (ep.root.enabledOf(c[i].id)) n++
                     return n + " / " + c.length + Tr.t(" on  ·  click to add, × to remove")
                 }
-                // V4.93: tiles, three in a row (15 widgets: the ones that were nearly the same are one now, with styles)
+                // tiles, three in a row (15 widgets: the ones that were nearly the same are one now, with styles)
                 Grid {
                     width: parent.width
                     columns: 3
@@ -563,14 +563,28 @@ Item {
                 readonly property var w: ep.root && ep.root.wins["visualizer"] ? ep.root.wins["visualizer"] : null
                 readonly property bool vOn: ep.root ? ep.root.enabledOf("visualizer") : false
                 icon: "graphic_eq"; glyph: ""; title: Tr.t("Visualizer")
-                sub: vOn ? ((viz.w && viz.w.flp ? Tr.t("Top") : Tr.t("Bottom")) + "  ·  " + (ep.root ? ep.root.styleOf("visualizer") : "")) : Tr.t("Off")
+                // any screen edge (left and right: the bars grow sideways out of it)
+                readonly property string edge: ep.root ? ep.root.optOf("visualizer", "edge", viz.w && viz.w.flp ? "top" : "bottom") : "bottom"
+                readonly property bool side: edge === "left" || edge === "right"
+                // how far the bars reach from the edge: the height at the top and bottom, the width at the sides
+                readonly property real thick: viz.w ? (side ? viz.w.fw : viz.w.fh) : 180
+                function place(e, t) {
+                    const w = viz.w; if (!w || !ep.root) return
+                    const sw = ep.root.sw, sh = ep.root.sh
+                    if (e === "left" || e === "right") { w.fw = t; w.fh = sh; w.py = 0; w.px = e === "left" ? 0 : sw - t }
+                    else { w.fw = sw; w.fh = t; w.px = 0; w.py = e === "top" ? 0 : sh - t }
+                }
+                sub: vOn ? (Tr.t(ep.cap(viz.edge)) + "  ·  " + (ep.root ? ep.root.styleOf("visualizer") : "")) : Tr.t("Off")
                 Switchy { label: Tr.t("On"); on: viz.vOn; onFlipped: function(v) { if (v) ep.root.addWidget("visualizer"); else ep.root.removeWidget("visualizer") } }
                 Label { text: Tr.t("Screen edge") }
-                Pills { options: [["bottom", "Bottom"], ["top", "Top"]]; current: viz.w && viz.w.flp ? "top" : "bottom"
+                Pills { options: [["bottom", "Bottom"], ["top", "Top"], ["left", "Left"], ["right", "Right"]]; current: viz.edge
                     onChosen: function(v) {
                         const w = viz.w; if (!w) return
-                        w.flp = v === "top"; w.py = v === "top" ? 0 : ep.root.sh - w.fh
-                        ep.root.wset("visualizer", "flip", w.flp ? "on" : "off"); ep.root.saveGeom("visualizer")
+                        const t = Math.round(viz.thick)
+                        w.flp = v === "top"
+                        ep.root.setOpt("visualizer", "edge", v)
+                        ep.root.wset("visualizer", "flip", w.flp ? "on" : "off")
+                        viz.place(v, t); ep.root.saveGeom("visualizer")
                     } }
                 Label { text: Tr.t("Style") }
                 Pills { options: [["bars", "Bars"], ["mirror", "Mirror"], ["wave", "Wave"], ["dots", "Dots"], ["liquid", "Liquid"], ["orb", "Orb"]]; current: ep.root ? ep.root.styleOf("visualizer") : "bars"
@@ -595,10 +609,10 @@ Item {
                 Pills { options: [["thin", "Thin"], ["normal", "Normal"], ["wide", "Wide"]]
                     current: ep.root ? ep.root.optOf("visualizer", "gap", "normal") : "normal"
                     onChosen: function(v) { ep.root.setOpt("visualizer", "gap", v) } }
-                Label { text: Tr.t("Height  ·  ") + Math.round(viz.w ? viz.w.fh : 180) + Tr.t(" px") }
+                Label { text: Tr.t(viz.side ? "Width  ·  " : "Height  ·  ") + Math.round(viz.thick) + Tr.t(" px") }
                 Item {
                     width: parent.width; height: 30
-                    readonly property real f: viz.w ? Math.max(0, Math.min(1, (viz.w.fh - 60) / 640)) : 0.2
+                    readonly property real f: viz.w ? Math.max(0, Math.min(1, (viz.thick - 60) / 640)) : 0.2
                     Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 10; radius: Look.sq ? 0 : (5); color: pal.cardHi }
                     Rectangle { anchors.verticalCenter: parent.verticalCenter; width: Math.max(10, parent.width * parent.f); height: 10; radius: Look.sq ? 0 : (5); color: pal.primary }
                     Rectangle { x: parent.width * parent.f - 2; anchors.verticalCenter: parent.verticalCenter; width: 4; height: 24; radius: Look.sq ? 0 : (2); color: pal.primary }
@@ -607,7 +621,7 @@ Item {
                         function set(x) {
                             const w = viz.w; if (!w) return
                             const h = Math.round(60 + Math.max(0, Math.min(1, x / width)) * 640)
-                            w.fh = h; if (!w.flp) w.py = ep.root.sh - h
+                            viz.place(viz.edge, h)
                         }
                         onPressed: function(m) { set(m.x) }
                         onPositionChanged: function(m) { if (pressed) set(m.x) }
@@ -616,7 +630,7 @@ Item {
                 }
             }
 
-            // ---- the dock (V4.89; it was a window of its own before)
+            // ---- the dock (it was a window of its own before)
             Section {
                 id: secDock
                 key: "dock"
@@ -688,7 +702,7 @@ Item {
                                     // a new one: the pin goes first, the others at the end
                                     if (!mt.on) { if (k === "pin") l.unshift(k); else l.push(k) }
                                     if (!mt.on && k === "music" && secDock.d.media === false) ep.dk.setKey("media", true)
-                                    if (!mt.on && k === "pin" && secDock.d.pinButton === false) ep.dk.setKey("pinButton", true)
+                                    if (!mt.on && k === "pin" && secDock.d.pinButton !== true) ep.dk.setKey("pinButton", true)
                                     if (!mt.on && k === "launcher" && secDock.d.appsButton === false) ep.dk.setKey("appsButton", true)
                                     ep.dk.setKey("mods", l.join(","))
                                 } }
@@ -832,7 +846,7 @@ Item {
                 LinkRow { text: Tr.t("More dock settings"); onPicked: ep.settingsPage(14) }
             }
 
-            // ---- how app icons look (V4.89)
+            // ---- how app icons look
             Section {
                 id: secIcons
                 key: "icons"

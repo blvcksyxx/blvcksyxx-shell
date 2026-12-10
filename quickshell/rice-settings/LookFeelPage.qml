@@ -20,7 +20,7 @@ Item {
     }
     property string busy: ""                 // what is being changed (its card shows a spinner)
 
-    // V4.98 Minimal mode (rice-minimal)
+    // Minimal mode (rice-minimal)
     property var mn: ({ on: false, frame: "double", width: 3, solid: false, bar: true })
     function setMin(args) {
         const m = Object.assign({}, mn)
@@ -222,7 +222,7 @@ Item {
             }
         }
 
-        // ---------- Minimal mode (V4.98) ----------
+        // ---------- Minimal mode ----------
         SectionTitle { text: I18n.t("Minimal mode"); sub: I18n.t("Square corners everywhere and plain window frames, like a classic floating window manager.") }
         ToggleRow {
             label: I18n.t("Minimal mode")

@@ -101,7 +101,7 @@ Item {
         }
     }
 
-    // V5.00: Minimal mode sets the corners, the frames and the shadows (and with Solid windows the blur and the
+    // Minimal mode sets the corners, the frames and the shadows (and with Solid windows the blur and the
     // transparency): said here, so a slider that seems to do nothing is not a mystery
     Rectangle {
         id: minNote

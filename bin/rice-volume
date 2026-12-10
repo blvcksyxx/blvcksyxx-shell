@@ -2,7 +2,7 @@
 # rice-volume up|down|mute|mic   the volume keys (the shell shows how loud it is)
 # rice-volume menu [X [Y]]       open the sound menu under the bar (X: where the icon is, from the left; Y: from the top, for a bar on the side)
 step=5
-# V6.80: a held key does not pile up steps (one runs at a time, the presses in between are let go)
+# a held key does not pile up steps (one runs at a time, the presses in between are let go)
 lockdir="${XDG_RUNTIME_DIR:-$HOME/.cache}"
 case "${1:-}" in
   up|down)
@@ -30,7 +30,7 @@ case "${1:-}" in
       esac
     fi ;;
   menu)
-    if pgrep -f "quickshell/rice-desktop" >/dev/null 2>&1; then
+    if "$HOME/.local/bin/rice-running" rice-desktop; then
       mkdir -p "$HOME/.cache/rice"
       printf '%s %s\n' "$(date +%s.%N)" "${2:-0} ${3:-}" >"$HOME/.cache/rice/volume-open"
     else

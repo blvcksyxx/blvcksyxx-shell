@@ -133,7 +133,7 @@ Item {
                 kind: "square"; source: pl.art; empty: Qt.rgba(1, 1, 1, 0.06); fallbackColor: lc.dim
                 opacity: 0.95
             }
-            // V6.10 Vibe: the music as a liquid line over the bottom of the cover
+            // Vibe: the music as a liquid line over the bottom of the cover
             LockBeat {
                 kind: "strip"
                 x: art.x + 12; width: art.width - 24; height: 46

@@ -55,7 +55,7 @@ install_entries() {
   entry photos "Photos" "Photo viewer" photos "$IMAGES" "Graphics;Viewer;Photography;" "pictures;gallery;images;" "Zdjęcia"
   entry music "Music" "Music player" music "$AUDIO" "AudioVideo;Audio;Player;" "songs;albums;player;" "Muzyka"
   entry videos "Videos" "Video player" videos "$VIDEO" "AudioVideo;Video;Player;" "movies;player;" "Filmy"
-  # V4.95: Settings in the launcher (and so it can be pinned to the dock)
+  # Settings in the launcher (and so it can be pinned to the dock)
   {
     echo "[Desktop Entry]"
     echo "Type=Application"
@@ -70,7 +70,7 @@ install_entries() {
     echo "Categories=Settings;System;"
     echo "Keywords=settings;preferences;control;config;ustawienia;"
   } >"$LA/blvcksyxx-settings.desktop"
-  # V4.85's first names
+  # older names
   rm -f "$LA/blvcksyxx-player.desktop"
   command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q "$LA" 2>/dev/null
   return 0

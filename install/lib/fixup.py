@@ -5,7 +5,12 @@
 - The Hyprland autostart starts the blvcksyxx bar (rice-bar start: Waybar only if you switched it off) and
   ALT + Space opens the blvcksyxx Launcher (rice-launch: Rofi if you chose Rofi). A copy of the file is kept next to it
 Prints one line per change. Safe to run many times.
+
+Every file is read and written while holding hypr-set's lock (~/.config/rice/.hypr.lock), so an update that runs
+while Settings changes a value cannot put an old copy back over the change; each write goes to FILE.tmp and is then
+swapped in, so a stopped install never leaves a half-written or empty config behind (fix #25).
 """
+import fcntl
 import json
 import os
 import re
@@ -16,12 +21,39 @@ hypr = home + "/.config/hypr"
 changes = []
 BK = os.environ.get("RICE_BK", "")
 OLD = "Dark" + "Shadow"   # the fork's name before V3.0.0, split so it is not in the source
+rice = home + "/.config/rice"
+for _d in (hypr, rice):
+    try:
+        os.makedirs(_d, exist_ok=True)
+    except OSError:
+        pass
+_lock = open(os.path.join(rice, ".hypr.lock"), "w")
+fcntl.flock(_lock, fcntl.LOCK_EX)     # the same lock hypr-set takes (one writer at a time)
+
+
+def write_atomic(path, text):
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(text)
+    try:
+        os.chmod(tmp, os.stat(path).st_mode & 0o7777)     # os.replace would make it 0644 and lose 0600
+    except OSError:
+        pass
+    os.replace(tmp, path)
 
 
 def keep(path):
-    """V6.80: before a file is changed here, a copy goes into the installer's backup of this run"""
+    """Before a file is changed here, a copy goes into the installer's backup of this run"""
     if not BK or not os.path.isfile(path) or not path.startswith(home + "/"):
         return
+    # only a file you had before this run (one the installer just wrote is not yours)
+    pre = os.environ.get("RICE_PRE")
+    if pre:
+        try:
+            if path not in set(open(pre).read().splitlines()):
+                return
+        except OSError:
+            pass
     dst = os.path.join(BK, os.path.relpath(path, home))
     if os.path.exists(dst):
         return
@@ -48,7 +80,7 @@ def fix_requires(path):
     n = re.sub(r'^([ \t]*)require\(\s*"([^"]+)"\s*\)[^\n]*$', repl, s, flags=re.M)
     if n != s:
         keep(path)
-        open(path, "w").write(n)
+        write_atomic(path, n)
 
 
 def clamp_lua(path):
@@ -65,7 +97,7 @@ def clamp_lua(path):
     n = re.sub(r'(render_power"?\]?\s*[=,:]\s*)(\d+)', repl, s)
     if n != s:
         keep(path)
-        open(path, "w").write(n)
+        write_atomic(path, n)
 
 
 def clamp_json(path):
@@ -86,7 +118,7 @@ def clamp_json(path):
     walk(j)
     if hit:
         keep(path)
-        json.dump(j, open(path, "w"))
+        write_atomic(path, json.dumps(j, indent=2))
         changes.append("%s: shadow render_power clamped to 1..4" % os.path.basename(path))
 
 
@@ -108,7 +140,7 @@ def migrate_main(path):
     for old, new in (("pamixer -i 5", "up"), ("pamixer -d 5", "down"), ("swayosd-client --output-volume raise", "up"),
                      ("swayosd-client --output-volume lower", "down"), ("swayosd-client --output-volume mute-toggle", "mute")):
         n = n.replace('hl.dsp.exec_cmd("%s")' % old, 'hl.dsp.exec_cmd("$HOME/.local/bin/rice-volume %s")' % new)
-    # V6.80: rice-keys.lua binds the volume keys (since V6.56 only there): the block below was added again on every
+    # rice-keys.lua binds the volume keys (only there): the block below was added again on every
     # install, so each press ran two volume programs (and stepped twice). It is taken out when rice-keys.lua has them
     keys = os.path.join(hypr, "rice-keys.lua")
     keys_has = os.path.exists(keys) and "XF86AudioRaiseVolume" in open(keys).read()
@@ -138,9 +170,9 @@ hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("$HOME/.local/bin/rice-volume mi
     if n != s:
         bak = path + ".bak-bar"
         if not os.path.exists(bak):
-            open(bak, "w").write(s)
+            write_atomic(bak, s)
         keep(path)
-        open(path, "w").write(n)
+        write_atomic(path, n)
         changes.append("hyprland.lua: bar, launcher and volume keys of blvcksyxx shell (copy: hyprland.lua.bak-bar)")
 
 
@@ -157,7 +189,7 @@ if os.path.isdir(hypr):
             t2 = t.replace('hl.dsp.exec_cmd("hyprlock")', 'hl.dsp.exec_cmd("$HOME/.local/bin/rice-lock now")')
             if t2 != t:
                 keep(pth)
-                open(pth, "w").write(t2)
+                write_atomic(pth, t2)
                 changes.append(extra + ": SUPER + L uses the new lock screen")
         except OSError:
             pass

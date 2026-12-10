@@ -273,7 +273,7 @@ def default_binds(f, term, files):
         ("Mod+Period", "", "expel-window-from-column;"),
         # focus and moving
         # at the last column the focus (and with Ctrl the window) goes on to the next monitor: windows scroll from
-        # one screen to the other (V4.84; with one monitor it is the same as before)
+        # one screen to the other (with one monitor it is the same as before)
         ("Mod+Left", "", "focus-column-or-monitor-left;"),
         ("Mod+Right", "", "focus-column-or-monitor-right;"),
         ("Mod+Up", "", "focus-window-or-workspace-up;"),
@@ -355,6 +355,9 @@ def action_keys():
         for line in open(RICE + "/keys.conf"):
             m = re.match(r"^\s*(\w+)\s*=\s*(.*?)\s*$", line)
             if m and m.group(1) in ACTION_KEYS and m.group(2):
+                if m.group(2).upper() == "OFF":          # another action took its key (rice-keymap set)
+                    out[norm_key(ACTION_KEYS[m.group(1)])] = None
+                    continue
                 k = hypr_keys(m.group(2))
                 if k:
                     out[norm_key(ACTION_KEYS[m.group(1)])] = k
@@ -409,7 +412,8 @@ def binds_section(f, s, term, files):
     for k, props, act in default_binds(f, term, files):
         nk = norm_key(k)
         if nk in ak:
-            moved.append((ak[nk], props, act))
+            if ak[nk]:
+                moved.append((ak[nk], props, act))
         else:
             rest.append((k, props, act))
     seen, lines = set(), []
@@ -430,7 +434,7 @@ MOTION = {
     # name: (open, close, springs {workspace, view, move, resize, overview})
     "calm": (("cubic", 320, (0.05, 0.7, 0.1, 1.0)), ("cubic", 200, (0.3, 0.0, 0.8, 0.15)),
              {"ws": (1.0, 700), "view": (1.0, 700), "move": (1.0, 700), "resize": (1.0, 700), "ov": (1.0, 700)}),
-    # Emphasized: Material 3 emphasized decelerate in, accelerate out, springs that never overshoot (V5.02)
+    # Emphasized: Material 3 emphasized decelerate in, accelerate out, springs that never overshoot
     "emphasized": (("cubic", 420, (0.05, 0.7, 0.1, 1.0)), ("cubic", 180, (0.3, 0.0, 0.8, 0.15)),
                    {"ws": (1.0, 600), "view": (1.0, 600), "move": (1.0, 640), "resize": (1.0, 640), "ov": (1.0, 600)}),
     # Expressive: Material 3 expressive spatial curve, a hint of overshoot where things move
@@ -443,7 +447,7 @@ MOTION = {
     "pop": (("cubic", 380, (0.34, 1.56, 0.64, 1.0)), ("cubic", 160, (0.3, 0.0, 0.8, 0.15)),
             {"ws": (0.7, 800), "view": (0.7, 800), "move": (0.68, 850), "resize": (0.72, 800), "ov": (0.75, 780)}),
 }
-# styles that are gone: Bouncy (V3.97 and older), and Lively, Fluid, Snappy and Minimal (V5.01 and older)
+# styles that are gone: Bouncy (V3.97 and older), and Lively, Fluid, Snappy and Minimal (older)
 OLD_STYLES = {"bouncy": "expressive", "lively": "pop", "fluid": "emphasized", "snappy": "calm", "minimal": "calm"}
 
 

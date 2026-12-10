@@ -8,7 +8,7 @@ import QtQuick
 PanelWindow {
     screen: Mon.screen
     id: osd
-    // Minimal mode: the bar's own tinted surface, so the menu matches the bar (V5.02: it was near black)
+    // Minimal mode: the bar's own tinted surface, so the menu matches the bar (it was near black)
     NPal { id: sqPal; theme: "shell"; alpha: 0.94 }
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
@@ -49,7 +49,7 @@ PanelWindow {
 
     Rectangle {
         id: osdBg
-        Frame { }      // V4.98 Minimal mode
+        Frame { }      // Minimal mode
         anchors.fill: parent
         radius: Look.sq ? 0 : (height / 2)
         color: Look.sq ? sqPal.minSurface : Qt.rgba(0.05, 0.05, 0.05, Look.flat ? 1 : 0.62)

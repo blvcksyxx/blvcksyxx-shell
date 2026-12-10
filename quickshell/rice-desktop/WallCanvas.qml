@@ -21,7 +21,7 @@ PanelWindow {
     // the surface stays (see-through) while the feature is on, and only the picture in it comes and goes. Mapping and
     // unmapping the surface every time (and on the picture's loading state, which changed with it: a binding loop)
     // crashed Qt's Wayland client (QWaylandWindow::calculateExposure, seen on Artix with NVIDIA)
-    // V4.84: only while Infinite Desktop is on (and while it fades out): a whole-screen surface and a big picture
+    // only while Infinite Desktop is on (and while it fades out): a whole-screen surface and a big picture
     // sat in memory all the time before. It is mapped once when you turn the canvas on, not on every change
     readonly property bool needed: picture && Wm.hypr && Infinite.wallOn && !Look.lite && (Infinite.on || k > 0.001)
     visible: needed
@@ -69,7 +69,7 @@ PanelWindow {
     Behavior on py { SmoothedAnimation { duration: Infinite.live ? 110 : 500; velocity: -1 } }
 
     // a new wallpaper while the canvas is on: it fades in over the old one (the wallpaper's own animation plays
-    // under this picture, where it cannot be seen; V4.80)
+    // under this picture, where it cannot be seen)
     property string shownPath: ""
     property real mixT: 1
     NumberAnimation { id: mixAnim; target: wc; property: "mixT"; from: 0; to: 1; duration: 700; easing.type: Easing.InOutCubic

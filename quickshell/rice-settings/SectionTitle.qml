@@ -1,6 +1,6 @@
 import QtQuick
 
-// A section: a tonal circle with a symbol for it, its name and a short line under it (V4.88). The symbol comes from
+// A section: a tonal circle with a symbol for it, its name and a short line under it. The symbol comes from
 // the words of the name (in English, also when Settings speaks another language); `sym` and `icon` pick one.
 Item {
     id: st

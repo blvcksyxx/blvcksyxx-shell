@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rice-focus: focus mode (V6.60). Work, then a short break, again and again; every 4th break is a long one.
+"""rice-focus: focus mode. Work, then a short break, again and again; every 4th break is a long one.
 While you work, Do Not Disturb is on (when you want it), and the bar's Focus module shows the time that is left.
 
   rice-focus state             JSON: phase (idle|work|break), end (epoch seconds), left (seconds), paused, round,

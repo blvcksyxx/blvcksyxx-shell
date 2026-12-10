@@ -3,7 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 
-// V6.55: a screenshot was saved. Its preview comes up in the corner for a few seconds (not while the pointer is on
+// a screenshot was saved. Its preview comes up in the corner for a few seconds (not while the pointer is on
 // it): Edit (the shell's editor), Copy, Pin it on the screen, the folder, Delete (to the trash; ask twice).
 // rice-hotcorner writes "TIME PATH" to ~/.cache/rice/shot-card.
 PanelWindow {
