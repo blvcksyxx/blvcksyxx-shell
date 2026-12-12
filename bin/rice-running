@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# rice-running NAME        exit 0 when the Quickshell config NAME (rice-desktop) is running
+# rice-running NAME kill   close it
+# After a crash Quickshell starts itself again without its arguments: "pgrep -f quickshell/NAME" does not see it any
+# more, so every script thought the shell was gone (rice-launch then waited more than a second on every press).
+# Quickshell's own list still knows the config.
+name="${1:?usage: rice-running NAME [kill]}"
+dir="$HOME/.config/quickshell/$name"
+# only a real Quickshell process running this config counts (a shell command line can contain the path too)
+pids() {
+  local p
+  {
+    command -v qs >/dev/null 2>&1 && qs list -p "$dir" 2>/dev/null | sed -n 's/.*Process ID: *\([0-9][0-9]*\).*/\1/p'
+    { pgrep -x qs 2>/dev/null; pgrep -x quickshell 2>/dev/null; } | sort -u | while IFS= read -r p; do
+      tr '\0' ' ' <"/proc/$p/cmdline" 2>/dev/null | grep -qF -- "$dir" && echo "$p"
+    done
+  } | sort -u
+}
+case "${2:-}" in
+  # a plain signal, not "qs kill": that ends with code 255, which looks like a crash to "rice-desktop keep"
+  kill) while IFS= read -r p; do kill "$p" 2>/dev/null; done < <(pids); exit 0 ;;
+  "") [ -n "$(pids)" ] ;;
+  *) echo "usage: rice-running NAME [kill]" >&2; exit 2 ;;
+esac

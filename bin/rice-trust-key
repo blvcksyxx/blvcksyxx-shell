@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Add an independently verified release key to the installed checkout."""
+import argparse
+import fcntl
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+from urllib.parse import urlparse
+
+PRINCIPAL = "blvcksyxx-release"
+REMOTE_PATH = "/blvcksyxx/blvcksyxx-shell"
+
+
+def run(args, **kwargs):
+    return subprocess.run(args, check=True, text=True, capture_output=True, **kwargs)
+
+
+def checkout_path(argument):
+    if argument:
+        return Path(argument).expanduser().resolve()
+    marker = Path.home() / ".config/rice/repo"
+    try:
+        value = marker.read_text().strip()
+    except OSError as error:
+        raise ValueError(f"cannot read the installed checkout path from {marker}: {error}") from error
+    if not value:
+        raise ValueError(f"the installed checkout path is empty in {marker}")
+    return Path(value).expanduser().resolve()
+
+
+def verify_remote(root):
+    remote = run(["git", "-C", str(root), "remote", "get-url", "origin"]).stdout.strip()
+    parsed = urlparse(remote)
+    path = parsed.path.removesuffix(".git").rstrip("/")
+    if parsed.scheme != "https" or parsed.hostname != "github.com" or parsed.username or path != REMOTE_PATH:
+        raise ValueError(f"origin must be https://github.com{REMOTE_PATH}.git; found {remote!r}")
+
+
+def key_record(path, expected):
+    lines = Path(path).read_text().splitlines()
+    if len(lines) != 1:
+        raise ValueError("the public key file must contain one key line")
+    fields = lines[0].split()
+    if len(fields) < 2 or fields[0] != "ssh-ed25519" or not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", fields[1]):
+        raise ValueError("the release key must be one Ed25519 public key")
+    line = " ".join(fields)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8") as temporary:
+        temporary.write(line + "\n")
+        temporary.flush()
+        detail = run(["ssh-keygen", "-lf", temporary.name, "-E", "sha256"]).stdout.split()
+    if len(detail) < 2 or detail[1] != expected or not expected.startswith("SHA256:"):
+        actual = detail[1] if len(detail) > 1 else "unknown"
+        raise ValueError(f"public key fingerprint is {actual}; expected independently verified {expected}")
+    return line
+
+
+def append_key(signers, key_line, fingerprint, git_dir):
+    if signers.is_symlink():
+        raise ValueError("trusted-signers must not be a symlink")
+    stat_result = signers.stat()
+    if not stat.S_ISREG(stat_result.st_mode) or stat_result.st_uid != os.getuid():
+        raise ValueError("trusted-signers must be a regular file owned by the current user")
+    current = signers.read_text()
+    if not current.strip():
+        raise ValueError("trusted-signers is empty; refusing to create trust from scratch")
+    records = [line.split() for line in current.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+    if any(len(fields) >= 3 and fields[0] == PRINCIPAL and fields[1] == "ssh-ed25519" and fields[2] == key_line.split()[1]
+           for fields in records):
+        print(f"already trusted: {fingerprint}")
+        return
+
+    safe_fingerprint = re.sub(r"[^A-Za-z0-9_-]", "_", fingerprint.removeprefix("SHA256:"))
+    backup = git_dir / f"trusted-signers.before-rotation-{safe_fingerprint}"
+    with backup.open("xb") as stream:
+        stream.write(current.encode())
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.chmod(backup, 0o600)
+
+    updated = current.rstrip("\n") + f"\n{PRINCIPAL} {key_line}\n"
+    fd, temporary = tempfile.mkstemp(prefix=".trusted-signers.", dir=signers.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(updated)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.chmod(temporary, stat.S_IMODE(stat_result.st_mode))
+        os.replace(temporary, signers)
+        directory = os.open(signers.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    except Exception:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    print(f"added {fingerprint}; previous trust list saved in {backup}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--public-key", required=True, help="verified Ed25519 .pub file")
+    parser.add_argument("--fingerprint", required=True, help="SHA256 fingerprint confirmed through independent channels")
+    parser.add_argument("--repo", help="installed checkout path; defaults to ~/.config/rice/repo")
+    args = parser.parse_args()
+    if os.geteuid() == 0:
+        parser.error("run as the installed user, not root")
+
+    try:
+        root = checkout_path(args.repo)
+        if not root.is_dir() or not (root / ".git").exists():
+            raise ValueError(f"not an installed git checkout: {root}")
+        verify_remote(root)
+        git_dir = Path(run(["git", "-C", str(root), "rev-parse", "--absolute-git-dir"]).stdout.strip())
+        key_line = key_record(args.public_key, args.fingerprint)
+        signers = root / "install/trusted-signers"
+        lock_path = git_dir / "rice-trust-key.lock"
+        with lock_path.open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            append_key(signers, key_line, args.fingerprint, git_dir)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        print(f"rice-trust-key: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

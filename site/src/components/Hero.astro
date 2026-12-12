@@ -1,0 +1,67 @@
+---
+import { ArrowDown, Send } from '@lucide/astro';
+import { site } from '../data/site';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-grid" aria-hidden="true"></div>
+
+  <div class="container">
+    <div class="hero-copy">
+      <span class="hero-badge intro">
+        <span class="pulse" aria-hidden="true"></span>
+        LINUX DESKTOP EXPERIENCE
+        <span class="hero-badge-ver">{site.version}</span>
+      </span>
+
+      <h1 class="hero-title" id="hero-title">
+        <span class="line intro">your desktop.</span>
+        <span class="line line-2 intro">your rules.</span>
+      </h1>
+
+      <p class="hero-lede intro">
+        A complete Linux desktop shell for Hyprland and niri. Files, Photos, Music and Videos,
+        a Material 3 launcher and Settings app, the bar and dynamic island, control center,
+        widgets, dock and lock screen — with Presets, Profiles, 17 styles and signed updates.
+        One coherent system, tuned to your taste.
+      </p>
+      <div class="hero-actions intro">
+        <a class="btn btn-primary" href="#interface">
+          explore the shell
+          <ArrowDown size={16} stroke-width={1.8} />
+        </a>
+        <a class="btn btn-ghost" href={site.telegram} target="_blank" rel="noopener noreferrer">
+          <Send size={15} stroke-width={1.7} />
+          join telegram
+        </a>
+      </div>
+
+      <div class="hero-meta intro">
+        <span>Hyprland 0.55+ / niri 25.05+</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span>Quickshell · QML</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span>MIT licensed</span>
+      </div>
+    </div>
+
+    <div class="hero-visual-wrap">
+      <div class="hero-visual-glow" aria-hidden="true" data-parallax-glow></div>
+      <span class="hero-tag is-top" aria-hidden="true">dynamic island / live</span>
+      <span class="hero-tag is-bottom" aria-hidden="true">control center / quick</span>
+
+      <div class="hero-screen" data-parallax-screen>
+        <div class="desktop desktop--hero desktop--shot" role="img" aria-label="blvcksyxx shell running on Hyprland: bar, dynamic island, widgets, control center and dock.">
+          <img src="/screenshots/desktop-1080.webp" alt="blvcksyxx shell desktop" width="1920" height="1080" loading="eager" decoding="async" />
+        </div>
+      </div>
+
+      <div class="hero-caption" aria-hidden="true">
+        <span>the shell, in motion</span>
+        <span>dynamic bar · control center · widgets · dock</span>
+      </div>
+    </div>
+
+    <p class="hero-scroll">scroll to explore</p>
+  </div>
+</section>

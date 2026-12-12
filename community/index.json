@@ -1,0 +1,86 @@
+{
+ "format": 1,
+ "updated": "2026-11-25",
+ "themes": [
+  {
+   "id": "polar-lights",
+   "name": "Polar Lights",
+   "author": "shadowww-dev",
+   "desc": "Northern lights over a still night. Edge bar, glass notifications.",
+   "tags": [
+    "dark",
+    "cool"
+   ],
+   "colors": [
+    "#0a1020",
+    "#5fe0b0",
+    "#8a7cf0"
+   ],
+   "preview": "community/previews/polar-lights.jpg",
+   "file": "community/themes/polar-lights.dstheme",
+   "sha256": "c0c846c93ec1c1d6123d25fb1dd5aa27f80cc6d22a868f0d6d1fef6b44272e69",
+   "size": 768340,
+   "license": "MIT"
+  },
+  {
+   "id": "dunes",
+   "name": "Dunes",
+   "author": "shadowww-dev",
+   "desc": "Warm hills at sunset. Soft corners and a floating island bar.",
+   "tags": [
+    "warm",
+    "soft"
+   ],
+   "colors": [
+    "#2a1830",
+    "#f0a48a",
+    "#c070a0"
+   ],
+   "preview": "community/previews/dunes.jpg",
+   "file": "community/themes/dunes.dstheme",
+   "sha256": "517ef68bfaf3c920763eb89a39feb37829b6b483168b34ca3042bd9309e52390",
+   "size": 596941,
+   "license": "MIT"
+  },
+  {
+   "id": "orbit",
+   "name": "Orbit",
+   "author": "shadowww-dev",
+   "desc": "A gold ring around the dark. Black, gold and very little else.",
+   "tags": [
+    "dark",
+    "minimal"
+   ],
+   "colors": [
+    "#0e0a08",
+    "#f0b070",
+    "#8a5a30"
+   ],
+   "preview": "community/previews/orbit.jpg",
+   "file": "community/themes/orbit.dstheme",
+   "sha256": "94f4967de743f43b38fd3066bf3feff15b63b0fa7ed2a127bd0b6f47a8c11679",
+   "size": 606270,
+   "license": "MIT"
+  },
+  {
+   "id": "mesh",
+   "name": "Mesh",
+   "author": "shadowww-dev",
+   "desc": "Soft pastel light. A bright desktop with pill bars.",
+   "tags": [
+    "light",
+    "pastel"
+   ],
+   "colors": [
+    "#ece4f8",
+    "#9a7ce0",
+    "#f0a0c8"
+   ],
+   "preview": "community/previews/mesh.jpg",
+   "file": "community/themes/mesh.dstheme",
+   "sha256": "0fda94efbc7f674723dfd6820ba908ca1b48f74da3fb8b91fed109a50cafd095",
+   "size": 567421,
+   "license": "MIT"
+  }
+ ]
+}

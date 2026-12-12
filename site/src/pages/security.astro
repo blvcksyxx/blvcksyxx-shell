@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+
+<Base
+  title="security and release signatures — blvcksyxx shell"
+  description="Release signature fingerprints and security update guidance for blvcksyxx shell."
+>
+  <main class="section">
+    <div class="container" style="max-width: 760px; padding-block: 5rem 7rem;">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>security</p>
+      <h1 style="font-size: clamp(2rem, 6vw, 4rem);">Release signatures</h1>
+      <p>
+        Stable release manifests are signed with the Ed25519 SSH key trusted by the updater. Verify
+        <code>SHA256SUMS.sig</code> and then check the archive hash before installing a release.
+      </p>
+      <h2>Trusted signers</h2>
+      <p>Identity: <code>blvcksyxx-release</code></p>
+      <ul>
+        <li>Current signer: <code>SHA256:n/ILvwETafTMBy9wi162zxGxu6TL8M9i+GJKC3zOd0o</code></li>
+        <li>Replacement key prepared for v3.1.1: <code>SHA256:28IhTbMDor82LHj3vKSiMc3y7YQv7eJZN5XciUSAXwM</code></li>
+      </ul>
+      <h2>Key rotation</h2>
+      <p>
+        The replacement key is not active until it is registered as a Signing Key and GitHub verifies
+        a signed release tag with it under the <a href={site.githubProfile}>blvcksyxx account</a>.
+        Before migrating, compare its full fingerprint here with the verified GitHub signature. A key
+        copied only from this repository or a release archive is not independent confirmation.
+      </p>
+      <p>
+        When a replacement is announced, existing users must verify its fingerprint and release
+        manifest before adding it to <code>install/trusted-signers</code>. The updater never accepts
+        unsigned releases or disables signature checks during migration.
+      </p>
+      <p><a href="/">Return to blvcksyxx shell</a></p>
+    </div>
+  </main>
+</Base>
