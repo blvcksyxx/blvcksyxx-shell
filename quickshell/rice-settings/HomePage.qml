@@ -46,7 +46,7 @@ Item {
     function setLite(on) {
         lite = on
         Quickshell.execDetached(["bash", "-c", "\"$HOME/.local/bin/rice-effects\" lite \"$1\"", "_", on ? "on" : "off"])
-        page.ctl.status = I18n.t("Light mode ") + (on ? "on" : "off")
+        page.ctl.status = I18n.t(on ? "Light mode is on" : "Light mode is off")
     }
     Process {
         command: ["bash", "-c", "\"$HOME/.local/bin/rice-effects\" state"]
@@ -221,8 +221,8 @@ Item {
                         topPadding: 4
                         Repeater {
                             model: [
-                                { i: "\udb80\udfd8", t: "Theme \u00b7 " + page.themeName() },
-                                { i: "\uf017", t: "Up " + page.uptime },
+                                { i: "\udb80\udfd8", t: I18n.t("Theme \u00b7 ") + page.themeName() },
+                                { i: "\uf017", t: I18n.t("Uptime: ") + page.uptime },
                                 { i: page.ctl.osGlyph(), t: page.ctl.osName }
                             ]
                             delegate: Rectangle {
@@ -282,12 +282,12 @@ Item {
                 spacing: 10
                 Repeater {
                     model: [
-                        { i: "\udb80\udfd8", s: "palette", t: "Theme", d: "Colors & schemes", p: 8 },
-                        { i: "\uf03e", s: "wallpaper", t: "Wallpaper", d: "Pick a new one", p: 18 },
-                        { i: "\uf0f3", s: "notifications", t: "Notifications", d: "Popups & panel", p: 10 },
-                        { i: "\uf0c9", s: "toolbar", t: "Bar", d: "Style, layout, workspaces", p: 2 },
-                        { i: "\uf002", s: "apps", t: "Launcher", d: "Themes and styles", p: 7 },
-                        { i: "\uf11b", s: "sports_esports", t: "Gaming hub", d: "Gaming mode, launchers", p: 16 }
+                        { i: "\udb80\udfd8", s: "palette", t: I18n.t("Theme"), d: I18n.t("Colors & schemes"), p: 8 },
+                        { i: "\uf03e", s: "wallpaper", t: I18n.t("Wallpaper"), d: I18n.t("Pick a new one"), p: 18 },
+                        { i: "\uf0f3", s: "notifications", t: I18n.t("Notifications"), d: I18n.t("Popups & panel"), p: 10 },
+                        { i: "\uf0c9", s: "toolbar", t: I18n.t("Bar"), d: I18n.t("Style, layout, workspaces"), p: 2 },
+                        { i: "\uf002", s: "apps", t: I18n.t("Launcher"), d: I18n.t("Themes and styles"), p: 7 },
+                        { i: "\uf11b", s: "sports_esports", t: I18n.t("Gaming hub"), d: I18n.t("Gaming mode, launchers"), p: 16 }
                     ]
                     delegate: Rectangle {
                         width: (quick.width - 20) / 3
@@ -349,9 +349,9 @@ Item {
                     spacing: 10
                     Repeater {
                         model: [
-                            { k: "performance", i: "\udb81\udcc5", t: "Performance", d: "Fastest, uses more power" },
-                            { k: "balanced", i: "\udb81\uddd1", t: "Balanced", d: "Good for everyday use" },
-                            { k: "power-saver", i: "\udb80\udf2a", t: "Power saver", d: "Quiet, longest battery" }
+                            { k: "performance", i: "\udb81\udcc5", t: I18n.t("Performance"), d: I18n.t("Fastest, uses more power") },
+                            { k: "balanced", i: "\udb81\uddd1", t: I18n.t("Balanced"), d: I18n.t("Good for everyday use") },
+                            { k: "power-saver", i: "\udb80\udf2a", t: I18n.t("Power saver"), d: I18n.t("Quiet, longest battery") }
                         ].filter(function(m) { return page.profiles.indexOf(m.k) >= 0 })
                         delegate: Rectangle {
                             id: pc

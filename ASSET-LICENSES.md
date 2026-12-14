@@ -1,7 +1,7 @@
 # Asset licenses
 
-The repository-level MIT license applies to the project assets listed below. Its copyright notices for
-`shadowww-dev` and `blvcksyxx` are kept unchanged in `LICENSE`.
+The repository-level MIT license applies to the project assets listed below. The original copyright notice
+is retained only in `LICENSE`.
 
 | Files | License record |
 | --- | --- |
@@ -11,7 +11,7 @@ The repository-level MIT license applies to the project assets listed below. Its
 | `community/previews/` | MIT in `LICENSE` |
 | `community/themes/*.dstheme` | SPDX license and creator in each `theme.json` and `community/index.json` |
 
-The four bundled Explore themes identify `shadowww-dev` as creator and MIT as their license. Their wallpapers
+The four bundled Explore themes identify `blvcksyxx` as creator and MIT as their license. Their wallpapers
 were generated for the project. No third-party image source or separate license is recorded for them.
 
 New community submissions must be created by the sender or carry a license that allows redistribution. The

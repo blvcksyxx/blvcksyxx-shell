@@ -3,6 +3,14 @@
 All notable changes to blvcksyxx shell are listed here. The current version is in
 `VERSION`.
 
+## V3.1.2
+
+- Translate every label and description on the Settings home screen through the
+  locale system, including the six quick cards and power profiles; add the missing
+  Russian translations and improve awkward Russian UI wording.
+- Community theme author labels now use blvcksyxx. The original copyright notice
+  remains in `LICENSE`.
+
 ## V3.1.1
 
 - Use shared SemVer comparison in the installer and Update Center, including
@@ -66,7 +74,7 @@ All notable changes to blvcksyxx shell are listed here. The current version is i
   fork's 300 ms toggle guard so `SUPER + R` cannot close it again when Super is released
 - Settings is rebuilt in Material 3 with search, Account, Presets, Profiles, Care,
   Screen time, Equalizer, Bar styles, Vibe, Explore, What's new and Report a problem
-- The fork stays: the Edge bar is the default, the Onyx widget style (the old Shadow
+- The fork stays: the Edge bar is the default, the Onyx widget style (the former dark
   look), the clipboard widget, the bottom-right control-centre corner, the crescent-moon
   welcome logo and the 20-language interface
 - Screenshots get an editor, pinned shots and QR codes; recordings get a card with

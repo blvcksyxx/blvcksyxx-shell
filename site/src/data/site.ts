@@ -12,10 +12,10 @@ export const site = {
   installDocs:
     'https://github.com/blvcksyxx/blvcksyxx-shell/blob/main/docs/INSTALL.md',
   releases:
-    'https://github.com/blvcksyxx/blvcksyxx-shell/releases/tag/v3.1.1',
+    'https://github.com/blvcksyxx/blvcksyxx-shell/releases/tag/v3.1.2',
   releaseNotes:
-    'https://github.com/blvcksyxx/blvcksyxx-shell/blob/main/docs/releases/v3.1.1.md',
-  version: 'v3.1.1',
+    'https://github.com/blvcksyxx/blvcksyxx-shell/blob/main/docs/releases/v3.1.2.md',
+  version: 'v3.1.2',
   description:
     'blvcksyxx shell is a Linux desktop shell for Hyprland and niri: Files, Photos, Music and Videos, a Material 3 launcher and Settings app, Presets, Profiles, 17 styles, 9 bar styles, Vibe, Care, screen time, focus mode, a screenshot editor and signed updates.',
 } as const;
@@ -32,9 +32,9 @@ export const nav = [
 export const whatsNew = [
   {
     num: '00',
-    title: 'v3.1.1, safer updates',
-    body: 'The updater and installer use shared semantic version comparison. Updates across unrelated Git histories preserve local edits in a stash and keep the previous commit on a branch. The Edge bar and Onyx widget defaults are unchanged.',
-    tags: ['v3.1.1', 'updates', 'migration'],
+    title: 'v3.1.2, Russian Settings translated',
+    body: 'The Settings home page now sends its quick cards, profile labels and status text through the locale system. The Russian translation fills the missing strings and fixes awkward wording. Community theme labels now use blvcksyxx; the original copyright notice remains in LICENSE.',
+    tags: ['v3.1.2', 'Russian', 'localization'],
   },
   {
     num: '01',

@@ -18,15 +18,15 @@ import { site } from '../data/site';
       <h2>Trusted signers</h2>
       <p>Identity: <code>blvcksyxx-release</code></p>
       <ul>
-        <li>Current signer: <code>SHA256:n/ILvwETafTMBy9wi162zxGxu6TL8M9i+GJKC3zOd0o</code></li>
-        <li>Replacement key prepared for v3.1.1: <code>SHA256:28IhTbMDor82LHj3vKSiMc3y7YQv7eJZN5XciUSAXwM</code></li>
+        <li>Current signer from v3.1.2: <code>SHA256:Pty7lzjogxmx1Q/PZSPHCQeOBvzgvwmjCfW92kXHKW8</code></li>
+        <li>Previous accepted signers: <code>SHA256:n/ILvwETafTMBy9wi162zxGxu6TL8M9i+GJKC3zOd0o</code> and <code>SHA256:28IhTbMDor82LHj3vKSiMc3y7YQv7eJZN5XciUSAXwM</code></li>
       </ul>
       <h2>Key rotation</h2>
       <p>
-        The replacement key is not active until it is registered as a Signing Key and GitHub verifies
-        a signed release tag with it under the <a href={site.githubProfile}>blvcksyxx account</a>.
-        Before migrating, compare its full fingerprint here with the verified GitHub signature. A key
-        copied only from this repository or a release archive is not independent confirmation.
+        The v3.1.2 signer is the maintainer's primary SSH key, registered as a Signing Key on the
+        <a href={site.githubProfile}>blvcksyxx account</a>. Before migrating, compare its full
+        fingerprint here with the verified GitHub signature. A key copied only from this repository
+        or a release archive is not independent confirmation.
       </p>
       <p>
         When a replacement is announced, existing users must verify its fingerprint and release

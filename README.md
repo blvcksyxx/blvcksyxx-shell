@@ -63,7 +63,9 @@ Screenshots of the running shell. More on the [website](https://shell.blvcksyxx.
   <a href="https://shell.blvcksyxx.xyz/#previews"><img src="assets/screenshots/settings-update.webp?v=3.1.1-1" alt="blvcksyxx shell Update Center" width="49%"></a>
 </p>
 
-**v3.1.1** is a maintenance release. It makes updates safe across unrelated Git histories, loads only the selected locale, shares bar system and weather lookups, and separates the island views and bar controls into reusable QML components. The Edge bar and Onyx widget style remain the defaults. [Release notes](docs/releases/v3.1.1.md).
+**v3.1.2** translates the Settings home screen through the locale system, fills in its Russian labels and improves several awkward Russian strings. Community theme author labels now use blvcksyxx; the original copyright notice remains in `LICENSE`. [Release notes](docs/releases/v3.1.2.md).
+
+**v3.1.1** made updates safe across unrelated Git histories, loaded only the selected locale, shared bar system and weather lookups, and separated the island views and bar controls into reusable QML components. The Edge bar and Onyx widget style remain the defaults. [Release notes](docs/releases/v3.1.1.md).
 
 **v3.1.0** brings uninstall and reinstall, the installer's extras, the Notch bar style, a visualizer on any screen edge, the stability pass, performance profiles and the Christmas theme. The fork keeps the Edge bar and the Onyx widget style as defaults, the input group stays off, and every new path and string says blvcksyxx. [release notes](docs/releases/v3.1.0.md).
 

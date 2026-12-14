@@ -28,13 +28,13 @@ Release tags are signed with the project's SSH signing key. The trusted public k
 ```
 SHA256:n/ILvwETafTMBy9wi162zxGxu6TL8M9i+GJKC3zOd0o
 SHA256:28IhTbMDor82LHj3vKSiMc3y7YQv7eJZN5XciUSAXwM
+SHA256:Pty7lzjogxmx1Q/PZSPHCQeOBvzgvwmjCfW92kXHKW8
 ```
 
-The second fingerprint is the replacement Ed25519 key prepared for this release. It is listed under both the
-maintainer's commit email and the release principal so CI can verify commits and the release workflow can verify
-tags and manifests. It becomes the release signer only after its public key is registered with GitHub and the
-matching private key is saved as the repository Actions secret `RELEASE_SIGNING_KEY`. Until then the existing
-signer remains active.
+The release signer from v3.1.2 is the maintainer's primary Ed25519 key (`SHA256:Pty7...`). Its public key is
+registered with GitHub as a Signing Key and listed under the maintainer's commit email and the
+`blvcksyxx-release` principal. The matching private key is stored as the repository Actions secret
+`RELEASE_SIGNING_KEY`. The previous signers remain trusted for older releases.
 
 Every GitHub release also has these files:
 
@@ -68,11 +68,12 @@ The private signing key is not in this repository. It is kept by the maintainer 
 GitHub Actions secret used by `.github/workflows/release.yml`. A key rotation updates
 `install/trusted-signers` and the release files.
 
-### Rotate a release key when the previous private key is unavailable
+### Rotate a release key when a signer changes
 
 There is no cryptographic way to prove a new key was authorized by an unavailable old private key. A manual
-migration is therefore an explicit trust-on-first-use decision, not a continuation of the old signature chain. Do
-not proceed unless the new SHA-256 fingerprint is independently confirmed as belonging to `blvcksyxx`.
+migration is therefore an explicit trust-on-first-use decision, not a continuation of the old signature chain. Users
+must independently confirm the full SHA-256 fingerprint published on the project site and as a verified GitHub
+Signing Key before adding it to their installed `install/trusted-signers`.
 
 The maintainer must publish the complete fingerprint on <https://shell.blvcksyxx.xyz/security> and register the
 public key as a GitHub account **Signing Key**. Users must compare the fingerprint from the independently hosted
@@ -114,18 +115,10 @@ Actions secret named `RELEASE_SIGNING_KEY`; do not put it in the repository, an 
 The release workflow checks that this key matches a public signer in `install/trusted-signers` and verifies its
 generated signature before upload.
 
-To configure the replacement key prepared for this release:
-
-1. Download the provided private key through the protected workspace file link and store it on a trusted device
-   with owner-only permissions. Do not send it through chat, add it to a repository, or include it in logs.
-2. Open `https://github.com/settings/keys`, click **New SSH key**, set the title to
-   `blvcksyxx shell release signing`, choose **Signing Key**, paste the supplied public key, and save. Confirm that
-   GitHub shows fingerprint `SHA256:28IhTbMDor82LHj3vKSiMc3y7YQv7eJZN5XciUSAXwM`.
-3. Open `https://github.com/blvcksyxx/blvcksyxx-shell/settings/secrets/actions`, click **New repository secret**,
-   set the name to `RELEASE_SIGNING_KEY`, and paste the complete private-key file contents in the value field. Save.
-   After the repository is recreated, repeat this step for the new repository because Actions secrets do not transfer.
-4. The public key is already listed in `install/trusted-signers`. The release workflow checks that the configured
-   secret derives that key and verifies the signed tag and release manifest before upload.
+The v3.1.2 signer is the maintainer's primary SSH key with fingerprint
+`SHA256:Pty7lzjogxmx1Q/PZSPHCQeOBvzgvwmjCfW92kXHKW8`. The release workflow checks that the
+`RELEASE_SIGNING_KEY` secret derives a public key in `install/trusted-signers`, then verifies the signed tag and
+release manifest before upload. The private key is never stored in this repository.
 
 ## What the code checks
 
