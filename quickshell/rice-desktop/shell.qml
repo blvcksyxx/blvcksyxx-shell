@@ -35,6 +35,8 @@ ShellRoot {
                                  ["grotesk", "Space Grotesk"], ["unbounded", "Unbounded"], ["shoulders", "Big Shoulders"]], optDefault: "default" },
         { id: "media", name: "Music", icon: "\uf001", card: true },
         { id: "weather", name: "Weather", icon: "\uf0c2", card: true },
+        { id: "solar", name: "Solar system", icon: "\uf185", card: true },
+        { id: "cradle", name: "Newton's cradle", icon: "\uf0ec", card: true },
         { id: "calendar", name: "Calendar", icon: "\uf073", card: true },
         { id: "usercard", name: "User", icon: "\uf007", card: true },
         { id: "resources", name: "CPU & RAM", icon: "\uf2db", card: true },
@@ -42,6 +44,7 @@ ShellRoot {
         { id: "todo", name: "To-do", icon: "\uf14a", card: true },
         { id: "focus", name: "Focus", icon: "\uf017", card: true },
         { id: "notes", name: "Note", icon: "\uf249", card: true },
+        { id: "terminal", name: "Terminal", icon: "\uf120", free: true, card: true },
         { id: "gauge", name: "Gauge", icon: "\uf4bc", card: true,
           styles: [["water", "Water"], ["pentagon", "Pentagon"], ["cookie", "Cookie"], ["flower", "Flower"], ["clover", "Clover"], ["hexagon", "Hexagon"], ["sun", "Sun"], ["circle", "Circle"]],
           optKey: "metric", opts: [["cpu", "CPU"], ["ram", "RAM"], ["gpu", "GPU"], ["temp", "CPU heat"], ["battery", "Battery"]], optDefault: "cpu" },
@@ -76,7 +79,7 @@ ShellRoot {
     // what the editor's list offers (15 instead of 23)
     readonly property var catalog: [rawInfo("visualizer"), rawInfo("clock"), famEntry("media", "Music", "\uf001"), rawInfo("lyrics"),
         famEntry("weather", "Weather", "\uf0c2"), rawInfo("calendar"), famEntry("date", "Date", "\uf073"), famEntry("resources", "System", "\uf2db"),
-        rawInfo("gauge"), rawInfo("progress"), rawInfo("storage"), rawInfo("battery"), rawInfo("todo"), rawInfo("focus"), rawInfo("notes"), rawInfo("usercard")]
+        rawInfo("gauge"), rawInfo("progress"), rawInfo("storage"), rawInfo("battery"), rawInfo("todo"), rawInfo("focus"), rawInfo("notes"), rawInfo("usercard"), rawInfo("solar"), rawInfo("cradle")]
     // what a widget is in the editor (a member of a family: the family, with its styles)
     function infoOf(id) { const f = famOf(id); if (f !== "") return catalog.filter(function(c) { return c.id === f })[0]; return rawInfo(id) }
     // the widget of a family that is on ("" when none)
@@ -419,6 +422,28 @@ ShellRoot {
             WeatherWidget { anchors.fill: parent; pal: weatherWin.pal; running: root.on("weather") && !root.hideWidgets; bg: weatherWin.bgv }
         }
     }
+    LazyLoader { active: root.on("solar")
+        WidgetWindow {
+            id: solarWin
+            wid: "solar"; wc: root.wc("solar"); active: root.on("solar"); editing: root.editing; hidden: root.hideWidgets
+            bw: root.sw; bh: root.sh; cw: 320; ch: 370; defX: root.sw - 360; defY: 320
+            onMoved: function(id, x, y) { root.savePos(id, x, y) }
+            Component.onCompleted: root.reg(wid, solarWin)
+            Component.onDestruction: root.unreg(wid)
+            SolarWidget { anchors.fill: parent; pal: solarWin.pal; bg: solarWin.bgv; running: root.on("solar") && Desk.awake }
+        }
+    }
+    LazyLoader { active: root.on("cradle")
+        WidgetWindow {
+            id: cradleWin
+            wid: "cradle"; wc: root.wc("cradle"); active: root.on("cradle"); editing: root.editing; hidden: root.hideWidgets
+            bw: root.sw; bh: root.sh; cw: 300; ch: 300; defX: root.sw - 340; defY: 100
+            onMoved: function(id, x, y) { root.savePos(id, x, y) }
+            Component.onCompleted: root.reg(wid, cradleWin)
+            Component.onDestruction: root.unreg(wid)
+            CradleWidget { anchors.fill: parent; pal: cradleWin.pal; bg: cradleWin.bgv; running: root.on("cradle") && Desk.awake }
+        }
+    }
     // made only while it is on (an off widget takes no memory)
     LazyLoader { active: root.on("media")
         WidgetWindow {
@@ -703,6 +728,19 @@ ShellRoot {
             Component.onCompleted: root.reg(wid, datepillWin)
             Component.onDestruction: root.unreg(wid)
             DatePillWidget { id: dpW; anchors.fill: parent; pal: datepillWin.pal; bg: datepillWin.bgv; running: root.on("datepill") && !root.hideWidgets }
+        }
+    }
+    LazyLoader { active: root.on("terminal")
+        WidgetWindow {
+            id: terminalWin
+            wid: "terminal"; wc: root.wc("terminal"); active: root.on("terminal"); editing: root.editing; hidden: root.hideWidgets
+            free: true; keys: true
+            bw: root.sw; bh: root.sh; defW: 720; defH: 470; defX: 60; defY: 90
+            onMoved: function(id, x, y) { root.savePos(id, x, y) }
+            Component.onCompleted: root.reg(wid, terminalWin)
+            Component.onDestruction: root.unreg(wid)
+            TermWidget { id: terminalWidget; anchors.fill: parent; win: terminalWin; bg: terminalWin.bgv; running: root.on("terminal") && !root.hideWidgets; editing: root.editing; cmd: terminalWin.wc.cmd !== undefined ? terminalWin.wc.cmd : ""; px: terminalWin.wc.px || 13 }
+            typing: terminalWidget.typing
         }
     }
     // made only while it is on (an off widget takes no memory)

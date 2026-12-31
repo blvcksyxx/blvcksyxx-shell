@@ -18,8 +18,8 @@
    ],
    "preview": "community/previews/polar-lights.jpg",
    "file": "community/themes/polar-lights.dstheme",
-   "sha256": "c0c846c93ec1c1d6123d25fb1dd5aa27f80cc6d22a868f0d6d1fef6b44272e69",
-   "size": 768340,
+   "sha256": "aeeb5bde2bd6e28544c2d04917768967f7046f92e792050a19ea4bb122b72e2d",
+   "size": 768325,
    "license": "MIT"
   },
   {
@@ -38,8 +38,8 @@
    ],
    "preview": "community/previews/dunes.jpg",
    "file": "community/themes/dunes.dstheme",
-   "sha256": "517ef68bfaf3c920763eb89a39feb37829b6b483168b34ca3042bd9309e52390",
-   "size": 596941,
+   "sha256": "6228725ffed9d2c3d3e76c02e8fff75c0d1bead6f2eeca80344d128fed1d012e",
+   "size": 596926,
    "license": "MIT"
   },
   {
@@ -58,8 +58,8 @@
    ],
    "preview": "community/previews/orbit.jpg",
    "file": "community/themes/orbit.dstheme",
-   "sha256": "94f4967de743f43b38fd3066bf3feff15b63b0fa7ed2a127bd0b6f47a8c11679",
-   "size": 606270,
+   "sha256": "0dbc9848e17e49c745138c8967062ae03f573a7d3b93b40d50f0725f2aa2525c",
+   "size": 606255,
    "license": "MIT"
   },
   {
@@ -78,8 +78,8 @@
    ],
    "preview": "community/previews/mesh.jpg",
    "file": "community/themes/mesh.dstheme",
-   "sha256": "0fda94efbc7f674723dfd6820ba908ca1b48f74da3fb8b91fed109a50cafd095",
-   "size": 567421,
+   "sha256": "d52f95826ff9394262c307e4ccff9cce9eb30e60e3045718f3512c40241640bc",
+   "size": 567406,
    "license": "MIT"
   }
  ]

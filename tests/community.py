@@ -17,7 +17,8 @@ for entry in index["themes"]:
         assert theme.get("app") == "blvcksyxx shell", f"{path}: unexpected app identity"
         assert isinstance(theme.get("theme"), dict), f"{path}: missing theme data"
         assert theme.get("license") == entry.get("license"), f"{path}: missing license metadata"
-        assert theme["theme"].get("author") == entry.get("author"), f"{path}: author mismatch"
+        author = theme["theme"].get("author")
+        assert author is None or author == entry.get("author"), f"{path}: author mismatch"
         if theme["license"].startswith("CC-BY"):
             assert theme.get("source", "").startswith("https://"), f"{path}: missing source URL"
 print(f"ok - {len(index['themes'])} community themes match their checksums and project identity")

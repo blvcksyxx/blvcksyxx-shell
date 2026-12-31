@@ -177,10 +177,36 @@ Rectangle {
     // the clock's look (Settings > Desktop > Idle & Lockscreen > Login screen > Clock, rice-sddm clock):
     // classic (big, bottom left), stacked (hours over minutes, left), center (light and wide, in the middle),
     // pill (a Material 3 pill at the bottom), shapes (hours and minutes in two shapes, the seconds as a ring)
-    readonly property string clockStyle: ["classic", "stacked", "center", "pill", "shapes"].indexOf(cfg("clockStyle", "stacked")) >= 0 ? cfg("clockStyle", "stacked") : "stacked"
+    readonly property string clockStyle: ["classic", "stacked", "center", "pill", "shapes", "atom", "orbit", "horizon", "poster"].indexOf(cfg("clockStyle", "stacked")) >= 0 ? cfg("clockStyle", "stacked") : "stacked"
+    readonly property string sceneStyle: ["atom", "orbit", "horizon", "poster"].indexOf(clockStyle) >= 0 ? clockStyle : ""
     readonly property string dateText: { const t = root.now.toLocaleDateString(root.loc, "dddd, d MMMM"); return t.charAt(0).toUpperCase() + t.slice(1) }
+    Scene {
+        anchors.fill: parent
+        visible: root.sceneStyle !== ""
+        style: root.sceneStyle
+        mode: "login"
+        live: visible
+        fps: 30
+        wall: root.cfg("background", "")
+        hh: root.hours
+        mm: root.minutes
+        dateText: root.dateText
+        font: root.fontName
+        num: root.fontName
+        shape: "cookie"
+        primary: root.primary
+        inkPrimary: root.inkPrimary
+        container: root.primaryContainer
+        inkContainer: root.inkPrimaryC
+        surface: root.surface
+        fg: root.ink
+        dim: root.inkVariant
+        q: 0
+        typed: 0
+    }
     Item {
         id: clock
+        visible: root.sceneStyle === ""
         // resting: where its style puts it; awake: small, top center
         width: clockFace.width; height: clockFace.height
         readonly property real restX: root.clockStyle === "classic" || root.clockStyle === "stacked" ? 96 * root.s : (root.width - width) / 2
@@ -203,7 +229,7 @@ Rectangle {
             // classic: the date small above, the time big (as the shell's lock screen)
             Column {
                 id: classic
-                visible: root.clockStyle === "classic"
+        visible: root.sceneStyle === "" && root.clockStyle === "classic"
                 spacing: 2 * root.s
                 Text { x: 6 * root.s; text: root.dateText; color: root.inkVariant; font.family: root.fontName
                        font.pixelSize: Math.round(22 * root.s); font.weight: Font.Medium; font.letterSpacing: 1
@@ -219,7 +245,7 @@ Rectangle {
             // stacked: hours over minutes, heavy, the minutes in your color
             Column {
                 id: stacked
-                visible: root.clockStyle === "stacked"
+        visible: root.sceneStyle === "" && root.clockStyle === "stacked"
                 spacing: -44 * root.s
                 Text { text: root.hours; color: root.ink; font.family: root.fontName; font.pixelSize: Math.round(168 * root.s); font.weight: Font.DemiBold }
                 Text { text: root.minutes; color: root.alpha(root.ink, 0.45); font.family: root.fontName; font.pixelSize: Math.round(168 * root.s); font.weight: Font.DemiBold }
@@ -229,7 +255,7 @@ Rectangle {
             // center: light, wide, in the middle, the date in small letters above it
             Column {
                 id: center
-                visible: root.clockStyle === "center"
+        visible: root.sceneStyle === "" && root.clockStyle === "center"
                 spacing: 0
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.dateText.toUpperCase(); color: root.inkVariant
                        font.family: root.fontName; font.pixelSize: Math.round(18 * root.s); font.letterSpacing: 5 * root.s; font.weight: Font.Medium
@@ -240,7 +266,7 @@ Rectangle {
             // pill: the time in a big tonal pill, the date beside it
             Rectangle {
                 id: pill
-                visible: root.clockStyle === "pill"
+        visible: root.sceneStyle === "" && root.clockStyle === "pill"
                 width: pillRow.width + 60 * root.s; height: 120 * root.s; radius: height / 2
                 color: root.alpha(root.primaryContainer, 0.9)
                 Row {
@@ -257,7 +283,7 @@ Rectangle {
             // shapes: the hours in a soft square, the minutes in a circle with the seconds running round it
             Row {
                 id: shapes
-                visible: root.clockStyle === "shapes"
+        visible: root.sceneStyle === "" && root.clockStyle === "shapes"
                 spacing: 20 * root.s
                 Rectangle {
                     width: 210 * root.s; height: width; radius: 60 * root.s; color: root.alpha(root.primaryContainer, 0.92)

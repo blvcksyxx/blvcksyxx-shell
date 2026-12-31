@@ -8,7 +8,7 @@ everything, small programs in `bin/` that do the work and keep the settings, and
 
 | Folder | What is in it | Where it goes |
 | --- | --- | --- |
-| `quickshell/rice-desktop/` | the bar, the island, dock, widgets, launcher, menus, notifications, Infinite Desktop's view; `BarLayout.js` shares the bar layout rules | `~/.config/quickshell/rice-desktop` |
+| `quickshell/rice-desktop/` | the bar, the island, dock, widgets, terminal renderer, launcher, menus, notifications and Infinite Desktop's view; `BarLayout.js` shares the bar layout rules | `~/.config/quickshell/rice-desktop` |
 | `quickshell/rice-settings/` | the Settings app (`SUPER + U`), one `*Page.qml` per page; `i18n/*.json` contains the selected locale | `~/.config/quickshell/rice-settings` |
 | `quickshell/rice-apps/` | Files, Photos, Music, Videos | `~/.config/quickshell/rice-apps` |
 | `quickshell/rice-lockscreen/`, `rice-welcome/`, `rice-scene/`, `hyprquickpaper/` | lock screen, first-run welcome, scenes, the old wallpaper picker | `~/.config/quickshell/…` |

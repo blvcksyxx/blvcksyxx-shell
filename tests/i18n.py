@@ -22,4 +22,17 @@ for path in sorted(data_dir.glob("*.json")):
 assert "Quickshell.shellPath(\"i18n/\" + data.activeLanguage + \".json\")" in data_qml
 assert "loadedLanguage === activeLanguage" in data_qml
 assert "readonly property var table: I18nData.d[lang] || ({})" in qml
+
+def literals(call):
+    pattern = re.compile(re.escape(call) + r'\(\s*"((?:\\.|[^"\\])*)"')
+    values = set()
+    for path in (root / "quickshell").rglob("*.qml"):
+        for raw in pattern.findall(path.read_text(errors="ignore")):
+            values.add(json.loads('"' + raw + '"'))
+    return values
+
+settings_ru = json.loads((data_dir / "ru.json").read_text())
+desktop_ru = json.loads((root / "quickshell/rice-desktop/lang/ru.json").read_text())
+assert literals("I18n.t") <= settings_ru.keys(), "Russian Settings strings are incomplete"
+assert literals("Tr.t") <= desktop_ru.keys(), "Russian desktop strings are incomplete"
 print(f"ok - {len(files)} locale files, {total} translations, active locale loaded on demand")

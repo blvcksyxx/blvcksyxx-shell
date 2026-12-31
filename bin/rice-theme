@@ -226,7 +226,7 @@ def user_themes():
 ANIMS = ["calm", "emphasized", "expressive", "glide", "pop"]
 FRAMES = ["double", "single", "thin"]
 NOTIFY_COLORS = ["shell", "graphite", "black", "slate", "tinted", "white"]
-LOCK_STYLES = ["cards", "glance", "classic"]
+LOCK_STYLES = ["cards", "glance", "classic", "atom", "orbit", "horizon", "poster", "stage", "recap"]
 
 
 def clean_extra(e):

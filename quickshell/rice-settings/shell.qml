@@ -431,7 +431,8 @@ FloatingWindow {
         { name: "Profiles", icon: "\uf0c0" },      // 43
         { name: "Screen time", icon: "\uf017" },   // 44
         { name: "Bar styles", icon: "\uf1fc" },    // 45
-        { name: "Equalizer", icon: "\uf1de" }      // 46
+        { name: "Equalizer", icon: "\uf1de" },     // 46
+        { name: "Boot animation", icon: "\uf011" } // 47
     ]
 
 
@@ -442,7 +443,7 @@ FloatingWindow {
         { group: "wall", name: "Wallpaper", icon: "\uf03e", sym: "wallpaper", pages: [18], caption: I18n.t("Wallpaper and the colors it gives") },
         { group: "look", name: "Appearance", icon: "\udb80\udfd8", sym: "palette", pages: [39, 40, 42, 34, 8, 21, 19, 24, 22, 9, 14], caption: I18n.t("Presets, Explore, Vibe, themes, colors, fonts, shapes, components, cursors and the dock") },
         { group: "motion", name: "Motion", icon: "\uf1e6", sym: "animation", pages: [20], caption: I18n.t("How windows and Settings move") },
-        { group: "desk", name: "Desktop", icon: "\uf108", sym: "desktop_windows", pages: niri ? [29, 12, 25, 36, 4, 11] : [29, 33, 12, 25, 36, 4, 11], caption: I18n.t("Look & feel, widgets, windows, window rules, %1 and the lock screen", wmLabel) },
+        { group: "desk", name: "Desktop", icon: "\uf108", sym: "desktop_windows", pages: niri ? [29, 12, 25, 36, 4, 11, 47] : [29, 33, 12, 25, 36, 4, 11, 47], caption: I18n.t("Look & feel, widgets, windows, window rules, %1, lock screen and boot animation", wmLabel) },
         { group: "bar", name: "Bar & launcher", icon: "\uf0c9", sym: "toolbar", pages: [2, 45, 3, 6, 7], caption: I18n.t("The bar, its styles, the dynamic island and the launcher") },
         { group: "snd", name: "Sound & language", icon: "\uf028", sym: "graphic_eq", pages: [1, 46, 10, 26], caption: I18n.t("Sounds, the equalizer, notifications, language and region") },
         { group: "sys", name: "System", icon: "\uf013", sym: "settings", pages: [41, 43, 44, 38, 30, 31, 28, 5, 23, 15], caption: I18n.t("Care, profiles, screen time, your account, keybinds, languages, monitors, recording, keyboard and services") },
@@ -1102,6 +1103,7 @@ FloatingWindow {
             PageSlot { nav: win; idx: 44; cur: win.page; page: Component { ScreenTimePage { anchors.fill: parent; ctl: win } } }
             PageSlot { nav: win; idx: 45; cur: win.page; page: Component { BarStylesPage { anchors.fill: parent; ctl: win } } }
             PageSlot { nav: win; idx: 46; cur: win.page; page: Component { EqualizerPage { anchors.fill: parent; ctl: win } } }
+            PageSlot { nav: win; idx: 47; cur: win.page; page: Component { BootPage { anchors.fill: parent; ctl: win } } }
             PageSlot { nav: win; idx: 35; cur: win.page; page: Component { UpdatePage { anchors.fill: parent; ctl: win } } }
             PageSlot { nav: win; idx: 36; cur: win.page; page: Component { WindowRulesPage { anchors.fill: parent; ctl: win } } }
             PageSlot { nav: win; idx: 38; cur: win.page; page: Component { AccountPage { anchors.fill: parent; ctl: win } } }

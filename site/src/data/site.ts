@@ -12,10 +12,10 @@ export const site = {
   installDocs:
     'https://github.com/blvcksyxx/blvcksyxx-shell/blob/main/docs/INSTALL.md',
   releases:
-    'https://github.com/blvcksyxx/blvcksyxx-shell/releases/tag/v3.1.2',
+    'https://github.com/blvcksyxx/blvcksyxx-shell/releases/tag/v3.1.3',
   releaseNotes:
-    'https://github.com/blvcksyxx/blvcksyxx-shell/blob/main/docs/releases/v3.1.2.md',
-  version: 'v3.1.2',
+    'https://github.com/blvcksyxx/blvcksyxx-shell/blob/main/docs/releases/v3.1.3.md',
+  version: 'v3.1.3',
   description:
     'blvcksyxx shell is a Linux desktop shell for Hyprland and niri: Files, Photos, Music and Videos, a Material 3 launcher and Settings app, Presets, Profiles, 17 styles, 9 bar styles, Vibe, Care, screen time, focus mode, a screenshot editor and signed updates.',
 } as const;
@@ -32,9 +32,9 @@ export const nav = [
 export const whatsNew = [
   {
     num: '00',
-    title: 'v3.1.2, Russian Settings translated',
-    body: 'The Settings home page now sends its quick cards, profile labels and status text through the locale system. The Russian translation fills the missing strings and fixes awkward wording. Community theme labels now use blvcksyxx; the original copyright notice remains in LICENSE.',
-    tags: ['v3.1.2', 'Russian', 'localization'],
+    title: 'v3.1.3, new scenes and desktop widgets',
+    body: 'Boot animation controls, new lock screen and login scenes, solar system widgets, responsive clipboard copy, and Ctrl+C in the screenshot editor. The terminal widget and Russian translation remain.',
+    tags: ['v3.1.3', 'desktop', 'widgets'],
   },
   {
     num: '01',

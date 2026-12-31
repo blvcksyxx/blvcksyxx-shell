@@ -31,7 +31,7 @@ SHA256:28IhTbMDor82LHj3vKSiMc3y7YQv7eJZN5XciUSAXwM
 SHA256:Pty7lzjogxmx1Q/PZSPHCQeOBvzgvwmjCfW92kXHKW8
 ```
 
-The release signer from v3.1.2 is the maintainer's primary Ed25519 key (`SHA256:Pty7...`). Its public key is
+The release signer from v3.1.3 is the maintainer's primary Ed25519 key (`SHA256:Pty7...`). Its public key is
 registered with GitHub as a Signing Key and listed under the maintainer's commit email and the
 `blvcksyxx-release` principal. The matching private key is stored as the repository Actions secret
 `RELEASE_SIGNING_KEY`. The previous signers remain trusted for older releases.
@@ -115,7 +115,7 @@ Actions secret named `RELEASE_SIGNING_KEY`; do not put it in the repository, an 
 The release workflow checks that this key matches a public signer in `install/trusted-signers` and verifies its
 generated signature before upload.
 
-The v3.1.2 signer is the maintainer's primary SSH key with fingerprint
+The v3.1.3 signer is the maintainer's primary SSH key with fingerprint
 `SHA256:Pty7lzjogxmx1Q/PZSPHCQeOBvzgvwmjCfW92kXHKW8`. The release workflow checks that the
 `RELEASE_SIGNING_KEY` secret derives a public key in `install/trusted-signers`, then verifies the signed tag and
 release manifest before upload. The private key is never stored in this repository.

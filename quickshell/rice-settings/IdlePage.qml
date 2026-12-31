@@ -7,6 +7,7 @@ Item {
     property var ctl
     property var ls: ({})
     property string wall: ""
+    property string loginStyle: "stacked"
     property date now: new Date()
 
     function v(k, d) { return ls[k] !== undefined ? ls[k] : d }
@@ -19,6 +20,7 @@ Item {
         page.ctl.status = I18n.t("Applied")
         refresh.restart()
     }
+    readonly property bool scene: ["atom", "orbit", "horizon", "poster", "stage", "recap"].indexOf(v("style", "cards")) >= 0
     readonly property bool classic: v("style", "cards") === "classic"
     readonly property bool glance: v("style", "cards") === "glance"
     // unlock with a finger (rice-lock fingerprint: is there a reader with a finger enrolled)
@@ -79,6 +81,11 @@ Item {
             }
         }
     }
+    Process {
+        command: ["bash", "-c", "\"$HOME/.local/bin/rice-sddm\" clock"]
+        running: page.visible
+        stdout: StdioCollector { onStreamFinished: { const s = text.trim(); if (s) page.loginStyle = s } }
+    }
     Timer { id: refresh; interval: 800; onTriggered: stateProc.running = true }
     Timer { interval: 20000; running: Prefs.shown; repeat: true; onTriggered: page.now = new Date() }
 
@@ -118,6 +125,28 @@ Item {
                     gradient: Gradient { GradientStop { position: 0; color: frame.bg === "color" ? M3.surface : M3.stageTop } GradientStop { position: 1; color: frame.bg === "color" ? M3.surface : M3.stageBottom } }
                 }
                 Rectangle { anchors.fill: parent; color: "black"; opacity: frame.bg === "color" ? 0 : Math.max(0, Math.min(0.85, 1 - page.v("dim", 0.5))) * 0.9 }
+                Scene {
+                    anchors.fill: parent
+                    visible: page.scene
+                    style: page.v("style", "cards")
+                    mode: "lock"
+                    live: true
+                    sq: M3.sq
+                    wall: page.wall !== "" ? "file://" + page.wall : ""
+                    hh: page.hh()
+                    mm: page.mm()
+                    dateText: page.now.toLocaleDateString(I18n.loc, "dddd, d MMMM")
+                    font: page.clockFam()
+                    num: page.clockFam()
+                    shape: Prefs.accentShape
+                    primary: frame.acc
+                    inkPrimary: M3.inkPrimary
+                    container: M3.surfaceC
+                    inkContainer: M3.inkContainer
+                    surface: M3.surface
+                    fg: M3.ink
+                    dim: M3.inkDim
+                }
 
                 // ---- Cards: the month, the time, the music, and the bar at the bottom
                 Row {
@@ -303,12 +332,37 @@ Item {
 
         // ---------- lock screen ----------
         SectionTitle { text: I18n.t("Lock screen"); sub: I18n.t("Changes show up the next time you lock. Preview shows it without locking.") }
-        SegRow {
-            label: I18n.t("Style")
-            desc: I18n.t("Cards: the month, the time and your music on tall cards. Glance: a big clock with your music and the week. Classic: one column")
-            options: [{ label: I18n.t("Cards"), value: "cards" }, { label: I18n.t("Glance"), value: "glance" }, { label: I18n.t("Classic"), value: "classic" }]
-            dflt: "cards"; current: page.v("style", "cards")
-            onChosen: function(x) { page.setv("style", x) }
+        SectionTitle { text: I18n.t("Style"); sub: I18n.t("Cards: the month, time and music. Glance: a large clock, music and week. Classic: one column. Scenes: animated lock screens") }
+        Flow {
+            width: parent.width
+            spacing: 8
+            Repeater {
+                model: [{ label: I18n.t("Cards"), value: "cards" }, { label: I18n.t("Glance"), value: "glance" }, { label: I18n.t("Classic"), value: "classic" },
+                        { label: I18n.t("Atom"), value: "atom" }, { label: I18n.t("Orbit"), value: "orbit" }, { label: I18n.t("Horizon"), value: "horizon" },
+                        { label: I18n.t("Poster"), value: "poster" }, { label: I18n.t("Stage"), value: "stage" }, { label: I18n.t("Recap"), value: "recap" }]
+                delegate: Btn {
+                    required property var modelData
+                    text: modelData.label
+                    primary: page.v("style", "cards") === modelData.value
+                    onClicked: page.setv("style", modelData.value)
+                }
+            }
+        }
+        SectionTitle { text: I18n.t("Login screen"); sub: I18n.t("Choose the SDDM clock or scene. It updates the installed login theme when available.") }
+        Flow {
+            width: parent.width
+            spacing: 8
+            Repeater {
+                model: [{ label: I18n.t("Classic"), value: "classic" }, { label: I18n.t("Stacked"), value: "stacked" }, { label: I18n.t("Center"), value: "center" },
+                        { label: I18n.t("Pill"), value: "pill" }, { label: I18n.t("Shapes"), value: "shapes" }, { label: I18n.t("Atom"), value: "atom" },
+                        { label: I18n.t("Orbit"), value: "orbit" }, { label: I18n.t("Horizon"), value: "horizon" }, { label: I18n.t("Poster"), value: "poster" }]
+                delegate: Btn {
+                    required property var modelData
+                    text: modelData.label
+                    primary: page.loginStyle === modelData.value
+                    onClicked: Quickshell.execDetached(["bash", "-c", "\"$HOME/.local/bin/rice-sddm\" clock \"$1\"", "_", modelData.value])
+                }
+            }
         }
         SegRow {
             visible: page.v("style", "cards") === "classic"

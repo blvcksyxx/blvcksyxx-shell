@@ -149,12 +149,20 @@ def cmd_copy(cid):
     code, data = cliphist("decode", inp=line + "\n", text=False)
     if code != 0:
         sys.exit(1)
-    run(["wl-copy"], inp=data, text=False)
+    copy = subprocess.Popen(["wl-copy"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL, start_new_session=True)
+    try:
+        copy.stdin.write(data)
+        copy.stdin.close()
+    except (BrokenPipeError, OSError):
+        copy.stdin.close()
+        sys.exit(1)
     paste_later()
 
 
 def cmd_copy_text(t):
-    run(["wl-copy", "--", t])
+    copy = subprocess.Popen(["wl-copy", "--", t], stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL, start_new_session=True)
     paste_later()
 
 

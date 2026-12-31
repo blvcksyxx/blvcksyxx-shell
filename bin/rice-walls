@@ -19,7 +19,7 @@
   rice-walls awww-args            the awww options for that
   rice-walls current              the picture on the desktop now (a frame, for a live wallpaper)
   rice-walls colors FILE          only the colors of FILE (Waypaper set the wallpaper itself)
-  rice-walls login-random on|off  a different wallpaper from your folders at every login (on by default)
+  rice-walls login-random on|off  a different wallpaper from your folders at every login (off by default)
   rice-walls start                at login: a wallpaper when there is none yet, the live wallpaper again,
                                   and the slideshow when it is on
   rice-walls manage on|off        off: the shell sets no wallpaper at all (no awww, no live wallpaper, no
@@ -65,14 +65,14 @@ VIDEOS = ("mp4", "webm", "mkv", "mov", "avi", "m4v")
 DEFAULTS = {"folders": [], "waypaper": True, "waypaper_post": "", "manage": True, "picker": True,
             "slideshow": {"on": False, "minutes": 30, "order": "shuffle", "folder": ""},
             "live": {"sound": False},
-            # a different wallpaper (and its colors) every time you log in
-            "login_random": True,
+            "login_random": False,
             # how a new wallpaper comes in (Settings > Wallpaper > Animation)
             "transition": {"style": "ripple", "speed": 1.0}}
 
 
 def load():
     c = json.loads(json.dumps(DEFAULTS))
+    migrated = False
     try:
         j = json.load(open(CONF))
         for k, v in j.items():
@@ -80,8 +80,14 @@ def load():
                 c[k].update(v)
             elif k in c:
                 c[k] = v
+        if not j.get("wallpaper_login_random_v2", False):
+            c["login_random"] = False
+            c["wallpaper_login_random_v2"] = True
+            migrated = True
     except Exception:
         pass
+    if migrated:
+        save(c)
     return c
 
 

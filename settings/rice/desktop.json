@@ -54,6 +54,9 @@
     "notes": {
       "enabled": false
     },
+    "terminal": {
+      "enabled": false
+    },
     "gauge": {
       "enabled": false,
       "x": 528,
@@ -91,6 +94,12 @@
       "enabled": false
     },
     "trio": {
+      "enabled": false
+    },
+    "solar": {
+      "enabled": false
+    },
+    "cradle": {
       "enabled": false
     }
   },

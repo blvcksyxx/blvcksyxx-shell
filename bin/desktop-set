@@ -13,9 +13,9 @@ LOCKCONF = HOME + "/.config/hypr/rice-lock.conf"
 HYPRLOCK = HOME + "/.config/hypr/hyprlock.conf"
 SOURCE_LINE = "source = ~/.config/hypr/rice-lock.conf"
 
-WIDGETS = ["weather", "media", "resources", "usercard", "calendar", "visualizer", "battery", "todo", "focus", "notes",
+WIDGETS = ["weather", "media", "resources", "usercard", "calendar", "visualizer", "battery", "todo", "focus", "notes", "terminal",
            "gauge", "date", "sky", "nowring", "player", "playpill", "lyrics", "storage", "trio",
-           "forecast", "music", "datepill", "wpills", "progress", "clipboard"]
+           "forecast", "music", "datepill", "wpills", "progress", "clipboard", "solar", "cradle"]
 # what the widget editor stores per widget (Settings > Desktop > Edit widgets, or SUPER+ALT+W)
 GEOM = ("x", "y", "scale", "w", "h", "opacity", "bg", "style", "flip", "color", "font", "focus", "metric", "bars", "shape", "gap", "gain", "edge")
 # the visualizer's bars (Edit mode > Visualizer)

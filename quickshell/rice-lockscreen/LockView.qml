@@ -23,7 +23,9 @@ FocusScope {
     // Material 3 clock on the left, the music and the week on the right) or Classic (one column)
     readonly property bool cards: v("style", "cards") === "cards"
     readonly property bool glance: v("style", "cards") === "glance"
-    readonly property bool classic: !cards && !glance
+    readonly property string scene: ["atom", "orbit", "horizon", "poster", "stage", "recap"].indexOf(v("style", "cards")) >= 0 ? v("style", "cards") : ""
+    readonly property bool depth: scene !== ""
+    readonly property bool classic: !cards && !glance && !depth
     // the finger (shell.qml checks it): shown in the preview too when it is on
     readonly property bool fpShown: !!root && (root.fpOn === true || (isPreview && v("fingerprint", false) === true))
     readonly property string fpState: !root ? "off" : (isPreview && fpShown ? "waiting" : (root.fp || "off"))
@@ -71,13 +73,13 @@ FocusScope {
     property string notifs: ""
     property string greet: ""
     property var napps: []
-    Process { running: lv.v("weather", false) === true; command: ["bash", "-c", "\"$HOME/.local/bin/rice-lock\" weather"]
+    Process { running: lv.v("weather", false) === true || lv.depth; command: ["bash", "-c", "\"$HOME/.local/bin/rice-lock\" weather"]
         stdout: StdioCollector { onStreamFinished: lv.weather = text.trim() } }
     Process { id: nProc; running: lv.v("notifications", true) !== false; command: ["bash", "-c", "\"$HOME/.local/bin/rice-lock\" notif-count"]
         stdout: StdioCollector { onStreamFinished: lv.notifs = text.trim() } }
     Timer { interval: 15000; running: lv.v("notifications", true) !== false; repeat: true
-        onTriggered: { if (!nProc.running) nProc.running = true; if (lv.glance && !aProc.running) aProc.running = true } }
-    Process { id: aProc; running: lv.glance && lv.first && lv.v("notifications", true) !== false
+        onTriggered: { if (!nProc.running) nProc.running = true; if ((lv.glance || lv.depth) && !aProc.running) aProc.running = true } }
+    Process { id: aProc; running: (lv.glance || lv.depth) && lv.first && lv.v("notifications", true) !== false
         command: ["bash", "-c", "\"$HOME/.local/bin/rice-lock\" notif-apps"]
         stdout: StdioCollector { onStreamFinished: { try { lv.napps = JSON.parse(text) } catch (e) { lv.napps = [] } } } }
     Process { running: lv.v("greeting", true) !== false; command: ["bash", "-c", "\"$HOME/.local/bin/rice-lock\" greet"]
@@ -102,7 +104,7 @@ FocusScope {
         id: bgImg
         anchors.fill: parent
         visible: false
-        source: lv.bgKind !== "color" && lv.bgPath !== "" ? "file://" + lv.bgPath : ""
+        source: !lv.depth && lv.bgKind !== "color" && lv.bgPath !== "" ? "file://" + lv.bgPath : ""
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         cache: false
@@ -111,7 +113,7 @@ FocusScope {
     MultiEffect {
         anchors.fill: parent
         source: bgImg
-        visible: bgImg.status === Image.Ready
+        visible: !lv.depth && bgImg.status === Image.Ready
         blurEnabled: lv.v("blur", 3) > 0
         blur: Math.min(1, lv.v("blur", 3) / 4) * (lv.cards ? lv.ease(lv.t * 1.2) : 1)
         blurMax: 64
@@ -120,10 +122,10 @@ FocusScope {
         scale: (lv.cards ? 1.14 - 0.14 * lv.ease(lv.t) : 1.06 - 0.06 * lv.ease(lv.t)) + 0.05 * lv.gone
     }
     // a solid color background in your theme (Background: Color)
-    Rectangle { anchors.fill: parent; visible: lv.bgKind === "color"
+    Rectangle { anchors.fill: parent; visible: !lv.depth && lv.bgKind === "color"
         gradient: Gradient { GradientStop { position: 0; color: Qt.darker(pal.container, 1.6) } GradientStop { position: 1; color: "#0b0c0e" } } }
     // darker, so the text stays readable (Dim)
-    Rectangle { anchors.fill: parent; color: "black"; opacity: Math.max(0, Math.min(0.85, 1 - lv.v("dim", 0.5))) * 0.9 * (1 - lv.gone) }
+    Rectangle { anchors.fill: parent; visible: !lv.depth; color: "black"; opacity: Math.max(0, Math.min(0.85, 1 - lv.v("dim", 0.5))) * 0.9 * (1 - lv.gone) }
 
     // ---------- the keyboard ----------
     // A real (hidden) text field takes what you type: it goes through Qt's whole input path (input methods such as
@@ -556,6 +558,8 @@ FocusScope {
 
     LockCards { anchors.fill: parent; visible: lv.cards; lv: lv; pal: lv.npal }
     Loader { anchors.fill: parent; active: lv.glance; sourceComponent: Component { LockGlance { } }
+        onLoaded: { item.pal = lv.npal; item.lv = lv } }
+    Loader { anchors.fill: parent; active: lv.depth; sourceComponent: Component { LockDepth { } }
         onLoaded: { item.pal = lv.npal; item.lv = lv } }
 
     function wGlyph(w) {

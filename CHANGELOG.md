@@ -3,6 +3,15 @@
 All notable changes to blvcksyxx shell are listed here. The current version is in
 `VERSION`.
 
+## V3.1.3
+
+- Add boot animation controls, new lock screen and SDDM clock scenes, and solar
+  system widgets.
+- Keep clipboard copy actions responsive and add Ctrl+C to save and close the
+  screenshot editor.
+- Preserve the existing login wallpaper behavior when migrating older settings.
+- Keep the terminal widget and Russian translation.
+
 ## V3.1.2
 
 - Translate every label and description on the Settings home screen through the

@@ -8,6 +8,8 @@ Item {
 
     readonly property var widgets: [
         { key: "weather", label: I18n.t("Weather"), icon: "", desc: I18n.t("Temperature and sky") },
+        { key: "solar", label: I18n.t("Solar system"), icon: "\uf185", desc: I18n.t("The planets today") },
+        { key: "cradle", label: I18n.t("Newton's cradle"), icon: "\uf0ec", desc: I18n.t("Five balls that swing and click") },
         { key: "media", label: I18n.t("Media player"), icon: "", desc: I18n.t("Now playing + controls") },
         { key: "resources", label: I18n.t("Resources"), icon: "", desc: I18n.t("CPU, RAM and GPU") },
         { key: "usercard", label: I18n.t("User card"), icon: "", desc: I18n.t("Greeting and date") },
@@ -17,6 +19,7 @@ Item {
         { key: "todo", label: I18n.t("To-do"), icon: "\uf14a", desc: I18n.t("Tasks to tick off") },
         { key: "focus", label: I18n.t("Focus timer"), icon: "\uf017", desc: I18n.t("Work and break timer") },
         { key: "notes", label: I18n.t("Note"), icon: "\uf249", desc: I18n.t("A note on the desktop") },
+        { key: "terminal", label: I18n.t("Terminal"), icon: "\uf120", desc: I18n.t("A terminal on your desktop. Click to type.") },
         { key: "gauge", label: I18n.t("Gauge"), icon: "\uf4bc", desc: I18n.t("CPU, RAM, GPU or heat in a soft shape") },
         { key: "date", label: I18n.t("Date"), icon: "\uf073", desc: I18n.t("Today in a flower or cookie shape") },
         { key: "sky", label: I18n.t("Sky"), icon: "\uf0c2", desc: I18n.t("The weather as a tilted pill") },

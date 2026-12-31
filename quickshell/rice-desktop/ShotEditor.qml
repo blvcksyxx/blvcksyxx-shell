@@ -4,7 +4,7 @@ import QtQuick
 
 // the shell's own screenshot editor (Snip: E, or Edit on the preview card). Pen, highlighter, arrow, box,
 // blur (pixels), numbered steps and text, in five colors and three sizes; Ctrl+Z takes the last one back.
-// Save (Enter or Ctrl+S) writes the picture at its full size over the file and copies it; Esc closes.
+// Save (Enter or Ctrl+S) writes the picture at its full size over the file and copies it; Ctrl+C copies and closes.
 // rice-hotcorner writes "TIME PATH" to ~/.cache/rice/shot-edit.
 PanelWindow {
     id: ed
@@ -300,7 +300,7 @@ PanelWindow {
     Text {
         anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 12
         opacity: 0.7 * ed.t
-        text: Tr.t("Enter saves  ·  Ctrl+Z undo  ·  1-7 the tools  ·  Esc closes")
+        text: Tr.t("Enter saves  ·  Ctrl+C copies  ·  Ctrl+Z undo  ·  1-7 the tools  ·  Esc closes")
         color: "white"; font.family: Fonts.main; font.pixelSize: 12
     }
 
@@ -311,6 +311,14 @@ PanelWindow {
             const k = e.key
             if (ed.typing) return
             if (k === Qt.Key_Escape) ed.close()
+            else if (k === Qt.Key_C && (e.modifiers & Qt.ControlModifier)) {
+                ed.commitText()
+                Qt.callLater(function() {
+                    if (!base.save(ed.file)) return
+                    Quickshell.execDetached(["bash", "-c", "wl-copy --type image/png < \"$1\"", "_", ed.file])
+                    ed.close()
+                })
+            }
             else if (k === Qt.Key_Return || k === Qt.Key_Enter || (k === Qt.Key_S && (e.modifiers & Qt.ControlModifier))) ed.save()
             else if (k === Qt.Key_Z && (e.modifiers & Qt.ControlModifier)) ed.undo()
             else if (k >= Qt.Key_1 && k <= Qt.Key_7) ed.tool = ["pen", "mark", "arrow", "box", "blur", "step", "text"][k - Qt.Key_1]
